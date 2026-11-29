@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# Raw Mathaka export (large, replaced by each export run)
+data/raw/
+
+# Generated dataset (rebuilt from the CSV by the pipeline)
+data/dist/
