@@ -43,8 +43,11 @@ Empty fields are left out of the song record, so the page shows no tag for them.
 | Composer | 800 | 32.0% |
 | Album | 64 | 2.6% |
 | Valid YouTube video | 842 | 33.7% |
+| Image | 0 | 0.0% |
 
 YouTube links present but unusable (Google search pages, non-YouTube sites, '-'): 8. The raw link is kept as `youtube_link_raw`.
+
+Image values present but unusable (not an image file name, path or URL): 0. The raw value is kept as `image_raw`.
 
 ## Hubs
 

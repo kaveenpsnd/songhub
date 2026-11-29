@@ -17,6 +17,7 @@
  "near_duplicate_clusters": 49,
  "songs_marked_duplicate": 51,
  "youtube_links_unusable": 8,
+ "images_unusable": 0,
  "coverage": {
   "title_si": 2498,
   "title_en": 2498,
@@ -24,7 +25,8 @@
   "lyricist": 784,
   "composer": 800,
   "album": 64,
-  "youtube": 842
+  "youtube": 842,
+  "image": 0
  },
  "artists_total": 1357,
  "artists_hub_indexable": 537,

@@ -12,6 +12,7 @@ COVERAGE_FIELDS = [
     ("composer", "Composer"),
     ("album", "Album"),
     ("youtube", "Valid YouTube video"),
+    ("image", "Image"),
 ]
 
 
@@ -49,6 +50,7 @@ def collect_stats(result, threshold):
         "near_duplicate_clusters": len(result["clusters"]),
         "songs_marked_duplicate": sum(1 for s in songs if s.get("duplicate_of")),
         "youtube_links_unusable": sum(1 for s in songs if s.get("youtube_link_raw")),
+        "images_unusable": sum(1 for s in songs if s.get("image_raw")),
         "coverage": {key: sum(1 for s in songs if s.get(key)) for key, _ in COVERAGE_FIELDS},
         "artists_total": len(result["artists"]),
         "artists_hub_indexable": sum(1 for a in result["artists"] if a["hub_indexable"]),
@@ -113,6 +115,19 @@ def render_report(result, threshold):
         "",
         f"YouTube links present but unusable (Google search pages, non-YouTube sites, "
         f"'-'): {st['youtube_links_unusable']}. The raw link is kept as `youtube_link_raw`.",
+        "",
+        f"Image values present but unusable (not an image file name, path or URL): "
+        f"{st['images_unusable']}. The raw value is kept as `image_raw`.",
+    ]
+    bad_images = [s for s in result["songs"] if s.get("image_raw")]
+    if bad_images:
+        lines += ["", "| Song | Image value |", "|---|---|"]
+        for song in bad_images[:100]:
+            value = song["image_raw"].replace("|", "\\|")
+            lines.append(f"| `{song['slug']}` | `{value}` |")
+        if len(bad_images) > 100:
+            lines.append(f"| ... and {len(bad_images) - 100} more | |")
+    lines += [
         "",
         "## Hubs",
         "",
