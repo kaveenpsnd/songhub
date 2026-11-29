@@ -55,9 +55,9 @@ YouTube links present but unusable (Google search pages, non-YouTube sites, '-')
 
 ## Slugs
 
-- New this run: 0, kept from `data/slugs.json`: 3907
-- Built from romanised Sinhala because the name had no Latin text: 0
-- Title clashes resolved with the singer's slug or a number: 0
+- In `data/slugs.json`: 2498 songs, 1357 artists, 52 albums (slugs are never removed, so this can be more than the current counts)
+- Built from romanised Sinhala because the name had no Latin text: 5
+- Title clashes resolved with the singer's slug or a number: 42
 
 ## Completeness score
 

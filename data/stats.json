@@ -1,0 +1,57 @@
+{
+ "input_rows": 2498,
+ "repeated_ids_merged": 0,
+ "songs_total": 2498,
+ "songs_indexable": 2420,
+ "songs_noindex": 78,
+ "songs_rejected": 0,
+ "songs_below_original_no_page_bar": 0,
+ "noindex_reasons": {
+  "missing_singers": 34,
+  "near_duplicate": 51
+ },
+ "near_duplicate_threshold": 0.8,
+ "near_duplicate_pairs": 53,
+ "near_duplicate_pairs_same_singer": 32,
+ "near_duplicate_pairs_different_singer": 21,
+ "near_duplicate_clusters": 49,
+ "songs_marked_duplicate": 51,
+ "youtube_links_unusable": 8,
+ "coverage": {
+  "title_si": 2498,
+  "title_en": 2498,
+  "singers": 2464,
+  "lyricist": 784,
+  "composer": 800,
+  "album": 64,
+  "youtube": 842
+ },
+ "artists_total": 1357,
+ "artists_hub_indexable": 537,
+ "artists_by_role": {
+  "singer": 925,
+  "lyricist": 370,
+  "composer": 301
+ },
+ "albums_total": 52,
+ "albums_with_page": 3,
+ "songs_with_3plus_related": 1852,
+ "slugs": {
+  "registry_songs": 2498,
+  "registry_artists": 1357,
+  "registry_albums": 52,
+  "romanised_fallback": 5,
+  "suffixed": 42
+ },
+ "score_distribution": {
+  "0": 5,
+  "1": 1479,
+  "2": 16,
+  "3": 175,
+  "4": 18,
+  "5": 167,
+  "6": 16,
+  "7": 607,
+  "8": 15
+ }
+}

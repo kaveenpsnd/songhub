@@ -15,9 +15,34 @@ The run takes a couple of seconds and writes:
 | `data/dist/songs.json` | One record per song, sorted by slug |
 | `data/dist/artists.json` | Everyone credited as singer, lyricist or composer, for the artist hubs |
 | `data/dist/albums.json` | Albums built from the `album` column |
-| `data/dist/stats.json` | The report's numbers, machine-readable |
+| `data/stats.json` | The report's numbers, machine-readable (committed, used by CI) |
 | `data/slugs.json` | Slug registry: new slugs are added, existing ones never change |
 | `data/quality-report.md` | Counts: total, indexable, noindex, near-duplicates, field coverage |
+
+## CI (GitHub Actions)
+
+`.github/workflows/data-pipeline.yml` runs on every pull request, every push to
+`main`, and by hand from the Actions tab.
+
+1. **Tests:** runs everything in `pipeline/tests`.
+2. **Rebuild:** if `data/raw/songs.csv` is in the repo, rebuilds the dataset from it.
+   A CSV with missing columns fails here.
+3. **Checks** (`pipeline/check_dataset.py`), compared with the base branch for a PR or
+   the previous commit for a push:
+   - any existing song, artist or album slug changed or removed → fail (it would
+     break a live URL)
+   - song count dropped by more than 5% → fail (likely a broken or partial export)
+4. **Artifacts:** the JSON, report, stats and slug file can be downloaded from the run
+   for 14 days. The headline counts are shown on the run's summary page.
+5. **Keeping files in sync:** on a pull request that changes the CSV, the regenerated
+   `data/slugs.json`, `data/stats.json` and `data/quality-report.md` must be committed
+   too, or the run fails. On a push to `main` (for example the weekly export), the
+   workflow commits them back itself as `github-actions[bot]`.
+
+The raw CSV is gitignored. To let CI check real data, commit it once with
+`git add -f data/raw/songs.csv`. Only do this in a private repo, because it publishes
+the full lyrics export. If you later protect `main` so that only pull requests can
+change it, allow GitHub Actions to push, or the commit-back step will fail.
 
 ## Rules
 
