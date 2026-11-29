@@ -1,0 +1,109 @@
+name: Data pipeline
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run pipeline tests
+        run: python -m unittest discover -s pipeline/tests -v
+
+  dataset:
+    name: Rebuild and check dataset
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # only used to commit the slug registry back to main
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      # The baseline is the base branch for a PR, or the commit before a push.
+      # Checks compare against it so a hand-edited slug file is caught too.
+      - name: Save baseline slugs and stats
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/base"
+          if [ -n "$BASE_SHA" ] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git show "$BASE_SHA:data/slugs.json" > "$RUNNER_TEMP/base/slugs.json" 2>/dev/null || true
+            git show "$BASE_SHA:data/stats.json" > "$RUNNER_TEMP/base/stats.json" 2>/dev/null || true
+            echo "Baseline: $BASE_SHA"
+          else
+            cp data/slugs.json "$RUNNER_TEMP/base/slugs.json" 2>/dev/null || true
+            cp data/stats.json "$RUNNER_TEMP/base/stats.json" 2>/dev/null || true
+            echo "Baseline: this commit"
+          fi
+
+      - name: Rebuild dataset from CSV
+        id: build
+        run: |
+          if [ -f data/raw/songs.csv ]; then
+            python pipeline/build_dataset.py --csv data/raw/songs.csv
+            echo "built=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "built=false" >> "$GITHUB_OUTPUT"
+            echo "No CSV at \`data/raw/songs.csv\`, so the dataset was not rebuilt. The slug and count checks ran on the committed files." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Check slugs and song count
+        run: >
+          python pipeline/check_dataset.py
+          --base-slugs "$RUNNER_TEMP/base/slugs.json"
+          --base-stats "$RUNNER_TEMP/base/stats.json"
+          --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload dataset and report
+        if: steps.build.outputs.built == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sinduhub-dataset
+          path: |
+            data/dist/
+            data/quality-report.md
+            data/stats.json
+            data/slugs.json
+          retention-days: 14
+
+      - name: Pull request must include the regenerated files
+        if: github.event_name == 'pull_request' && steps.build.outputs.built == 'true'
+        run: |
+          if ! git diff --quiet -- data/slugs.json data/stats.json data/quality-report.md; then
+            echo "::error::data/slugs.json, data/stats.json or data/quality-report.md is out of date. Run python3 pipeline/build_dataset.py and commit the changes."
+            git diff --stat -- data/
+            exit 1
+          fi
+
+      - name: Commit regenerated files to main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.build.outputs.built == 'true'
+        run: |
+          if git diff --quiet -- data/slugs.json data/stats.json data/quality-report.md; then
+            echo "Slug registry and report are already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/slugs.json data/stats.json data/quality-report.md
+          git commit -m "Update slug registry and quality report [skip ci]"
+          git push

@@ -126,9 +126,11 @@ def render_report(result, threshold):
         "",
         "## Slugs",
         "",
-        f"- New this run: {st['slugs']['new']}, kept from `data/slugs.json`: {st['slugs']['kept']}",
-        f"- Built from romanised Sinhala because the name had no Latin text: {st['slugs']['fallback']}",
-        f"- Title clashes resolved with the singer's slug or a number: {st['slugs']['collisions']}",
+        f"- In `data/slugs.json`: {st['slugs']['registry_songs']} songs, "
+        f"{st['slugs']['registry_artists']} artists, {st['slugs']['registry_albums']} albums "
+        "(slugs are never removed, so this can be more than the current counts)",
+        f"- Built from romanised Sinhala because the name had no Latin text: {st['slugs']['romanised_fallback']}",
+        f"- Title clashes resolved with the singer's slug or a number: {st['slugs']['suffixed']}",
         "",
         "## Completeness score",
         "",

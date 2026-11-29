@@ -7,7 +7,7 @@ from collections import Counter
 from . import dedupe, hubs, quality
 from .records import compact, read_csv, to_song
 from .slugs import SlugRegistry
-from .text import first_letter_en, first_letter_si
+from .text import first_letter_en, first_letter_si, slug_base
 
 SONG_KEY_ORDER = [
     "id", "src_id", "slug", "title_si", "title_en", "first_letter_si", "first_letter_en",
@@ -122,7 +122,24 @@ def build(rows, slugs, threshold=dedupe.DEFAULT_THRESHOLD):
         "clusters": [[songs[x]["id"] for x in c] for c in clusters],
         "input_rows": len(rows) + dropped_repeats,
         "repeated_ids": dropped_repeats,
-        "slug_stats": dict(slugs.stats),
+        # Computed from the data, not from this run, so the report is the
+        # same on every rerun of the same CSV.
+        "slug_stats": _slug_stats(songs, slugs),
+    }
+
+
+def _slug_stats(songs, slugs):
+    fallback = suffixed = 0
+    for song in songs:
+        base, used_fallback = slug_base(song["title_en"], song["title_si"])
+        fallback += used_fallback
+        suffixed += song["slug"] != base
+    return {
+        "registry_songs": len(slugs.maps["songs"]),
+        "registry_artists": len(slugs.maps["artists"]),
+        "registry_albums": len(slugs.maps["albums"]),
+        "romanised_fallback": fallback,
+        "suffixed": suffixed,
     }
 
 
@@ -133,7 +150,8 @@ def write_json(path, data):
         fh.write("\n")
 
 
-def run(csv_path, out_dir, slug_path, report_path, threshold=dedupe.DEFAULT_THRESHOLD):
+def run(csv_path, out_dir, slug_path, report_path, stats_path,
+        threshold=dedupe.DEFAULT_THRESHOLD):
     from .report import render_report
 
     rows = read_csv(csv_path)
@@ -144,7 +162,7 @@ def run(csv_path, out_dir, slug_path, report_path, threshold=dedupe.DEFAULT_THRE
     write_json(os.path.join(out_dir, "artists.json"), result["artists"])
     write_json(os.path.join(out_dir, "albums.json"), result["albums"])
     report_md, stats = render_report(result, threshold)
-    write_json(os.path.join(out_dir, "stats.json"), stats)
+    write_json(stats_path, stats)
     os.makedirs(os.path.dirname(os.path.abspath(report_path)), exist_ok=True)
     with open(report_path, "w", encoding="utf-8") as fh:
         fh.write(report_md)
