@@ -3,6 +3,7 @@
 import csv
 from itertools import zip_longest
 
+from .images import DEFAULT_IMAGE_BASE, song_image
 from .text import clean_line, clean_lyrics, split_list
 from .youtube import video_id, watch_url
 
@@ -41,12 +42,15 @@ def _singers(row):
     return singers
 
 
-def to_song(row):
+def to_song(row, image_base=DEFAULT_IMAGE_BASE):
     """Clean one CSV row. Empty values stay empty here and are dropped from
     the output by `compact`, so no field is ever filled with placeholder text."""
     raw_links = [clean_line(row.get("youtube_link")), clean_line(row.get("youtube_url"))]
     vid = next((v for v in map(video_id, raw_links) if v), None)
     raw_link = next((link for link in raw_links if link), "")
+    # Optional columns: older exports have no image columns at all.
+    image, image_raw = song_image(clean_line(row.get("image")), row.get("image_width"),
+                                  row.get("image_height"), image_base)
     return {
         "id": clean_line(row.get("id")),
         "src_id": clean_line(row.get("src_id")),
@@ -59,6 +63,8 @@ def to_song(row):
         "youtube": {"id": vid, "url": watch_url(vid)} if vid else None,
         # Kept so no source data is lost when the link is not a usable video.
         "youtube_link_raw": raw_link if (raw_link and not vid) else "",
+        "image": image,
+        "image_raw": image_raw,
         "artist_names": clean_line(row.get("artist_names")),
         "artist_names_si": clean_line(row.get("artist_names_si")),
         "lyrics": clean_lyrics(row.get("lyrics")),

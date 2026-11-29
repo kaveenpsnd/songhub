@@ -66,6 +66,18 @@ in order.
 usable video (a Google search page, another site, `-`) is kept as
 `youtube_link_raw` and does not count as a video.
 
+**Images.** The optional `image` column holds a song's image. Images live in one
+folder on the VPS, served at `https://sinduhub.com/img/songs/`, and are best named
+after the song's slug (`epa-numba-sanda-wenna.webp`). The cell can be a bare file
+name, a site path (`/img/songs/x.webp`) or a full URL. The record always gets an
+absolute `image.url`. Bare names are joined to `--image-base-url` (default
+`https://sinduhub.com/img/songs/`). Optional `image_width` and `image_height`
+columns are passed through as `image.width` and `image.height` when both are
+positive whole numbers. A value that isn't an image (wrong extension, spaces, `..`,
+no file path) gives no `image` key, is kept as `image_raw`, and is listed in the
+report. The pipeline doesn't check that the file exists on the VPS. That belongs in
+the deploy pipeline. Exports without the column work as before.
+
 **Slugs** (`/songs/{slug}/`) are lowercase and hyphenated, made from `name`. Where
 `name` mixes Sinhala and Latin text, only the Latin part is used. Where it has no
 Latin text at all, a rough Singlish romanisation of `name_si` is used. When two songs
@@ -119,6 +131,7 @@ fewer links. None are padded with random songs.
   "composer": {"id": "3682", "name": "Rajika Karunadasa", "name_si": "රජිකා කරුණාදාස", "slug": "rajika-karunadasa"},
   "album": {"slug": "...", "name": "..."},
   "youtube": {"id": "6n5G1A2ulto", "url": "https://www.youtube.com/watch?v=6n5G1A2ulto"},
+  "image": {"url": "https://sinduhub.com/img/songs/epa-numba-sanda-wenna.webp", "width": 1080, "height": 1350},
   "artist_names": "Nuwandhika Senarathne",
   "artist_names_si": "නුවන්දිකා සේනාරත්න",
   "lyrics": "line 1\nline 2\n\nline 3 ...",
@@ -131,7 +144,7 @@ fewer links. None are padded with random songs.
 ```
 
 These keys appear only when they apply: `src_id`, `singers`, `lyricist`, `composer`,
-`album`, `youtube`, `youtube_link_raw`, `status`, `noindex_reasons`, `duplicate_of`,
+`album`, `youtube`, `youtube_link_raw`, `image` (and its `width`/`height`), `image_raw`, `status`, `noindex_reasons`, `duplicate_of`,
 `duplicate_similarity`, `duplicates`, `related_song_ids`. `singer_count` is not
 stored because it equals the length of `singers`.
 

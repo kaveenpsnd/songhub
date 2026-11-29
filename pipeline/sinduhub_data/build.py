@@ -5,6 +5,7 @@ import os
 from collections import Counter
 
 from . import dedupe, hubs, quality
+from .images import DEFAULT_IMAGE_BASE
 from .records import compact, read_csv, to_song
 from .slugs import SlugRegistry
 from .text import first_letter_en, first_letter_si, slug_base
@@ -12,6 +13,7 @@ from .text import first_letter_en, first_letter_si, slug_base
 SONG_KEY_ORDER = [
     "id", "src_id", "slug", "title_si", "title_en", "first_letter_si", "first_letter_en",
     "singers", "lyricist", "composer", "album", "youtube", "youtube_link_raw",
+    "image", "image_raw",
     "artist_names", "artist_names_si", "lyrics", "lyrics_line_count", "status", "updated_at",
     "index", "noindex_reasons", "completeness_score", "duplicate_of", "duplicate_similarity",
     "duplicates", "related_song_ids",
@@ -30,9 +32,9 @@ def _dedupe_rows(rows):
     return list(best.values()), len(rows) - len(best)
 
 
-def build(rows, slugs, threshold=dedupe.DEFAULT_THRESHOLD):
+def build(rows, slugs, threshold=dedupe.DEFAULT_THRESHOLD, image_base=DEFAULT_IMAGE_BASE):
     rows, dropped_repeats = _dedupe_rows(rows)
-    songs = [to_song(r) for r in rows]
+    songs = [to_song(r, image_base) for r in rows]
     songs.sort(key=lambda s: s["id"])
 
     for song in songs:
@@ -151,12 +153,12 @@ def write_json(path, data):
 
 
 def run(csv_path, out_dir, slug_path, report_path, stats_path,
-        threshold=dedupe.DEFAULT_THRESHOLD):
+        threshold=dedupe.DEFAULT_THRESHOLD, image_base=DEFAULT_IMAGE_BASE):
     from .report import render_report
 
     rows = read_csv(csv_path)
     slugs = SlugRegistry.load(slug_path)
-    result = build(rows, slugs, threshold)
+    result = build(rows, slugs, threshold, image_base)
     slugs.save(slug_path)
     write_json(os.path.join(out_dir, "songs.json"), result["songs"])
     write_json(os.path.join(out_dir, "artists.json"), result["artists"])
