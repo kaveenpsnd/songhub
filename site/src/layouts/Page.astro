@@ -10,6 +10,9 @@ interface Props {
   crumbs?: Crumb[];
   /** Narrow reading column (620px) instead of the full page width. */
   narrow?: boolean;
+  fullTitle?: string;
+  ogImage?: string;
+  ogType?: string;
 }
 
 const { crumbs, narrow = false, ...base } = Astro.props;

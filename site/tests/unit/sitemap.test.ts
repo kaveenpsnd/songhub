@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { breadcrumbJsonLd, HOME_CRUMB } from "../../src/lib/breadcrumbs";
-import { artistEntries, hubEntries, sitemapIndexXml, urlsetXml } from "../../src/lib/sitemap";
+import {
+  artistEntries,
+  hubEntries,
+  songEntries,
+  sitemapIndexXml,
+  urlsetXml,
+} from "../../src/lib/sitemap";
 import { fixture } from "./fixture";
 
 const data = fixture();
@@ -53,5 +59,30 @@ describe("breadcrumb JSON-LD", () => {
       [2, "ගායකයෝ", "https://sinduhub.com/singers/"],
       [3, "සුනිල්", "https://sinduhub.com/artists/sunil/"],
     ]);
+  });
+
+  it("list only indexable songs, with their images", () => {
+    const entries = songEntries(data);
+    const paths = entries.map((e) => e.path);
+    expect(paths).toContain("/songs/sanda-eliya/");
+    for (const slug of ["sanda-eliya-live", "short-song", "nameless-melody"]) {
+      expect(paths).not.toContain(`/songs/${slug}/`);
+    }
+    expect(entries.find((e) => e.path === "/songs/sanda-eliya/")?.images).toEqual([
+      "https://sinduhub.com/img/songs/sanda-eliya.webp",
+    ]);
+    expect(entries.find((e) => e.path === "/songs/hiru-basina/")).not.toHaveProperty("images");
+  });
+
+  it("add the image namespace only when an entry has an image", () => {
+    const xml = urlsetXml(
+      [{ path: "/songs/a/", images: ["https://sinduhub.com/img/songs/a.webp"] }],
+      "https://sinduhub.com",
+    );
+    expect(xml).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
+    expect(xml).toContain(
+      "<image:image><image:loc>https://sinduhub.com/img/songs/a.webp</image:loc></image:image>",
+    );
+    expect(urlsetXml([{ path: "/a/" }], "https://sinduhub.com")).not.toContain("xmlns:image");
   });
 });

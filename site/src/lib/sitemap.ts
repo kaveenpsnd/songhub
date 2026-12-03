@@ -3,11 +3,13 @@ import type { Artist } from "./schema";
 import { groupByLetter, letterPath, SCRIPT_BASE, type Script } from "./letters";
 import { ROLE_INFO, ROLES } from "./roles";
 import { absoluteUrl } from "./site";
-import { albumPath, artistPath } from "./urls";
+import { albumPath, artistPath, songPath } from "./urls";
 
 export interface SitemapEntry {
   path: string;
   lastmod?: string;
+  /** Absolute image URLs for the image sitemap extension. */
+  images?: string[];
 }
 
 /** The newest updated_at among songs, as a date (YYYY-MM-DD). */
@@ -61,16 +63,30 @@ export function artistEntries(data: Dataset): SitemapEntry[] {
     }));
 }
 
+/** Indexable songs, with their image when they have one. */
+export function songEntries(data: Dataset): SitemapEntry[] {
+  return data.songs
+    .filter((s) => s.index)
+    .map((s) => ({
+      path: songPath(s.slug),
+      lastmod: s.updated_at?.slice(0, 10),
+      ...(s.image ? { images: [s.image.url] } : {}),
+    }));
+}
+
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export function urlsetXml(entries: SitemapEntry[], site: URL | string): string {
   const urls = entries
     .map(
       (e) =>
-        `<url><loc>${escape(absoluteUrl(e.path, site))}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ""}</url>`,
+        `<url><loc>${escape(absoluteUrl(e.path, site))}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ""}${(e.images ?? []).map((img) => `<image:image><image:loc>${escape(img)}</image:loc></image:image>`).join("")}</url>`,
     )
     .join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  const imageNs = entries.some((e) => e.images?.length)
+    ? ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'
+    : "";
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${imageNs}>\n${urls}\n</urlset>\n`;
 }
 
 export function sitemapIndexXml(files: string[], site: URL | string): string {
@@ -80,5 +96,5 @@ export function sitemapIndexXml(files: string[], site: URL | string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items}\n</sitemapindex>\n`;
 }
 
-/** Child sitemaps that currently exist. Song sitemaps join in the song page PR. */
-export const SITEMAP_FILES = ["/sitemap-hubs.xml", "/sitemap-artists.xml"];
+/** Child sitemaps. One song sitemap holds up to 50,000 URLs, far above the catalogue. */
+export const SITEMAP_FILES = ["/sitemap-hubs.xml", "/sitemap-artists.xml", "/sitemap-songs.xml"];

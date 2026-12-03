@@ -2,7 +2,7 @@
 @import "@fontsource-variable/noto-sans-sinhala/wght.css";
 /* Latin letters and spaces: Noto Sans Sinhala's Latin set spaces words too widely. */
 @import "@fontsource-variable/noto-sans/wght.css";
-@import "@fontsource/abhaya-libre/700.css";
+@import "@fontsource/abhaya-libre/sinhala-700.css";
 
 /*
  * Design tokens from DESIGN.md. Colours are defined once per theme as CSS

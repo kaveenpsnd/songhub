@@ -20,6 +20,9 @@ const allowMissing = (args.find((a) => a.startsWith("--allow-missing=")) ?? "")
   .filter(Boolean);
 
 const SITE = new URL(process.env.SITE_URL ?? "https://sinduhub.com");
+// Song images live in a media folder on the server, outside the build. The
+// deploy pipeline checks that each one exists.
+const SERVED_OUTSIDE_BUILD = ["/img/songs/"];
 const BANNED = [
   /\bundefined\b/,
   /\bnull\b/,
@@ -141,10 +144,13 @@ for (const file of htmlFiles) {
     if (attr) report(rel, `an attribute contains ${pattern}: "${attr.slice(0, 80)}"`);
   }
 
-  // Empty credit labels: a credit row must have a linked name.
+  // Empty credit labels: a credit row must name someone (people are always linked).
   for (const credit of document.querySelectorAll("[data-credit]")) {
-    if (!credit.querySelector("a[href]")?.textContent?.trim()) {
-      report(rel, `credit "${credit.getAttribute("data-credit")}" has no linked name`);
+    const label = credit.getAttribute("data-credit");
+    const names = [...credit.querySelectorAll("dd > *")].filter((el) => el.textContent?.trim());
+    if (!names.length) report(rel, `credit "${label}" has no linked name`);
+    if (label !== "ඇල්බමය" && names.some((el) => el.tagName !== "A")) {
+      report(rel, `credit "${label}" has a name that is not linked`);
     }
   }
 
@@ -166,7 +172,8 @@ for (const file of htmlFiles) {
     if (el.tagName === "A" && !url.pathname.endsWith("/") && !/\.[a-z0-9]+$/i.test(url.pathname)) {
       report(rel, `link ${ref} has no trailing slash`);
     }
-    if (!resolves(url.pathname) && !allowMissing.some((p) => url.pathname.startsWith(p))) {
+    const skip = [...allowMissing, ...SERVED_OUTSIDE_BUILD];
+    if (!resolves(url.pathname) && !skip.some((p) => url.pathname.startsWith(p))) {
       report(rel, `link to missing file ${url.pathname}`);
     }
   }

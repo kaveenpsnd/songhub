@@ -9,7 +9,8 @@
       "url": [
         "http://localhost/index.html",
         "http://localhost/artists/sunil-perera-test/index.html",
-        "http://localhost/akaradiya/sa/index.html"
+        "http://localhost/akaradiya/sa/index.html",
+        "http://localhost/songs/sanda-eliya/index.html"
       ]
     },
     "assert": {

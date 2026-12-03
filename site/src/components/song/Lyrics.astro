@@ -1,0 +1,41 @@
+---
+interface Props {
+  stanzas: string[][];
+  excerpt: boolean;
+}
+
+const { stanzas, excerpt } = Astro.props;
+---
+
+<section aria-label="ගීත පද" class="lyrics mt-8" id="lyrics" data-lyrics>
+  {stanzas.map((lines) => (
+    <p class="lyrics-stanza">
+      {lines.map((line, i) => (
+        <>
+          {i > 0 && <br />}
+          {line}
+        </>
+      ))}
+    </p>
+  ))}
+  {excerpt && <p class="mt-4 text-body-sm text-on-surface-variant">මෙහි දැක්වෙන්නේ ගීතයේ කොටසක් පමණි.</p>}
+</section>
+
+<style>
+  .lyrics {
+    font-size: var(--text-lyrics);
+    line-height: var(--text-lyrics--line-height);
+    color: var(--on-surface);
+  }
+  .lyrics-stanza + .lyrics-stanza {
+    margin-top: 24px;
+  }
+  :global(:root[data-lyrics-size="16"]) .lyrics {
+    font-size: 16px;
+    line-height: 30px;
+  }
+  :global(:root[data-lyrics-size="21"]) .lyrics {
+    font-size: 21px;
+    line-height: 40px;
+  }
+</style>

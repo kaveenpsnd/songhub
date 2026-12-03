@@ -1,0 +1,111 @@
+import { expect, test } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  // Never reach YouTube from a test; the iframe only needs to appear.
+  await page.route(/youtube/, (route) => route.fulfill({ body: "" }));
+});
+
+test("full song shows every credit, the fact line and JSON-LD", async ({ page }) => {
+  await page.goto("/songs/sanda-eliya/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("සඳ එළිය");
+  for (const label of ["ගායනය", "පද රචනය", "සංගීතය", "ඇල්බමය"]) {
+    await expect(page.locator(`[data-credit="${label}"]`)).toHaveCount(1);
+  }
+  await expect(page.locator('[data-credit="ගායනය"] a')).toHaveCount(2);
+  await expect(page.getByText(/ගීතය ගායනා කළේ/)).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /\/songs\/sanda-eliya\/$/,
+  );
+  const types = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((els) => els.map((e) => JSON.parse(e.textContent ?? "{}")["@type"]));
+  expect(types).toEqual(expect.arrayContaining(["MusicRecording", "BreadcrumbList"]));
+});
+
+test("singers-only song leaves the other credit rows out", async ({ page }) => {
+  await page.goto("/songs/1990-nostalgia/");
+  await expect(page.locator("[data-credit]")).toHaveCount(1);
+  await expect(page.locator('[data-credit="ගායනය"]')).toHaveCount(1);
+  await expect(page.locator("main")).not.toContainText(/Unknown|N\/A|undefined|null/);
+});
+
+for (const slug of ["short-song", "nameless-melody", "sanda-eliya-live"]) {
+  test(`${slug} is noindex with a self canonical`, async ({ page }) => {
+    await page.goto(`/songs/${slug}/`);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      new RegExp(`/songs/${slug}/$`),
+    );
+  });
+}
+
+test("near-duplicate links to its main version", async ({ page }) => {
+  await page.goto("/songs/sanda-eliya-live/");
+  await page.locator('main a[href="/songs/sanda-eliya/"]').first().click();
+  await expect(page).toHaveURL(/\/songs\/sanda-eliya\/$/);
+});
+
+test("song with no singer falls back to the letter breadcrumb", async ({ page }) => {
+  await page.goto("/songs/nameless-melody/");
+  const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+  await expect(crumbs.getByRole("link", { name: "අකාරාදිය" })).toBeVisible();
+  await expect(page.getByText(/ගීතය ගායනා කළේ/)).toHaveCount(0);
+});
+
+test("text size buttons change the lyrics and the choice survives a reload", async ({ page }) => {
+  await page.goto("/songs/sanda-eliya/");
+  const line = page.locator(".lyrics").first();
+  const size = () => line.evaluate((el) => getComputedStyle(el).fontSize);
+  expect(await size()).toBe("18px");
+  await page.getByRole("button", { name: "අකුරු විශාල කරන්න" }).click();
+  expect(await size()).toBe("21px");
+  await expect(page.getByRole("button", { name: "අකුරු විශාල කරන්න" })).toBeDisabled();
+  await page.reload();
+  expect(await size()).toBe("21px");
+  await page.getByRole("button", { name: "අකුරු කුඩා කරන්න" }).click();
+  await page.getByRole("button", { name: "අකුරු කුඩා කරන්න" }).click();
+  expect(await size()).toBe("16px");
+});
+
+test("YouTube loads only after a tap", async ({ page }) => {
+  await page.goto("/songs/sanda-eliya/");
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await page.getByRole("button", { name: /YouTube හි වාදනය කරන්න/ }).click();
+  const frame = page.locator("iframe");
+  await expect(frame).toHaveCount(1);
+  await expect(frame).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/Ab00cdEfGh1/);
+});
+
+test("copy puts the lyrics and the page link on the clipboard", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/songs/sanda-eliya/");
+  await page.locator("[data-copy-lyrics]").click();
+  await expect(page.locator("[data-copy-status]")).toHaveText("පද පිටපත් විය");
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toMatch(/^නුඹ ගඟ අහස එනවා/);
+  expect(text).toContain("\n\n");
+  expect(text).toMatch(/\/songs\/sanda-eliya\/$/);
+});
+
+test("song title uses Abhaya Libre", async ({ page }) => {
+  await page.goto("/songs/sanda-eliya/");
+  await page.evaluate(() => document.fonts.ready);
+  const h1 = page.getByRole("heading", { level: 1 });
+  expect(await h1.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Abhaya Libre/);
+  expect(await page.evaluate(() => document.fonts.check('700 32px "Abhaya Libre"', "සඳ එළිය"))).toBe(
+    true,
+  );
+});
+
+test("reading pill never sits over the image or video", async ({ page }) => {
+  await page.goto("/songs/sanda-eliya/");
+  await page.locator("[data-youtube]").scrollIntoViewIfNeeded();
+  const [pill, block] = await Promise.all([
+    page.locator("[data-reading-pill]").boundingBox(),
+    page.locator("[data-lyrics-block]").boundingBox(),
+  ]);
+  expect(pill!.y + pill!.height).toBeLessThanOrEqual(block!.y + block!.height + 1);
+});

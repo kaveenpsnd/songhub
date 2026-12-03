@@ -15,9 +15,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "check:pages": "node scripts/check-pages.mjs dist --allow-missing=/songs/",
+    "check:pages": "node scripts/check-pages.mjs dist",
+    "sample:images": "node scripts/sample-images.mjs",
     "test:e2e": "playwright test",
-    "lhci": "lhci autorun"
+    "lhci": "node scripts/sample-images.mjs && lhci autorun"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans": "5.2.10",

@@ -1,0 +1,161 @@
+---
+import Page from "../../layouts/Page.astro";
+import SongList from "../../components/SongList.astro";
+import Credits from "../../components/song/Credits.astro";
+import Lyrics from "../../components/song/Lyrics.astro";
+import ReadingPill from "../../components/song/ReadingPill.astro";
+import SongImage from "../../components/song/SongImage.astro";
+import YouTube from "../../components/song/YouTube.astro";
+import Actions from "../../components/song/Actions.astro";
+import { LYRICS_MODE } from "../../config";
+import { loadDataset } from "../../lib/data";
+import type { Song } from "../../lib/schema";
+import { absoluteUrl } from "../../lib/site";
+import {
+  factLine,
+  mainVersion,
+  moreBySinger,
+  otherVersions,
+  personName,
+  relatedSongs,
+  songCredits,
+  songCrumbs,
+  songDescription,
+  songJsonLd,
+  songTitle,
+  songTitles,
+  visibleStanzas,
+} from "../../lib/song";
+import { songPath } from "../../lib/urls";
+
+export function getStaticPaths() {
+  return loadDataset().songs.map((song) => ({ params: { slug: song.slug }, props: { song } }));
+}
+
+interface Props {
+  song: Song;
+}
+
+const { song } = Astro.props;
+const data = loadDataset();
+const site = Astro.site ?? new URL("https://sinduhub.com");
+const { main, mainLang, english } = songTitles(song);
+const shown = visibleStanzas(song.lyrics, LYRICS_MODE);
+const fullLyrics = LYRICS_MODE === "full";
+const moreBy = moreBySinger(song, data);
+const related = relatedSongs(song, data, moreBy);
+const firstSinger = song.singers?.[0];
+const fact = factLine(song, data);
+const main_ = mainVersion(song, data);
+const versions = otherVersions(song, data);
+const jsonLd = JSON.stringify(songJsonLd(song, { site, fullLyrics, albums: data.albums }));
+const pageUrl = absoluteUrl(songPath(song.slug), site);
+const listHeading = "mb-3 text-headline-md font-semibold";
+---
+
+<Page
+  fullTitle={songTitle(song)}
+  description={songDescription(song)}
+  noindex={!song.index}
+  crumbs={songCrumbs(song)}
+  ogImage={song.image?.url}
+  ogType="music.song"
+>
+  <script type="application/ld+json" set:html={jsonLd} />
+  <div class="song-grid mt-2 lg:gap-x-12">
+    <article class="[grid-area:main] min-w-0 max-w-reading">
+      <h1
+        class="font-display text-display-lg-mobile font-bold text-on-surface md:text-display-lg"
+        lang={mainLang}
+      >
+        {main}
+      </h1>
+      {english && (
+        <p class="mt-1 text-title-lg text-on-surface-variant" lang="en">
+          {english}
+        </p>
+      )}
+
+      <Credits rows={songCredits(song, data.albums)} />
+      {fact && <p class="mt-4 text-body-md text-on-surface-variant">{fact}</p>}
+
+      {shown.length > 0 && (
+        <div data-lyrics-block>
+          <Lyrics stanzas={shown} excerpt={!fullLyrics} />
+          <ReadingPill />
+        </div>
+      )}
+
+      {song.image && <SongImage image={song.image} title={main} slug={song.slug} />}
+      {song.youtube && <YouTube id={song.youtube.id} title={main} />}
+
+      {main_ && (
+        <div class="mt-10 rounded-md border border-outline-variant bg-surface-container-low px-4 py-2 text-body-md">
+          <p class="pt-1">මෙය තවත් ගීතයක වෙනත් සංස්කරණයකි. ප්‍රධාන ගීතය:</p>
+          <a
+            href={songPath(main_.slug)}
+            lang={songTitles(main_).mainLang}
+            class="-mx-2 inline-flex min-h-11 items-center rounded-md px-2 font-semibold text-primary underline underline-offset-4"
+          >
+            {songTitles(main_).main}
+          </a>
+        </div>
+      )}
+
+      {versions.length > 0 && (
+        <section aria-labelledby="versions" class="mt-10">
+          <h2 id="versions" class={listHeading}>
+            වෙනත් සංස්කරණ
+          </h2>
+          <SongList songs={versions} />
+        </section>
+      )}
+    </article>
+
+    {(moreBy.length > 0 || related.length > 0) && (
+      <aside class="[grid-area:aside] mt-12 flex min-w-0 max-w-reading flex-col gap-10 lg:sticky lg:top-6 lg:mt-0 lg:max-w-none lg:self-start">
+        {moreBy.length > 0 && firstSinger && (
+          <section aria-labelledby="more-by">
+            <h2 id="more-by" class={listHeading}>
+              <span lang={personName(firstSinger).lang}>{personName(firstSinger).name}</span>
+              ගේ තවත් ගීත
+            </h2>
+            <SongList songs={moreBy} excludeSingerId={firstSinger.id} />
+          </section>
+        )}
+        {related.length > 0 && (
+          <section aria-labelledby="related">
+            <h2 id="related" class={listHeading}>
+              සම්බන්ධ ගීත
+            </h2>
+            <SongList songs={related} />
+          </section>
+        )}
+      </aside>
+    )}
+
+    <div class="[grid-area:actions] mt-12 min-w-0 max-w-reading">
+      <Actions
+        title={english ?? main}
+        url={pageUrl}
+        suggestCredit={!song.lyricist || !song.composer}
+        hasLyrics={shown.length > 0}
+      />
+    </div>
+  </div>
+</Page>
+
+<style>
+  .song-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "main" "aside" "actions";
+  }
+  @media (min-width: 1024px) {
+    .song-grid {
+      grid-template-columns: minmax(0, 620px) 320px;
+      grid-template-areas: "main aside" "actions aside";
+      align-items: start;
+    }
+  }
+</style>

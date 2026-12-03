@@ -1,6 +1,7 @@
 ---
 import { SITE_NAME } from "../lib/site";
 import { ROLE_INFO } from "../lib/roles";
+import SourceCredit from "./SourceCredit.astro";
 
 // Pages are added here as they are built (About, Data, Contact, Takedown, Privacy).
 const links: { href: string; label: string; lang?: string }[] = [
@@ -29,6 +30,7 @@ const year = new Date().getFullYear();
         ))}
       </ul>
     </nav>
+    <SourceCredit />
     <p class="text-label-sm text-on-surface-variant">
       <span lang="en">
         © {year} <span translate="no">{SITE_NAME}</span>
