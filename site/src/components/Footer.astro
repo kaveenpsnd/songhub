@@ -3,12 +3,18 @@ import { SITE_NAME } from "../lib/site";
 import { ROLE_INFO } from "../lib/roles";
 import SourceCredit from "./SourceCredit.astro";
 
-// Pages are added here as they are built (About, Data, Contact, Takedown, Privacy).
 const links: { href: string; label: string; lang?: string }[] = [
   { href: "/", label: "මුල් පිටුව" },
   { href: "/akaradiya/", label: "අකාරාදිය" },
   { href: "/a-z/", label: "A–Z", lang: "en" },
   ...Object.values(ROLE_INFO).map((r) => ({ href: r.path, label: r.plural })),
+];
+const siteLinks: { href: string; label: string; lang?: string }[] = [
+  { href: "/about/", label: "අප ගැන" },
+  { href: "/data/", label: "දත්ත" },
+  { href: "/contact/", label: "සම්බන්ධ වන්න" },
+  { href: "/takedown/", label: "ඉවත් කිරීමේ ඉල්ලීම්" },
+  { href: "/privacy/", label: "පෞද්ගලිකත්වය" },
 ];
 const year = new Date().getFullYear();
 ---
@@ -16,19 +22,21 @@ const year = new Date().getFullYear();
 <footer class="mt-auto border-t border-outline-variant bg-surface-container-low">
   <div class="mx-auto flex max-w-page flex-col gap-3 px-5 py-8">
     <nav aria-label="Footer">
-      <ul class="-mx-3 flex flex-wrap">
-        {links.map((link) => (
-          <li>
-            <a
-              href={link.href}
-              lang={link.lang}
-              class="tap transition-state rounded-md px-3 text-body-sm text-on-surface-variant hover:text-primary"
-            >
-              {link.label}
-            </a>
-          </li>
-        ))}
-      </ul>
+      {[links, siteLinks].map((group) => (
+        <ul class="-mx-3 flex flex-wrap">
+          {group.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                lang={link.lang}
+                class="tap transition-state rounded-md px-3 text-body-sm text-on-surface-variant hover:text-primary"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ))}
     </nav>
     <SourceCredit />
     <p class="text-label-sm text-on-surface-variant">

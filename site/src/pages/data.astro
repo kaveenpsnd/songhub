@@ -1,0 +1,66 @@
+---
+import InfoPage from "../layouts/InfoPage.astro";
+import { ODBL_URL, SOURCE_CREDIT } from "../config";
+import { loadDataset } from "../lib/data";
+
+const { songs } = loadDataset();
+const count = new Intl.NumberFormat("en-US").format(songs.length);
+const button =
+  "tap transition-state rounded-full border border-outline-variant px-5 text-label-lg text-on-surface hover:border-primary hover:text-primary";
+---
+
+<InfoPage
+  title="දත්ත"
+  english="Data"
+  description="SinduHub ගීත දත්ත පැමිණෙන තැන, ODbL බලපත්‍රය සහ ගීත ලැයිස්තුව බාගැනීම."
+>
+  <h2 class="!mt-0">දත්ත පැමිණෙන තැන</h2>
+  <p>
+    ගීත, පද සහ නිර්මාණකරුවන් පිළිබඳ තොරතුරු
+    {SOURCE_CREDIT.name ? <span lang="en">{SOURCE_CREDIT.name}</span> : "විවෘත දත්ත ගබඩාවකින්"} ලැබේ. එම
+    දත්ත{" "}
+    <a href={ODBL_URL} lang="en">
+      Open Database License (ODbL)
+    </a>{" "}
+    යටතේ ලබා දී ඇත.
+  </p>
+
+  <h2>අප කරන වෙනස්කම්</h2>
+  <ul>
+    <li>පෙළෙහි අමතර හිස්තැන් සහ නොපෙනෙන අක්ෂර ඉවත් කිරීම.</li>
+    <li>ඉතා කෙටි හෝ නිර්මාණකරුවන් නැති ගීත සෙවුම් යන්ත්‍රවලින් සැඟවීම.</li>
+    <li>බොහෝ දුරට සමාන ගීත, ප්‍රධාන ගීතයේ “වෙනත් සංස්කරණ” ලෙස සලකුණු කිරීම.</li>
+    <li>
+      සෑම ගීතයකටම සහ කලාකරුවෙකුටම වෙනස් නොවන ලිපිනයක් (<span lang="en">URL</span>) දීම.
+    </li>
+  </ul>
+
+  <h2>ගීත ලැයිස්තුව බාගන්න</h2>
+  <p>
+    මෙම වෙබ් අඩවියේ ගීත <span lang="en">{count}</span> හි නම් සහ නිර්මාණකරුවන් <span lang="en">ODbL</span>{" "}
+    යටතේ බාගත හැක. ගී පද මෙයට ඇතුළත් නැත.
+  </p>
+  <ul class="!list-none !pl-0 flex flex-wrap gap-2">
+    <li>
+      <a href="/data/sinduhub-songs.csv" download class={button}>
+        <span lang="en">CSV</span>&nbsp;බාගන්න
+      </a>
+    </li>
+    <li class="!mt-0">
+      <a href="/data/sinduhub-songs.json" download class={button}>
+        <span lang="en">JSON</span>&nbsp;බාගන්න
+      </a>
+    </li>
+  </ul>
+  <p>
+    එක් පේළියක් එක් ගීතයකි: ගීතයේ නම (සිංහල සහ ඉංග්‍රීසි), ගායකයන්, පද රචකයා, සංගීතඥයා, ඇල්බමය සහ පිටුවේ ලිපිනය. මෙම
+    දත්ත නැවත භාවිත කරන්නේ නම්, <span lang="en">ODbL</span> අනුව මූලාශ්‍රය සඳහන් කර, එම බලපත්‍රය යටතේම
+    බෙදාගන්න.
+  </p>
+
+  <h2>වැරදි දුටුවොත්</h2>
+  <p>
+    වැරදි නමක්, පදයක් හෝ නිර්මාණකරුවෙකු දුටුවොත්, ගීත පිටුවේ “දෝෂයක් වාර්තා කරන්න” ඔබන්න, නැතහොත්
+    <a href="/contact/">අපට ලියන්න</a>.
+  </p>
+</InfoPage>

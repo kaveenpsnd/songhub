@@ -1,0 +1,21 @@
+---
+import Page from "./Page.astro";
+import PageHeading from "../components/PageHeading.astro";
+import { HOME_CRUMB } from "../lib/breadcrumbs";
+
+// About, Data, Contact, Privacy and Takedown: a heading and plain reading text.
+interface Props {
+  title: string;
+  english: string;
+  description: string;
+}
+
+const { title, english, description } = Astro.props;
+---
+
+<Page title={title} description={description} narrow crumbs={[HOME_CRUMB, { name: title }]}>
+  <PageHeading title={title} subtitle={english} />
+  <div class="info-text mt-6">
+    <slot />
+  </div>
+</Page>

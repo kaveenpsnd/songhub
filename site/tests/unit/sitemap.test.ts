@@ -25,6 +25,14 @@ describe("sitemaps", () => {
     expect(paths).not.toContain("/albums/hiru-gee-test-album/");
   });
 
+  it("include the site pages but not search", () => {
+    const paths = hubEntries(data).map((e) => e.path);
+    for (const p of ["/about/", "/data/", "/contact/", "/takedown/", "/privacy/"]) {
+      expect(paths).toContain(p);
+    }
+    expect(paths).not.toContain("/search/");
+  });
+
   it("include every A–Z page, page 2 included, and no duplicates", () => {
     const paths = hubEntries(data).map((e) => e.path);
     expect(paths).toContain("/a-z/s/2/");

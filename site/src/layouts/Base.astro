@@ -19,6 +19,8 @@ interface Props {
   /** Absolute image URL for share previews. */
   ogImage?: string;
   ogType?: string;
+  /** Leave the header search box out (pages with their own search box). */
+  hideHeaderSearch?: boolean;
 }
 
 const {
@@ -29,6 +31,7 @@ const {
   fullTitle: givenTitle,
   ogImage,
   ogType = "website",
+  hideHeaderSearch = false,
 } = Astro.props;
 const site = Astro.site ?? new URL("https://sinduhub.com");
 const canonical = absoluteUrl(canonicalPath ?? Astro.url.pathname, site);
@@ -67,7 +70,7 @@ const fullTitle = givenTitle ?? pageTitle(title);
     >
       අන්තර්ගතයට යන්න
     </a>
-    <Header />
+    <Header hideSearch={hideHeaderSearch} />
     <main id="main" class="w-full flex-1">
       <slot />
     </main>

@@ -21,5 +21,13 @@ export const PAGES = [
     name: "song-long-title",
     path: "/songs/ape-gamata-wassa-wahina-kale-mal-pipena-sanda-eliye-kumudu-mal-pokuna-langa/",
   },
+  { name: "search", path: "/search/?q=sanda" },
+  { name: "search-empty", path: "/search/" },
+  { name: "search-no-results", path: "/search/?q=zzzqqq" },
+  { name: "about", path: "/about/" },
+  { name: "data", path: "/data/" },
+  { name: "contact", path: "/contact/?topic=correction&song=sanda-eliya" },
+  { name: "privacy", path: "/privacy/" },
+  { name: "takedown", path: "/takedown/" },
   { name: "404", path: "/no-such-page/" },
 ] as const;

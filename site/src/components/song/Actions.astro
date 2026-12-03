@@ -1,17 +1,13 @@
 ---
-import { CONTACT_EMAIL } from "../../config";
-
 interface Props {
-  title: string;
-  url: string;
+  slug: string;
   /** Show "Suggest a credit" (when the lyricist or composer is missing). */
   suggestCredit: boolean;
   hasLyrics: boolean;
 }
 
-const { title, url, suggestCredit, hasLyrics } = Astro.props;
-const mail = (subject: string) =>
-  `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(url)}`;
+const { slug, suggestCredit, hasLyrics } = Astro.props;
+const contact = (topic: string) => `/contact/?topic=${topic}&song=${encodeURIComponent(slug)}`;
 const link =
   "transition-state inline-flex min-h-11 items-center rounded-md px-2 text-label-lg text-primary underline-offset-4 hover:underline";
 ---
@@ -23,11 +19,11 @@ const link =
         පද පිටපත් කරන්න
       </button>
     )}
-    <a href={mail(`Correction: ${title}`)} class={link}>
+    <a href={contact("correction")} class={link}>
       දෝෂයක් වාර්තා කරන්න
     </a>
     {suggestCredit && (
-      <a href={mail(`Credit: ${title}`)} class={link}>
+      <a href={contact("credit")} class={link}>
         නිර්මාණකරුවන් යෝජනා කරන්න
       </a>
     )}
