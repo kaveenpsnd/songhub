@@ -4,6 +4,7 @@ Source for **SinduHub** (sinduhub.com), a Sinhala song lyrics site.
 
 | Folder | What it is |
 |---|---|
+| `site/` | The Astro website (see `site/README.md`) |
 | `pipeline/` | Turns the song CSV export into the site's dataset (see `pipeline/README.md`) |
 | `data/slugs.json` | Every URL slug ever assigned. Committed, never regenerated |
 | `data/quality-report.md` | Data-quality report from the last pipeline run |

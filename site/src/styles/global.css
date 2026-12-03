@@ -1,0 +1,187 @@
+@import "tailwindcss";
+@import "@fontsource-variable/noto-sans-sinhala/wght.css";
+/* Latin letters and spaces: Noto Sans Sinhala's Latin set spaces words too widely. */
+@import "@fontsource-variable/noto-sans/wght.css";
+@import "@fontsource/abhaya-libre/700.css";
+
+/*
+ * Design tokens from DESIGN.md. Colours are defined once per theme as CSS
+ * variables and exposed to Tailwind as utilities (bg-surface, text-on-surface…).
+ */
+:root {
+  color-scheme: light;
+  --primary: #8c2232;
+  --on-primary: #ffffff;
+  --primary-container: #ffedec;
+  --on-primary-container: #40000c;
+  --surface: #faf7f2;
+  --surface-container-low: #f9efe4;
+  --surface-container: #f4ebe0;
+  --surface-container-high: #ebe1d6;
+  --on-surface: #1f1b16;
+  --on-surface-variant: #645d55;
+  --outline: #979086;
+  --outline-variant: #e4dbd0;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #e8b055;
+  --on-primary: #281800;
+  --primary-container: #432c00;
+  --on-primary-container: #ffddaf;
+  --surface: #141413;
+  --surface-container-low: #1c1b19;
+  --surface-container: #24221f;
+  --surface-container-high: #2e2b27;
+  --on-surface: #ede6da;
+  --on-surface-variant: #b2aaa0;
+  --outline: #7d766d;
+  --outline-variant: #353028;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --primary: #e8b055;
+    --on-primary: #281800;
+    --primary-container: #432c00;
+    --on-primary-container: #ffddaf;
+    --surface: #141413;
+    --surface-container-low: #1c1b19;
+    --surface-container: #24221f;
+    --surface-container-high: #2e2b27;
+    --on-surface: #ede6da;
+    --on-surface-variant: #b2aaa0;
+    --outline: #7d766d;
+    --outline-variant: #353028;
+  }
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-surface: var(--surface);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+}
+
+@theme {
+  --font-sans:
+    "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Sinhala", "Iskoola Pota",
+    system-ui, sans-serif;
+  --font-display: "Abhaya Libre", "Noto Sans Sinhala Variable", serif;
+
+  /* Type scale (DESIGN.md, with 17px body and 15px credits) */
+  --text-display-lg: 40px;
+  --text-display-lg--line-height: 50px;
+  --text-display-lg--letter-spacing: 0px;
+  --text-display-lg-mobile: 30px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 30px;
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 26px;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-lyrics: 18px;
+  --text-lyrics--line-height: 34px;
+  --text-body-md: 17px;
+  --text-body-md--line-height: 28px;
+  --text-body-sm: 15px;
+  --text-body-sm--line-height: 24px;
+  --text-label-lg: 15px;
+  --text-label-lg--line-height: 22px;
+  --text-label-sm: 13px;
+  --text-label-sm--line-height: 18px;
+
+  /* Corners */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Layout */
+  --container-reading: 620px;
+  --container-sidebar: 320px;
+  --container-page: 1120px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--surface);
+    color: var(--on-surface);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-md);
+    line-height: var(--text-body-md--line-height);
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Long unbroken names and titles wrap instead of widening the page. */
+  body {
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  /* Sinhala is never slanted or letter-spaced. */
+  :lang(si) {
+    font-style: normal;
+    letter-spacing: 0;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0ms !important;
+      animation-duration: 0ms !important;
+    }
+  }
+}
+
+@utility tap {
+  /* DESIGN.md: every tap target is at least 44 × 44px. */
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@utility transition-state {
+  transition-property: color, background-color, border-color, opacity;
+  transition-duration: 120ms;
+  transition-timing-function: ease-out;
+}

@@ -45,7 +45,7 @@ colors:
 
 ## Typography
 
-**Abhaya Libre** Bold (`700`) is reserved exclusively for Sinhala song titles (`display-lg` and `display-lg-mobile`) to give each song the presence of a chapter heading. **Noto Sans Sinhala** handles all lyrics, Singlish transliteration, metadata, navigation, and UI controls. Never apply italic styling (`italic`) to Sinhala script, as Sinhala letterforms lose clarity when slanted, and never add letter-spacing to Sinhala text.
+**Abhaya Libre** Bold (`700`) is reserved exclusively for Sinhala song titles (`display-lg` and `display-lg-mobile`) to give each song the presence of a chapter heading. Other page headings use the same sizes in Noto Sans Sinhala Bold, and the SinduHub wordmark uses Noto Sans Bold. **Noto Sans Sinhala** handles all lyrics, Singlish transliteration, metadata, navigation, and UI controls. Latin characters (English titles and names, numbers and the spaces between words) use **Noto Sans**, because Noto Sans Sinhala's own Latin set spaces words too widely; the two share the same design. Never apply italic styling (`italic`) to Sinhala script, as Sinhala letterforms lose clarity when slanted, and never add letter-spacing to Sinhala text.
 
 Sizes are larger than a typical Latin UI because Sinhala vowel signs become hard to read at small sizes: body text is **17px**, credits and secondary text **15px**, and nothing a reader needs is smaller than **13px**. Lyrics use `lyrics-body` (18px on 34px lines) by default, and the reader can step them to **16, 18 or 21px** with A− / A+. The choice is remembered.
 
@@ -58,7 +58,7 @@ typography:
     fontSize: 40px
     fontWeight: 700
     lineHeight: 50px
-    letterSpacing: -0.25px
+    letterSpacing: 0px
   display-lg-mobile:
     fontFamily: "Abhaya Libre"
     fontSize: 30px
@@ -183,12 +183,12 @@ The theme follows the phone or computer setting by default. The header toggle ov
 
 Credits use Sinhala labels with linked Sinhala names:
 
-| Label | Field |
-|---|---|
-| ගායනය | singers |
+| Label   | Field    |
+| ------- | -------- |
+| ගායනය   | singers  |
 | පද රචනය | lyricist |
-| සංගීතය | composer |
-| ඇල්බමය | album |
+| සංගීතය   | composer |
+| ඇල්බමය   | album    |
 
 Each row appears only when its field exists. Singers-only songs show a single-line credits strip. Never render "Unknown", "N/A", an empty label or a dash in place of missing data.
 

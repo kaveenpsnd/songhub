@@ -1,0 +1,38 @@
+---
+import Base from "../layouts/Base.astro";
+import SongRow from "../components/SongRow.astro";
+import { loadDataset } from "../lib/data";
+import { featuredSongs } from "../lib/songs";
+
+const { songs, artists } = loadDataset();
+const featured = featuredSongs(songs, 6);
+const formatter = new Intl.NumberFormat("en-US");
+---
+
+<Base description="සිංහල ගීත පද, ගායකයන්, පද රචකයන් සහ සංගීතඥයන් එකම තැනක. Sinhala song lyrics with credits.">
+  <div class="mx-auto max-w-page px-5 py-10">
+    <div class="max-w-reading">
+      <h1 class="text-display-lg-mobile font-bold text-on-surface md:text-display-lg">සිංහල ගී පද</h1>
+      <p class="mt-2 text-body-md text-on-surface-variant">
+        ගායකයන්, පද රචකයන් සහ සංගීතඥයන් සමඟ ගීත පද එකතුවක්.
+      </p>
+      <p class="mt-4 text-body-sm text-on-surface-variant">
+        ගීත <span lang="en">{formatter.format(songs.length)}</span> · කලාකරුවන්
+        <span lang="en">{formatter.format(artists.length)}</span>
+      </p>
+
+      {featured.length > 0 && (
+        <section class="mt-10" aria-labelledby="featured-heading">
+          <h2 id="featured-heading" class="text-headline-md font-semibold text-on-surface">
+            විශේෂාංග ගීත
+          </h2>
+          <ul class="mt-3 rounded-md border border-outline-variant bg-surface-container-low px-4">
+            {featured.map((song) => (
+              <SongRow song={song} />
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  </div>
+</Base>
