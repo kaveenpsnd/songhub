@@ -1,0 +1,55 @@
+---
+import Page from "../../layouts/Page.astro";
+import PageHeading from "../../components/PageHeading.astro";
+import Chip from "../../components/Chip.astro";
+import SongList from "../../components/SongList.astro";
+import { loadDataset } from "../../lib/data";
+import { artistName, artistNameLang } from "../../lib/artists";
+import { HOME_CRUMB } from "../../lib/breadcrumbs";
+import { albumTitle } from "../../lib/seo";
+import type { Album } from "../../lib/schema";
+import { artistPath } from "../../lib/urls";
+
+export function getStaticPaths() {
+  return loadDataset()
+    .albums.filter((album) => album.has_page)
+    .map((album) => ({ params: { slug: album.slug }, props: { album } }));
+}
+
+interface Props {
+  album: Album;
+}
+
+const { album } = Astro.props;
+const data = loadDataset();
+const songs = album.song_ids.flatMap((id) => data.songsById.get(id) ?? []);
+const artists = (album.artist_ids ?? []).flatMap((id) => data.artistsById.get(id) ?? []);
+const names = artists.map(artistName).join(", ");
+---
+
+<Page
+  title={albumTitle(album)}
+  description={`${album.name} ඇල්බමයේ ගීත ${songs.length}ක පද${names ? `, ${names}` : ""}. Sinhala song lyrics from the album ${album.name}.`}
+  crumbs={[HOME_CRUMB, { name: album.name, lang: "en" }]}
+>
+  <PageHeading
+    title={album.name}
+    titleLang="en"
+    subtitle={`ඇල්බමය · ගීත ${songs.length}`}
+    subtitleLang="si"
+  />
+  {artists.length > 0 && (
+    <ul class="mt-4 flex flex-wrap gap-2" aria-label="ගායනය">
+      {artists.map((a) => (
+        <li>
+          <Chip href={artistPath(a.slug)} lang={artistNameLang(a)}>
+            {artistName(a)}
+          </Chip>
+        </li>
+      ))}
+    </ul>
+  )}
+  <div class="mt-8 max-w-reading">
+    <SongList songs={songs} />
+  </div>
+</Page>

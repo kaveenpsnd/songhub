@@ -1,38 +1,103 @@
 ---
-import Base from "../layouts/Base.astro";
-import SongRow from "../components/SongRow.astro";
+import Page from "../layouts/Page.astro";
+import SongList from "../components/SongList.astro";
+import ArtistCard from "../components/ArtistCard.astro";
+import LetterBar from "../components/LetterBar.astro";
 import { loadDataset } from "../lib/data";
+import { topSingers } from "../lib/artists";
+import { groupByLetter, SCRIPT_BASE, SCRIPT_NAME } from "../lib/letters";
+import { ROLE_INFO, ROLES } from "../lib/roles";
 import { featuredSongs } from "../lib/songs";
 
 const { songs, artists } = loadDataset();
-const featured = featuredSongs(songs, 6);
+const featured = featuredSongs(songs, 8);
+const singers = topSingers(artists, 9);
+const lettersSi = groupByLetter(songs, "si");
+const lettersEn = groupByLetter(songs, "en");
 const formatter = new Intl.NumberFormat("en-US");
+const roles = ROLES.filter((r) => artists.some((a) => a.roles.includes(r)));
+const sectionHeading = "mb-3 text-headline-md font-semibold text-on-surface";
 ---
 
-<Base description="සිංහල ගීත පද, ගායකයන්, පද රචකයන් සහ සංගීතඥයන් එකම තැනක. Sinhala song lyrics with credits.">
-  <div class="mx-auto max-w-page px-5 py-10">
-    <div class="max-w-reading">
-      <h1 class="text-display-lg-mobile font-bold text-on-surface md:text-display-lg">සිංහල ගී පද</h1>
-      <p class="mt-2 text-body-md text-on-surface-variant">
-        ගායකයන්, පද රචකයන් සහ සංගීතඥයන් සමඟ ගීත පද එකතුවක්.
-      </p>
-      <p class="mt-4 text-body-sm text-on-surface-variant">
-        ගීත <span lang="en">{formatter.format(songs.length)}</span> · කලාකරුවන්
-        <span lang="en">{formatter.format(artists.length)}</span>
-      </p>
-
-      {featured.length > 0 && (
-        <section class="mt-10" aria-labelledby="featured-heading">
-          <h2 id="featured-heading" class="text-headline-md font-semibold text-on-surface">
-            විශේෂාංග ගීත
-          </h2>
-          <ul class="mt-3 rounded-md border border-outline-variant bg-surface-container-low px-4">
-            {featured.map((song) => (
-              <SongRow song={song} />
-            ))}
-          </ul>
-        </section>
-      )}
-    </div>
+<Page description="සිංහල ගීත පද, ගායකයන්, පද රචකයන් සහ සංගීතඥයන් එකම තැනක. Sinhala song lyrics with singers, lyricists and composers.">
+  <div class="pt-6">
+    <h1 class="text-display-lg-mobile font-bold text-on-surface md:text-display-lg">සිංහල ගී පද</h1>
+    <p class="mt-2 max-w-reading text-body-md text-on-surface-variant">
+      ගායකයන්, පද රචකයන් සහ සංගීතඥයන් සමඟ ගීත පද එකතුවක්.
+    </p>
+    <p class="mt-3 text-body-sm text-on-surface-variant">
+      ගීත <span lang="en">{formatter.format(songs.length)}</span> · කලාකරුවන්
+      <span lang="en">{formatter.format(artists.length)}</span>
+    </p>
+    <ul class="mt-4 flex flex-wrap gap-2">
+      {roles.map((r) => (
+        <li>
+          <a
+            href={ROLE_INFO[r].path}
+            class="transition-state inline-flex min-h-11 items-center rounded-full border border-outline-variant px-4 text-label-lg hover:border-primary hover:text-primary"
+          >
+            {ROLE_INFO[r].plural}
+          </a>
+        </li>
+      ))}
+    </ul>
   </div>
-</Base>
+
+  <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,620px)_320px] lg:gap-12">
+    {featured.length > 0 && (
+      <section aria-labelledby="featured" class="min-w-0">
+        <h2 id="featured" class={sectionHeading}>
+          විශේෂාංග ගීත
+        </h2>
+        <SongList songs={featured} />
+      </section>
+    )}
+    {singers.length > 0 && (
+      <section aria-labelledby="singers" class="min-w-0">
+        <h2 id="singers" class={sectionHeading}>
+          ජනප්‍රිය ගායකයෝ
+        </h2>
+        <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+          {singers.map((artist) => (
+            <li class="min-w-0">
+              <ArtistCard artist={artist} count={artist.song_ids.singer?.length} />
+            </li>
+          ))}
+        </ul>
+        <a
+          href={ROLE_INFO.singer.path}
+          class="tap transition-state mt-2 -ml-2 rounded-md px-2 text-label-lg text-primary underline underline-offset-4"
+        >
+          සියලු ගායකයෝ
+        </a>
+      </section>
+    )}
+  </div>
+
+  {lettersSi.length > 0 && (
+    <section aria-labelledby="az-si" class="mt-12">
+      <h2 id="az-si" class={sectionHeading}>
+        <a
+          href={SCRIPT_BASE.si}
+          class="transition-state -ml-2 inline-flex min-h-11 items-center rounded-md px-2 hover:text-primary"
+        >
+          {SCRIPT_NAME.si}
+        </a>
+      </h2>
+      <LetterBar script="si" groups={lettersSi} label={SCRIPT_NAME.si} />
+    </section>
+  )}
+  {lettersEn.length > 0 && (
+    <section aria-labelledby="az-en" class="mt-8">
+      <h2 id="az-en" class={sectionHeading} lang="en">
+        <a
+          href={SCRIPT_BASE.en}
+          class="transition-state -ml-2 inline-flex min-h-11 items-center rounded-md px-2 hover:text-primary"
+        >
+          {SCRIPT_NAME.en}
+        </a>
+      </h2>
+      <LetterBar script="en" groups={lettersEn} label={SCRIPT_NAME.en} />
+    </section>
+  )}
+</Page>

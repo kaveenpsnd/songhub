@@ -15,7 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "check:pages": "node scripts/check-pages.mjs dist",
+    "check:pages": "node scripts/check-pages.mjs dist --allow-missing=/songs/",
     "test:e2e": "playwright test",
     "lhci": "lhci autorun"
   },

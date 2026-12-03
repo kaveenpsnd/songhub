@@ -1,0 +1,55 @@
+---
+import Page from "../../layouts/Page.astro";
+import PageHeading from "../PageHeading.astro";
+import LetterBar from "../LetterBar.astro";
+import SongList from "../SongList.astro";
+import Pagination from "../Pagination.astro";
+import { loadDataset } from "../../lib/data";
+import { HOME_CRUMB } from "../../lib/breadcrumbs";
+import {
+  groupByLetter,
+  letterPath,
+  pageOf,
+  SCRIPT_BASE,
+  SCRIPT_NAME,
+  type LetterGroup,
+  type Script,
+} from "../../lib/letters";
+
+interface Props {
+  script: Script;
+  group: LetterGroup;
+  page: number;
+}
+
+const { script, group, page } = Astro.props;
+const groups = groupByLetter(loadDataset().songs, script);
+const songs = pageOf(group.songs, page);
+const lang = script === "en" ? "en" : undefined;
+const pageNote = group.pages > 1 ? ` (${page}/${group.pages})` : "";
+const title = `${group.label} අකුරෙන් ඇරඹෙන ගීත${pageNote}`;
+const description = `"${group.label}" අකුරෙන් ඇරඹෙන සිංහල ගීත ${group.songs.length}${pageNote}. Sinhala songs starting with ${group.label}.`;
+const crumbs = [
+  HOME_CRUMB,
+  { name: SCRIPT_NAME[script], path: SCRIPT_BASE[script], lang },
+  ...(page > 1
+    ? [{ name: group.label, path: letterPath(script, group.key), lang }, { name: `${page} පිටුව` }]
+    : [{ name: group.label, lang }]),
+];
+---
+
+<Page title={title} {description} crumbs={crumbs}>
+  <PageHeading
+    title={group.label}
+    titleLang={lang}
+    subtitle={`ගීත ${group.songs.length}`}
+    subtitleLang="si"
+  />
+  <div class="mt-6">
+    <LetterBar script={script} groups={groups} current={group.key} label={SCRIPT_NAME[script]} />
+  </div>
+  <div class="mt-8 max-w-reading">
+    <SongList songs={songs} />
+    <Pagination base={letterPath(script, group.key)} page={page} pages={group.pages} />
+  </div>
+</Page>

@@ -1,0 +1,22 @@
+---
+interface Props {
+  title: string;
+  subtitle?: string;
+  subtitleLang?: string;
+  titleLang?: string;
+}
+
+const { title, subtitle, subtitleLang = "en", titleLang } = Astro.props;
+---
+
+<h1
+  class="mt-2 text-display-lg-mobile font-bold text-on-surface md:text-display-lg"
+  lang={titleLang}
+>
+  {title}
+</h1>
+{subtitle && (
+  <p class="mt-1 text-title-lg text-on-surface-variant" lang={subtitleLang}>
+    {subtitle}
+  </p>
+)}

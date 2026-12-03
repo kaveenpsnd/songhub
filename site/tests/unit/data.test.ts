@@ -25,7 +25,7 @@ function withSongs(edit: (songs: Record<string, unknown>[]) => void): string {
 describe("parseDataset on the pipeline's fixture output", () => {
   it("loads every song, artist and album", () => {
     const data = parseDataset(fixtureDir);
-    expect(data.songs).toHaveLength(40);
+    expect(data.songs).toHaveLength(149);
     expect(data.artists.length).toBeGreaterThan(5);
     expect(data.albums.length).toBeGreaterThan(0);
   });

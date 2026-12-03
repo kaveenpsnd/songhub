@@ -1,0 +1,63 @@
+---
+import { pagedPath } from "../lib/urls";
+
+interface Props {
+  base: string;
+  page: number;
+  pages: number;
+}
+
+const { base, page, pages } = Astro.props;
+const numbers = Array.from({ length: pages }, (_, i) => i + 1);
+const link = "tap transition-state rounded-md px-3 text-label-lg";
+---
+
+{pages > 1 && (
+  <nav aria-label="පිටු" class="mt-6">
+    <ul class="flex flex-wrap items-center gap-1">
+      {page > 1 && (
+        <li>
+          <a
+            href={pagedPath(base, page - 1)}
+            rel="prev"
+            class:list={[link, "hover:bg-surface-container"]}
+          >
+            ← පෙර
+          </a>
+        </li>
+      )}
+      {numbers.map((n) => (
+        <li>
+          {n === page ? (
+            <span
+              aria-current="page"
+              class:list={[link, "bg-primary font-semibold text-on-primary"]}
+              lang="en"
+            >
+              {n}
+            </span>
+          ) : (
+            <a
+              href={pagedPath(base, n)}
+              class:list={[link, "hover:bg-surface-container"]}
+              lang="en"
+            >
+              {n}
+            </a>
+          )}
+        </li>
+      ))}
+      {page < pages && (
+        <li>
+          <a
+            href={pagedPath(base, page + 1)}
+            rel="next"
+            class:list={[link, "hover:bg-surface-container"]}
+          >
+            ඊළඟ →
+          </a>
+        </li>
+      )}
+    </ul>
+  </nav>
+)}

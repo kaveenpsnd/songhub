@@ -1,0 +1,51 @@
+---
+import Page from "../../layouts/Page.astro";
+import PageHeading from "../PageHeading.astro";
+import LetterBar from "../LetterBar.astro";
+import { loadDataset } from "../../lib/data";
+import { HOME_CRUMB } from "../../lib/breadcrumbs";
+import { groupByLetter, SCRIPT_BASE, SCRIPT_NAME, type Script } from "../../lib/letters";
+
+interface Props {
+  script: Script;
+}
+
+const { script } = Astro.props;
+const groups = groupByLetter(loadDataset().songs, script);
+const other: Script = script === "en" ? "si" : "en";
+const title = script === "en" ? "A–Z ගීත ලැයිස්තුව" : "අකාරාදිය: ගීත ලැයිස්තුව";
+const description =
+  script === "en"
+    ? "සිංහල ගීත ඉංග්‍රීසි අකුරු අනුව A සිට Z දක්වා. Sinhala songs A to Z by English title."
+    : "සිංහල ගීත සිංහල හෝඩියේ අකුරු අනුව අ සිට ෆ දක්වා. Sinhala songs by Sinhala letter.";
+---
+
+<Page
+  title={title}
+  {description}
+  crumbs={[HOME_CRUMB, { name: SCRIPT_NAME[script], lang: script === "en" ? "en" : undefined }]}
+>
+  <PageHeading
+    title={SCRIPT_NAME[script]}
+    titleLang={script === "en" ? "en" : undefined}
+    subtitle={script === "en" ? "ඉංග්‍රීසි නම අනුව" : "සිංහල නම අනුව"}
+    subtitleLang="si"
+  />
+  <div class="mt-6">
+    <LetterBar script={script} groups={groups} label={SCRIPT_NAME[script]} />
+  </div>
+  <p class="mt-8 text-body-md">
+    <a
+      href={SCRIPT_BASE[other]}
+      class="tap transition-state -mx-2 rounded-md px-2 text-primary underline underline-offset-4"
+    >
+      {other === "si" ? (
+        "සිංහල අකුරු අනුව බලන්න"
+      ) : (
+        <>
+          ඉංග්‍රීසි අකුරු අනුව බලන්න (<span lang="en">A–Z</span>)
+        </>
+      )}
+    </a>
+  </p>
+</Page>
