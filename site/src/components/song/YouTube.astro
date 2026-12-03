@@ -1,0 +1,56 @@
+---
+interface Props {
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<section aria-labelledby="youtube-heading" class="mt-10">
+  <h2 id="youtube-heading" class="mb-3 text-headline-md font-semibold">
+    ගීතයට සවන් දෙන්න
+  </h2>
+  <div
+    class="relative aspect-video overflow-hidden rounded-md border border-outline-variant bg-surface-container"
+    data-youtube={id}
+  >
+    <button
+      type="button"
+      class="transition-state group absolute inset-0 flex w-full flex-col items-center justify-center gap-3 text-on-surface hover:bg-surface-container-high"
+      data-youtube-play
+    >
+      <span class="flex size-16 items-center justify-center rounded-full bg-primary text-on-primary">
+        <svg class="ml-1 size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5.5v13l11-6.5z"></path>
+        </svg>
+      </span>
+      <span class="text-label-lg">YouTube හි වාදනය කරන්න</span>
+    </button>
+  </div>
+  <p class="mt-2 text-label-sm text-on-surface-variant">තට්ටු කළ විට පමණක් YouTube වීඩියෝව පූරණය වේ.</p>
+  <template data-youtube-template>
+    <iframe
+      class="absolute inset-0 size-full"
+      title={`${title} – YouTube`}
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen
+      referrerpolicy="strict-origin-when-cross-origin"
+    ></iframe>
+  </template>
+</section>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>("[data-youtube]")) {
+    box.querySelector("[data-youtube-play]")?.addEventListener("click", () => {
+      const template =
+        box.parentElement?.querySelector<HTMLTemplateElement>("[data-youtube-template]");
+      const frame = template?.content.querySelector("iframe")?.cloneNode(true) as
+        HTMLIFrameElement | undefined;
+      if (!frame) return;
+      frame.src = `https://www.youtube-nocookie.com/embed/${box.dataset.youtube}?autoplay=1`;
+      box.replaceChildren(frame);
+      frame.focus();
+    });
+  }
+</script>

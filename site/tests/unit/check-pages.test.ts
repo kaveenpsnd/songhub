@@ -74,4 +74,16 @@ describe("check-pages", () => {
     });
     expect(result.output).toMatch(/404 page must be noindex/);
   });
+
+  it("catches an unlinked credit name but allows an album without a page", () => {
+    const credits = (label: string, inner: string) =>
+      `<dl><div data-credit="${label}"><dt>${label}</dt><dd>${inner}</dd></div></dl>`;
+    const result = check({
+      "index.html": page("/", `<h1>A</h1>${credits("ගායනය", "<span>සුනිල්</span>")}`),
+      "b/index.html": page("/b/", `<h1>B</h1>${credits("ඇල්බමය", "<span>Album</span>")}`),
+      "404.html": notFound,
+    });
+    expect(result.output).toMatch(/credit "ගායනය" has a name that is not linked/);
+    expect(result.output).not.toMatch(/ඇල්බමය/);
+  });
 });

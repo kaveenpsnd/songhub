@@ -1,0 +1,86 @@
+---
+---
+
+<div class="pointer-events-none sticky bottom-4 z-10 mt-6 flex justify-center" data-reading-pill>
+  <div class="pointer-events-auto flex items-center gap-1 rounded-full border border-outline-variant bg-surface-container-low p-1 shadow-[0_2px_12px_rgb(0_0_0_/_0.12)]">
+    <button
+      type="button"
+      data-size-step="-1"
+      aria-label="අකුරු කුඩා කරන්න"
+      class="tap transition-state rounded-full text-title-md font-semibold text-on-surface hover:bg-surface-container disabled:opacity-40"
+    >
+      <span aria-hidden="true">අ−</span>
+    </button>
+    <button
+      type="button"
+      data-size-step="1"
+      aria-label="අකුරු විශාල කරන්න"
+      class="tap transition-state rounded-full text-title-md font-semibold text-on-surface hover:bg-surface-container disabled:opacity-40"
+    >
+      <span aria-hidden="true">අ+</span>
+    </button>
+    <span class="mx-1 h-6 w-px bg-outline-variant" aria-hidden="true"></span>
+    <button
+      type="button"
+      data-share
+      aria-label="බෙදාගන්න"
+      class="tap transition-state rounded-full text-on-surface hover:bg-surface-container"
+    >
+      <svg class="size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ></path>
+      </svg>
+    </button>
+  </div>
+</div>
+<p class="sr-only" aria-live="polite" data-pill-status></p>
+
+<script>
+  const SIZES = ["16", "18", "21"];
+  const root = document.documentElement;
+  const status = document.querySelector<HTMLElement>("[data-pill-status]");
+  const current = () => root.dataset.lyricsSize ?? "18";
+
+  function syncButtons() {
+    const i = SIZES.indexOf(current());
+    for (const b of document.querySelectorAll<HTMLButtonElement>("[data-size-step]")) {
+      const step = Number(b.dataset.sizeStep);
+      b.disabled = (step < 0 && i === 0) || (step > 0 && i === SIZES.length - 1);
+    }
+  }
+
+  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-size-step]")) {
+    b.addEventListener("click", () => {
+      const i = SIZES.indexOf(current()) + Number(b.dataset.sizeStep);
+      const next = SIZES[Math.max(0, Math.min(SIZES.length - 1, i))];
+      root.dataset.lyricsSize = next;
+      try {
+        localStorage.setItem("lyricsSize", next);
+      } catch {
+        // Storage blocked: the size lasts for this page only.
+      }
+      if (status) status.textContent = `අකුරු ප්‍රමාණය ${next}px`;
+      syncButtons();
+    });
+  }
+  syncButtons();
+
+  document.querySelector("[data-share]")?.addEventListener("click", async () => {
+    const data = { title: document.title, url: location.href };
+    try {
+      if (navigator.share) {
+        await navigator.share(data);
+        return;
+      }
+      await navigator.clipboard.writeText(location.href);
+      if (status) status.textContent = "සබැඳිය පිටපත් විය";
+    } catch {
+      // Share sheet closed or clipboard blocked: nothing to do.
+    }
+  });
+</script>

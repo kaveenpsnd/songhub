@@ -8,6 +8,11 @@
     try {
       const t = localStorage.getItem("theme");
       if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      // Lyrics text size, set before paint so the page doesn't jump.
+      const size = localStorage.getItem("lyricsSize");
+      if (size === "16" || size === "18" || size === "21") {
+        document.documentElement.dataset.lyricsSize = size;
+      }
     } catch {
       // Storage blocked: the device setting decides.
     }

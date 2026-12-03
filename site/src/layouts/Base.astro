@@ -14,12 +14,25 @@ interface Props {
   noindex?: boolean;
   /** Canonical path; defaults to this page's own path. */
   canonicalPath?: string;
+  /** A complete <title> (the song page builds its own, site name included). */
+  fullTitle?: string;
+  /** Absolute image URL for share previews. */
+  ogImage?: string;
+  ogType?: string;
 }
 
-const { title, description, noindex = false, canonicalPath } = Astro.props;
+const {
+  title,
+  description,
+  noindex = false,
+  canonicalPath,
+  fullTitle: givenTitle,
+  ogImage,
+  ogType = "website",
+} = Astro.props;
 const site = Astro.site ?? new URL("https://sinduhub.com");
 const canonical = absoluteUrl(canonicalPath ?? Astro.url.pathname, site);
-const fullTitle = pageTitle(title);
+const fullTitle = givenTitle ?? pageTitle(title);
 ---
 
 <!doctype html>
@@ -34,11 +47,14 @@ const fullTitle = pageTitle(title);
     <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)" />
     <meta property="og:site_name" content={SITE_NAME} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="si_LK" />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={sinhalaFont} as="font" type="font/woff2" crossorigin />
     <ThemeScript />

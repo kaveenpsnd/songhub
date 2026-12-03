@@ -30,7 +30,7 @@ export default defineConfig({
     { name: "screenshots", testMatch: /screenshots\.spec\.ts/ },
   ],
   webServer: {
-    command: `npx astro preview --port ${PORT} --ignore-lock`,
+    command: `node scripts/sample-images.mjs && npx astro preview --port ${PORT} --ignore-lock`,
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: !process.env.CI,
   },

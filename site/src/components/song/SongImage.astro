@@ -1,0 +1,48 @@
+---
+import { DEFAULT_IMAGE_SIZE } from "../../config";
+import { imageSrc } from "../../lib/song";
+import type { Song } from "../../lib/schema";
+
+interface Props {
+  image: NonNullable<Song["image"]>;
+  title: string;
+  slug: string;
+}
+
+const { image, title, slug } = Astro.props;
+const src = imageSrc(image.url, Astro.site ?? "https://sinduhub.com");
+const width = image.width ?? DEFAULT_IMAGE_SIZE.width;
+const height = image.height ?? DEFAULT_IMAGE_SIZE.height;
+const file = `${slug}${new URL(image.url).pathname.match(/\.[a-z0-9]+$/i)?.[0] ?? ".webp"}`;
+---
+
+<figure class="mt-10 overflow-hidden rounded-md border border-outline-variant bg-surface-container-low">
+  <img
+    src={src}
+    width={width}
+    height={height}
+    alt={`${title} ගීතයේ පද රූපය`}
+    loading="lazy"
+    decoding="async"
+    class="block h-auto w-full bg-surface-container"
+  />
+  <figcaption class="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
+    <span class="text-body-sm text-on-surface-variant">ගීත පද රූපය</span>
+    <a
+      href={src}
+      download={file}
+      class="transition-state -mr-2 inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-label-lg text-primary hover:underline"
+    >
+      <svg class="size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M12 4v11M7 10l5 5 5-5M5 20h14"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ></path>
+      </svg>
+      රූපය බාගන්න
+    </a>
+  </figcaption>
+</figure>
