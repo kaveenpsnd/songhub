@@ -1,0 +1,20 @@
+import type { Song } from "./schema";
+
+/** Indexable songs with the highest completeness score, best first. Never padded. */
+export function featuredSongs(songs: Song[], limit: number): Song[] {
+  return songs
+    .filter((s) => s.index)
+    .sort(
+      (a, b) =>
+        b.completeness_score - a.completeness_score ||
+        (a.title_si ?? a.title_en ?? "").localeCompare(b.title_si ?? b.title_en ?? "", "si") ||
+        a.id.localeCompare(b.id),
+    )
+    .slice(0, limit);
+}
+
+/** Singers' Sinhala names, falling back to the English name, joined for display. */
+export function singerNames(song: Song): string | undefined {
+  const names = (song.singers ?? []).map((p) => p.name_si ?? p.name).filter(Boolean);
+  return names.length ? names.join(", ") : undefined;
+}

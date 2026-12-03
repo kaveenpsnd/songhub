@@ -1,0 +1,20 @@
+---
+import ThemeToggle from "./ThemeToggle.astro";
+import { SITE_NAME } from "../lib/site";
+---
+
+<header class="border-b border-outline-variant bg-surface">
+  <div class="mx-auto flex max-w-page items-center justify-between gap-2 px-5 py-1">
+    <a
+      href="/"
+      class="tap transition-state -ml-2 rounded-md px-2 font-display text-[26px] leading-none font-bold text-primary"
+      lang="en"
+      translate="no"
+    >
+      {SITE_NAME}
+    </a>
+    <nav aria-label="Site tools" class="flex items-center gap-1">
+      <ThemeToggle />
+    </nav>
+  </div>
+</header>

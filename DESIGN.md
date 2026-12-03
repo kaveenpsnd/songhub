@@ -45,7 +45,7 @@ colors:
 
 ## Typography
 
-**Abhaya Libre** Bold (`700`) is reserved exclusively for Sinhala song titles (`display-lg` and `display-lg-mobile`) to give each song the presence of a chapter heading. **Noto Sans Sinhala** handles all lyrics, Singlish transliteration, metadata, navigation, and UI controls. Never apply italic styling (`italic`) to Sinhala script, as Sinhala letterforms lose clarity when slanted, and never add letter-spacing to Sinhala text.
+**Abhaya Libre** Bold (`700`) is reserved exclusively for Sinhala song titles (`display-lg` and `display-lg-mobile`) to give each song the presence of a chapter heading. **Noto Sans Sinhala** handles all lyrics, Singlish transliteration, metadata, navigation, and UI controls. Latin characters (English titles and names, numbers and the spaces between words) use **Noto Sans**, because Noto Sans Sinhala's own Latin set spaces words too widely; the two share the same design. Never apply italic styling (`italic`) to Sinhala script, as Sinhala letterforms lose clarity when slanted, and never add letter-spacing to Sinhala text.
 
 Sizes are larger than a typical Latin UI because Sinhala vowel signs become hard to read at small sizes: body text is **17px**, credits and secondary text **15px**, and nothing a reader needs is smaller than **13px**. Lyrics use `lyrics-body` (18px on 34px lines) by default, and the reader can step them to **16, 18 or 21px** with A− / A+. The choice is remembered.
 

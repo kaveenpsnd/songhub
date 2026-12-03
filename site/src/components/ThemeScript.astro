@@ -1,0 +1,15 @@
+---
+// Runs before first paint so the page never flashes the wrong theme.
+// No stored choice means the device setting decides (see global.css).
+---
+
+<script is:inline>
+  (() => {
+    try {
+      const t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch {
+      // Storage blocked: the device setting decides.
+    }
+  })();
+</script>

@@ -1,0 +1,15 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": [
+    "dist",
+    "node_modules",
+    ".fixture-data",
+    "test-results",
+    "playwright-report",
+    ".lighthouseci"
+  ],
+  "compilerOptions": {
+    "types": ["node"]
+  }
+}

@@ -1,0 +1,60 @@
+---
+import "../styles/global.css";
+import sinhalaFont from "@fontsource-variable/noto-sans-sinhala/files/noto-sans-sinhala-sinhala-wght-normal.woff2?url";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import ThemeScript from "../components/ThemeScript.astro";
+import { SITE_NAME, absoluteUrl, pageTitle } from "../lib/site";
+
+interface Props {
+  /** Page title without the site name; leave out for the home page. */
+  title?: string;
+  description: string;
+  /** Adds meta robots "noindex, follow" and leaves the page out of sitemaps. */
+  noindex?: boolean;
+  /** Canonical path; defaults to this page's own path. */
+  canonicalPath?: string;
+}
+
+const { title, description, noindex = false, canonicalPath } = Astro.props;
+const site = Astro.site ?? new URL("https://sinduhub.com");
+const canonical = absoluteUrl(canonicalPath ?? Astro.url.pathname, site);
+const fullTitle = pageTitle(title);
+---
+
+<!doctype html>
+<html lang="si">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="si_LK" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={sinhalaFont} as="font" type="font/woff2" crossorigin />
+    <ThemeScript />
+    <slot name="head" />
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="sr-only rounded-md bg-primary px-4 py-3 text-on-primary focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10"
+    >
+      අන්තර්ගතයට යන්න
+    </a>
+    <Header />
+    <main id="main" class="w-full flex-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

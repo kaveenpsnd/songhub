@@ -1,0 +1,22 @@
+---
+import type { Song } from "../lib/schema";
+import { singerNames } from "../lib/songs";
+
+interface Props {
+  song: Song;
+}
+
+const { song } = Astro.props;
+const singers = singerNames(song);
+// Song pages arrive in PR 3; until then the row is not a link.
+---
+
+<li class="border-b border-outline-variant py-3 last:border-b-0">
+  {song.title_si && <p class="text-title-lg font-semibold text-on-surface">{song.title_si}</p>}
+  {song.title_en && (
+    <p class="text-body-sm text-on-surface-variant" lang="en">
+      {song.title_en}
+    </p>
+  )}
+  {singers && <p class="text-label-sm text-on-surface-variant">{singers}</p>}
+</li>
