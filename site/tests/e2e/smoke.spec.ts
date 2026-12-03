@@ -40,9 +40,10 @@ test.describe("home", () => {
     await page.evaluate(() => document.fonts.ready);
     const loaded = await page.evaluate(() => ({
       body: document.fonts.check('17px "Noto Sans Sinhala Variable"', "සිංහල"),
-      display: document.fonts.check('bold 40px "Abhaya Libre"', "සිංහල"),
+      latin: document.fonts.check('17px "Noto Sans Variable"', "SinduHub"),
     }));
-    expect(loaded).toEqual({ body: true, display: true });
+    // Abhaya Libre is only used for song titles, checked with the song page.
+    expect(loaded).toEqual({ body: true, latin: true });
     expect(external, "requests to other sites").toEqual([]);
   });
 
@@ -75,11 +76,11 @@ test.describe("theme", () => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");
     const toggle = page.locator("[data-theme-toggle]");
-    await expect(toggle).toHaveAttribute("aria-label", "Switch to dark theme");
+    await expect(toggle).toHaveAttribute("aria-label", "අඳුරු තේමාවට මාරු වන්න");
     await toggle.click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect(page.locator("body")).toHaveCSS("background-color", "rgb(20, 20, 19)");
-    await expect(toggle).toHaveAttribute("aria-label", "Switch to light theme");
+    await expect(toggle).toHaveAttribute("aria-label", "ළා තේමාවට මාරු වන්න");
 
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

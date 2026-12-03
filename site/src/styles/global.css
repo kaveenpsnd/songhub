@@ -82,7 +82,7 @@
   /* Type scale (DESIGN.md, with 17px body and 15px credits) */
   --text-display-lg: 40px;
   --text-display-lg--line-height: 50px;
-  --text-display-lg--letter-spacing: -0.25px;
+  --text-display-lg--letter-spacing: 0px;
   --text-display-lg-mobile: 30px;
   --text-display-lg-mobile--line-height: 38px;
   --text-headline-md: 22px;
