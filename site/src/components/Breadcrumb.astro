@@ -1,0 +1,50 @@
+---
+import { breadcrumbJsonLd, type Crumb } from "../lib/breadcrumbs";
+
+interface Props {
+  crumbs: Crumb[];
+}
+
+const { crumbs } = Astro.props;
+const jsonLd = JSON.stringify(
+  breadcrumbJsonLd(crumbs, Astro.url.pathname, Astro.site ?? "https://sinduhub.com"),
+);
+---
+
+<nav aria-label="Breadcrumb" class="-mx-2 text-body-sm text-on-surface-variant">
+  <ol class="flex flex-wrap items-center">
+    {crumbs.map((crumb, i) => (
+      <li
+        class:list={[
+          "flex items-center",
+          i === crumbs.length - 1 ? "min-w-32 flex-1 basis-0" : "shrink-0",
+        ]}
+      >
+        {i > 0 && (
+          <span aria-hidden="true" class="px-0.5 text-outline">
+            ›
+          </span>
+        )}
+        {crumb.path && i < crumbs.length - 1 ? (
+          <a
+            href={crumb.path}
+            lang={crumb.lang}
+            class="tap transition-state rounded-md px-2 hover:text-primary hover:underline"
+          >
+            {crumb.name}
+          </a>
+        ) : (
+          <span
+            aria-current="page"
+            lang={crumb.lang}
+            title={crumb.name}
+            class="block min-h-11 min-w-0 truncate px-2 leading-[44px] text-on-surface"
+          >
+            {crumb.name}
+          </span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={jsonLd} />

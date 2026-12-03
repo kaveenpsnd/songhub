@@ -1,0 +1,19 @@
+---
+import type { Song } from "../lib/schema";
+import SongRow from "./SongRow.astro";
+
+interface Props {
+  songs: Song[];
+  showSingers?: boolean;
+}
+
+const { songs, showSingers = true } = Astro.props;
+---
+
+{songs.length > 0 && (
+  <ul class="rounded-md border border-outline-variant bg-surface-container-low px-4">
+    {songs.map((song) => (
+      <SongRow song={song} showSingers={showSingers} />
+    ))}
+  </ul>
+)}

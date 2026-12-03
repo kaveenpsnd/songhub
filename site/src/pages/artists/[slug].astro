@@ -1,0 +1,127 @@
+---
+import Page from "../../layouts/Page.astro";
+import PageHeading from "../../components/PageHeading.astro";
+import Chip from "../../components/Chip.astro";
+import SongList from "../../components/SongList.astro";
+import { loadDataset } from "../../lib/data";
+import {
+  albumsOf,
+  artistEnglishName,
+  artistName,
+  collaborators,
+  primaryRole,
+  songsForRole,
+} from "../../lib/artists";
+import { HOME_CRUMB } from "../../lib/breadcrumbs";
+import { ROLE_INFO, ROLES } from "../../lib/roles";
+import { artistDescription, artistTitle } from "../../lib/seo";
+import type { Artist } from "../../lib/schema";
+import { albumPath, artistPath } from "../../lib/urls";
+
+export function getStaticPaths() {
+  return loadDataset().artists.map((artist) => ({
+    params: { slug: artist.slug },
+    props: { artist },
+  }));
+}
+
+interface Props {
+  artist: Artist;
+}
+
+const { artist } = Astro.props;
+const data = loadDataset();
+const name = artistName(artist);
+const english = artistEnglishName(artist);
+const role = primaryRole(artist);
+const sections = ROLES.filter((r) => artist.roles.includes(r)).map((r) => ({
+  role: r,
+  songs: songsForRole(artist, r, data.songsById),
+}));
+const people = collaborators(artist, data);
+const albums = albumsOf(artist, data.albums);
+---
+
+<Page
+  title={artistTitle(artist)}
+  description={artistDescription(artist)}
+  noindex={!artist.hub_indexable}
+  crumbs={[HOME_CRUMB, { name: ROLE_INFO[role].plural, path: ROLE_INFO[role].path }, { name }]}
+>
+  <PageHeading title={name} subtitle={english} />
+
+  <ul class="mt-4 flex flex-wrap gap-2" aria-label="භූමිකා">
+    {artist.roles.map((r) => (
+      <li>
+        <Chip href={ROLE_INFO[r].path}>{ROLE_INFO[r].singular}</Chip>
+      </li>
+    ))}
+    <li>
+      <Chip>
+        ගීත{" "}
+        <span lang="en" class="ml-1">
+          {artist.song_count}
+        </span>
+      </Chip>
+    </li>
+  </ul>
+
+  <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,620px)_320px] lg:justify-between">
+    <div class="flex min-w-0 flex-col gap-10">
+      {sections.map(({ role: r, songs }) => (
+        <section aria-labelledby={`songs-${r}`}>
+          <h2 id={`songs-${r}`} class="mb-3 text-headline-md font-semibold">
+            {ROLE_INFO[r].credit}
+            <span class="ml-1 text-body-sm font-normal text-on-surface-variant">
+              (<span lang="en">{songs.length}</span>)
+            </span>
+          </h2>
+          <SongList songs={songs} showSingers={r !== "singer"} />
+        </section>
+      ))}
+    </div>
+
+    {(people.length > 0 || albums.length > 0) && (
+      <aside class="flex min-w-0 flex-col gap-8">
+        {people.length > 0 && (
+          <section aria-labelledby="collaborators">
+            <h2 id="collaborators" class="mb-3 text-title-lg font-semibold">
+              එක්ව වැඩ කළ අය
+            </h2>
+            <ul class="flex flex-col gap-2">
+              {people.map(({ artist: other, songCount }) => (
+                <li>
+                  <a
+                    href={artistPath(other.slug)}
+                    class="transition-state flex min-h-11 items-center justify-between gap-3 rounded-md border border-outline-variant bg-surface-container-low px-4 py-2 hover:border-primary"
+                  >
+                    <span class="min-w-0 text-title-md">{artistName(other)}</span>
+                    <span class="shrink-0 text-body-sm text-on-surface-variant">
+                      ගීත <span lang="en">{songCount}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {albums.length > 0 && (
+          <section aria-labelledby="albums">
+            <h2 id="albums" class="mb-3 text-title-lg font-semibold">
+              ඇල්බම
+            </h2>
+            <ul class="flex flex-wrap gap-2">
+              {albums.map((album) => (
+                <li>
+                  <Chip href={album.has_page ? albumPath(album.slug) : undefined} lang="en">
+                    {album.name}
+                  </Chip>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </aside>
+    )}
+  </div>
+</Page>

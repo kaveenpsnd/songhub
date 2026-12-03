@@ -1,0 +1,25 @@
+---
+import Base from "./Base.astro";
+import Breadcrumb from "../components/Breadcrumb.astro";
+import type { Crumb } from "../lib/breadcrumbs";
+
+interface Props {
+  title?: string;
+  description: string;
+  noindex?: boolean;
+  crumbs?: Crumb[];
+  /** Narrow reading column (620px) instead of the full page width. */
+  narrow?: boolean;
+}
+
+const { crumbs, narrow = false, ...base } = Astro.props;
+---
+
+<Base {...base}>
+  <div class="mx-auto max-w-page px-5 pt-4 pb-12">
+    <div class:list={[narrow && "max-w-reading"]}>
+      {crumbs && <Breadcrumb crumbs={crumbs} />}
+      <slot />
+    </div>
+  </div>
+</Base>

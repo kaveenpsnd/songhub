@@ -1,0 +1,23 @@
+---
+import LetterPage from "../../../components/hubs/LetterPage.astro";
+import { loadDataset } from "../../../lib/data";
+import { groupByLetter, type LetterGroup } from "../../../lib/letters";
+
+export function getStaticPaths() {
+  return groupByLetter(loadDataset().songs, "en").flatMap((group) =>
+    Array.from({ length: group.pages }, (_, i) => ({
+      params: { letter: group.key, page: i === 0 ? undefined : String(i + 1) },
+      props: { group, page: i + 1 },
+    })),
+  );
+}
+
+interface Props {
+  group: LetterGroup;
+  page: number;
+}
+
+const { group, page } = Astro.props;
+---
+
+<LetterPage script="en" group={group} page={page} />

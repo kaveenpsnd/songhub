@@ -1,22 +1,36 @@
 ---
 import type { Song } from "../lib/schema";
 import { singerNames } from "../lib/songs";
+import { songPath } from "../lib/urls";
 
 interface Props {
   song: Song;
+  /** Show the singers line (off on a singer's own page, where it repeats). */
+  showSingers?: boolean;
 }
 
-const { song } = Astro.props;
-const singers = singerNames(song);
-// Song pages arrive in PR 3; until then the row is not a link.
+const { song, showSingers = true } = Astro.props;
+const singers = showSingers ? singerNames(song) : undefined;
+const primary = song.title_si ?? song.title_en ?? song.slug;
+const secondary = song.title_si && song.title_en ? song.title_en : undefined;
 ---
 
-<li class="border-b border-outline-variant py-3 last:border-b-0">
-  {song.title_si && <p class="text-title-lg font-semibold text-on-surface">{song.title_si}</p>}
-  {song.title_en && (
-    <p class="text-body-sm text-on-surface-variant" lang="en">
-      {song.title_en}
-    </p>
-  )}
-  {singers && <p class="text-body-sm text-on-surface-variant">{singers}</p>}
+<li class="border-b border-outline-variant last:border-b-0">
+  <a
+    href={songPath(song.slug)}
+    class="transition-state -mx-4 flex min-h-11 flex-col justify-center rounded-md px-4 py-3 hover:bg-surface-container"
+  >
+    <span
+      class="text-title-lg font-semibold text-on-surface"
+      lang={song.title_si ? undefined : "en"}
+    >
+      {primary}
+    </span>
+    {secondary && (
+      <span class="text-body-sm text-on-surface-variant" lang="en">
+        {secondary}
+      </span>
+    )}
+    {singers && <span class="text-body-sm text-on-surface-variant">{singers}</span>}
+  </a>
 </li>

@@ -1,0 +1,38 @@
+---
+import { letterPath, type LetterGroup, type Script } from "../lib/letters";
+
+interface Props {
+  script: Script;
+  groups: LetterGroup[];
+  current?: string;
+  label: string;
+}
+
+const { script, groups, current, label } = Astro.props;
+---
+
+<nav aria-label={label}>
+  <ul class="flex flex-wrap gap-1">
+    {groups.map((g) => (
+      <li>
+        {g.key === current ? (
+          <span
+            aria-current="page"
+            lang={script === "en" ? "en" : undefined}
+            class="tap rounded-md bg-primary px-2 text-title-md font-semibold text-on-primary"
+          >
+            {g.label}
+          </span>
+        ) : (
+          <a
+            href={letterPath(script, g.key)}
+            lang={script === "en" ? "en" : undefined}
+            class="tap transition-state rounded-md border border-outline-variant bg-surface-container-low px-2 text-title-md text-on-surface hover:border-primary hover:text-primary"
+          >
+            {g.label}
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</nav>
