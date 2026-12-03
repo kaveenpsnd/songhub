@@ -7,6 +7,11 @@ export function artistName(artist: Pick<Artist, "name" | "name_si" | "slug">): s
   return artist.name_si ?? artist.name ?? artist.slug;
 }
 
+/** "en" when the artist has only an English name, so it is marked up as English. */
+export function artistNameLang(artist: Pick<Artist, "name_si">): "en" | undefined {
+  return artist.name_si ? undefined : "en";
+}
+
 /** The English name when it adds something beside the Sinhala one. */
 export function artistEnglishName(artist: Pick<Artist, "name" | "name_si">): string | undefined {
   return artist.name_si && artist.name && artist.name !== artist.name_si ? artist.name : undefined;
@@ -19,7 +24,16 @@ export function primaryRole(artist: Artist): Role {
 
 /** Songs for one role, in the pipeline's order (indexable and most complete first). */
 export function songsForRole(artist: Artist, role: Role, songsById: Map<string, Song>): Song[] {
-  return (artist.song_ids[role] ?? []).flatMap((id) => songsById.get(id) ?? []);
+  const collator = new Intl.Collator("si", { numeric: true });
+  const title = (s: Song) => s.title_si ?? s.title_en ?? s.slug;
+  return (artist.song_ids[role] ?? [])
+    .flatMap((id) => songsById.get(id) ?? [])
+    .sort(
+      (a, b) =>
+        Number(b.index) - Number(a.index) ||
+        b.completeness_score - a.completeness_score ||
+        collator.compare(title(a), title(b)),
+    );
 }
 
 /** Artists who have a role, sorted by Sinhala name. */

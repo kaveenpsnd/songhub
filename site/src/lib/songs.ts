@@ -13,6 +13,21 @@ export function featuredSongs(songs: Song[], limit: number): Song[] {
     .slice(0, limit);
 }
 
+export interface DisplayName {
+  name: string;
+  /** "en" when only an English name exists. */
+  lang?: "en";
+}
+
+/** Singers' names for display, Sinhala first; optionally without one artist. */
+export function singerList(song: Song, excludeId?: string): DisplayName[] {
+  return (song.singers ?? [])
+    .filter((p) => p.id !== excludeId)
+    .flatMap((p) =>
+      p.name_si ? [{ name: p.name_si }] : p.name ? [{ name: p.name, lang: "en" as const }] : [],
+    );
+}
+
 /** Singers' Sinhala names, falling back to the English name, joined for display. */
 export function singerNames(song: Song): string | undefined {
   const names = (song.singers ?? []).map((p) => p.name_si ?? p.name).filter(Boolean);

@@ -33,6 +33,8 @@ describe("artist helpers", () => {
     const a = bySlug("sihina-prolific-test");
     const songs = songsForRole(a, "singer", data.songsById);
     expect(songs).toHaveLength(105);
+    const titles = songs.map((s) => s.title_si);
+    expect(titles.slice(0, 3)).toEqual(["සිහින ගී 1", "සිහින ගී 2", "සිහින ගී 3"]);
     expect(songsForRole(a, "lyricist", data.songsById)).toEqual([]);
   });
 

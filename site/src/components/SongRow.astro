@@ -1,16 +1,16 @@
 ---
 import type { Song } from "../lib/schema";
-import { singerNames } from "../lib/songs";
+import { singerList } from "../lib/songs";
 import { songPath } from "../lib/urls";
 
 interface Props {
   song: Song;
-  /** Show the singers line (off on a singer's own page, where it repeats). */
-  showSingers?: boolean;
+  /** Leave this singer out of the singers line (on their own page). */
+  excludeSingerId?: string;
 }
 
-const { song, showSingers = true } = Astro.props;
-const singers = showSingers ? singerNames(song) : undefined;
+const { song, excludeSingerId } = Astro.props;
+const singers = singerList(song, excludeSingerId);
 const primary = song.title_si ?? song.title_en ?? song.slug;
 const secondary = song.title_si && song.title_en ? song.title_en : undefined;
 ---
@@ -31,6 +31,19 @@ const secondary = song.title_si && song.title_en ? song.title_en : undefined;
         {secondary}
       </span>
     )}
-    {singers && <span class="text-body-sm text-on-surface-variant">{singers}</span>}
+    {singers.length > 0 && (
+      <span class="text-body-sm text-on-surface-variant">
+        {singers.map((s) => (
+          <span class="singer" lang={s.lang} set:text={s.name} />
+        ))}
+      </span>
+    )}
   </a>
 </li>
+
+<style>
+  /* Commas come from CSS, so template whitespace never lands before them. */
+  .singer + .singer::before {
+    content: ", ";
+  }
+</style>

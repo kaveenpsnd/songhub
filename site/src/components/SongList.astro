@@ -4,16 +4,16 @@ import SongRow from "./SongRow.astro";
 
 interface Props {
   songs: Song[];
-  showSingers?: boolean;
+  excludeSingerId?: string;
 }
 
-const { songs, showSingers = true } = Astro.props;
+const { songs, excludeSingerId } = Astro.props;
 ---
 
 {songs.length > 0 && (
   <ul class="rounded-md border border-outline-variant bg-surface-container-low px-4">
     {songs.map((song) => (
-      <SongRow song={song} showSingers={showSingers} />
+      <SongRow song={song} excludeSingerId={excludeSingerId} />
     ))}
   </ul>
 )}

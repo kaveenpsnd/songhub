@@ -39,7 +39,13 @@ const description =
       href={SCRIPT_BASE[other]}
       class="tap transition-state -mx-2 rounded-md px-2 text-primary underline underline-offset-4"
     >
-      {other === "si" ? "සිංහල අකුරු අනුව බලන්න" : "ඉංග්‍රීසි අකුරු අනුව බලන්න (A–Z)"}
+      {other === "si" ? (
+        "සිංහල අකුරු අනුව බලන්න"
+      ) : (
+        <>
+          ඉංග්‍රීසි අකුරු අනුව බලන්න (<span lang="en">A–Z</span>)
+        </>
+      )}
     </a>
   </p>
 </Page>

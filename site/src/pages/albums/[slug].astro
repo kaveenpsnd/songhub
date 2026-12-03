@@ -4,7 +4,7 @@ import PageHeading from "../../components/PageHeading.astro";
 import Chip from "../../components/Chip.astro";
 import SongList from "../../components/SongList.astro";
 import { loadDataset } from "../../lib/data";
-import { artistName } from "../../lib/artists";
+import { artistName, artistNameLang } from "../../lib/artists";
 import { HOME_CRUMB } from "../../lib/breadcrumbs";
 import { albumTitle } from "../../lib/seo";
 import type { Album } from "../../lib/schema";
@@ -42,7 +42,9 @@ const names = artists.map(artistName).join(", ");
     <ul class="mt-4 flex flex-wrap gap-2" aria-label="ගායනය">
       {artists.map((a) => (
         <li>
-          <Chip href={artistPath(a.slug)}>{artistName(a)}</Chip>
+          <Chip href={artistPath(a.slug)} lang={artistNameLang(a)}>
+            {artistName(a)}
+          </Chip>
         </li>
       ))}
     </ul>

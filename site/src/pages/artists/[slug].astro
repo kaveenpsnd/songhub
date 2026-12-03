@@ -8,6 +8,7 @@ import {
   albumsOf,
   artistEnglishName,
   artistName,
+  artistNameLang,
   collaborators,
   primaryRole,
   songsForRole,
@@ -40,15 +41,21 @@ const sections = ROLES.filter((r) => artist.roles.includes(r)).map((r) => ({
 }));
 const people = collaborators(artist, data);
 const albums = albumsOf(artist, data.albums);
+const nameLang = artistNameLang(artist);
+const hasAside = people.length > 0 || albums.length > 0;
 ---
 
 <Page
   title={artistTitle(artist)}
   description={artistDescription(artist)}
   noindex={!artist.hub_indexable}
-  crumbs={[HOME_CRUMB, { name: ROLE_INFO[role].plural, path: ROLE_INFO[role].path }, { name }]}
+  crumbs={[
+    HOME_CRUMB,
+    { name: ROLE_INFO[role].plural, path: ROLE_INFO[role].path },
+    { name, lang: nameLang },
+  ]}
 >
-  <PageHeading title={name} subtitle={english} />
+  <PageHeading title={name} titleLang={nameLang} subtitle={english} />
 
   <ul class="mt-4 flex flex-wrap gap-2" aria-label="භූමිකා">
     {artist.roles.map((r) => (
@@ -56,17 +63,14 @@ const albums = albumsOf(artist, data.albums);
         <Chip href={ROLE_INFO[r].path}>{ROLE_INFO[r].singular}</Chip>
       </li>
     ))}
-    <li>
-      <Chip>
-        ගීත{" "}
-        <span lang="en" class="ml-1">
-          {artist.song_count}
-        </span>
-      </Chip>
-    </li>
   </ul>
+  <p class="mt-3 text-body-sm text-on-surface-variant">
+    ගීත <span lang="en">{artist.song_count}</span>
+  </p>
 
-  <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,620px)_320px] lg:justify-between">
+  <div
+    class:list={["mt-8 grid gap-10", hasAside && "lg:grid-cols-[minmax(0,620px)_320px] lg:gap-12"]}
+  >
     <div class="flex min-w-0 flex-col gap-10">
       {sections.map(({ role: r, songs }) => (
         <section aria-labelledby={`songs-${r}`}>
@@ -76,12 +80,12 @@ const albums = albumsOf(artist, data.albums);
               (<span lang="en">{songs.length}</span>)
             </span>
           </h2>
-          <SongList songs={songs} showSingers={r !== "singer"} />
+          <SongList songs={songs} excludeSingerId={r === "singer" ? artist.id : undefined} />
         </section>
       ))}
     </div>
 
-    {(people.length > 0 || albums.length > 0) && (
+    {hasAside && (
       <aside class="flex min-w-0 flex-col gap-8">
         {people.length > 0 && (
           <section aria-labelledby="collaborators">
@@ -95,7 +99,9 @@ const albums = albumsOf(artist, data.albums);
                     href={artistPath(other.slug)}
                     class="transition-state flex min-h-11 items-center justify-between gap-3 rounded-md border border-outline-variant bg-surface-container-low px-4 py-2 hover:border-primary"
                   >
-                    <span class="min-w-0 text-title-md">{artistName(other)}</span>
+                    <span class="min-w-0 text-title-md" lang={artistNameLang(other)}>
+                      {artistName(other)}
+                    </span>
                     <span class="shrink-0 text-body-sm text-on-surface-variant">
                       ගීත <span lang="en">{songCount}</span>
                     </span>

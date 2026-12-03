@@ -2,7 +2,13 @@
 import Page from "../layouts/Page.astro";
 import PageHeading from "../components/PageHeading.astro";
 import { loadDataset } from "../lib/data";
-import { artistEnglishName, artistName, artistsWithRole, groupArtists } from "../lib/artists";
+import {
+  artistEnglishName,
+  artistName,
+  artistNameLang,
+  artistsWithRole,
+  groupArtists,
+} from "../lib/artists";
 import { HOME_CRUMB } from "../lib/breadcrumbs";
 import { ROLE_INFO, ROLES, type Role } from "../lib/roles";
 import { roleDescription, roleTitle } from "../lib/seo";
@@ -25,6 +31,7 @@ const { artists } = loadDataset();
 const list = artistsWithRole(artists, role);
 const groups = groupArtists(list);
 const info = ROLE_INFO[role];
+const initialLang = (initial: string) => (/[A-Z]/.test(initial) ? "en" : undefined);
 ---
 
 <Page
@@ -43,6 +50,7 @@ const info = ROLE_INFO[role];
         <li>
           <a
             href={`#letter-${g.initial}`}
+            lang={initialLang(g.initial)}
             class="tap transition-state rounded-md border border-outline-variant bg-surface-container-low px-2 text-title-md hover:border-primary hover:text-primary"
           >
             {g.initial}
@@ -55,7 +63,11 @@ const info = ROLE_INFO[role];
   <div class="mt-8 flex flex-col gap-8">
     {groups.map((g) => (
       <section aria-labelledby={`letter-${g.initial}`}>
-        <h2 id={`letter-${g.initial}`} class="mb-3 scroll-mt-4 text-headline-md font-semibold">
+        <h2
+          id={`letter-${g.initial}`}
+          lang={initialLang(g.initial)}
+          class="mb-3 scroll-mt-4 text-headline-md font-semibold"
+        >
           {g.initial}
         </h2>
         <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -69,7 +81,9 @@ const info = ROLE_INFO[role];
                   class="transition-state flex min-h-11 items-center justify-between gap-3 rounded-md border border-outline-variant bg-surface-container-low px-4 py-2 hover:border-primary"
                 >
                   <span class="flex min-w-0 flex-col">
-                    <span class="text-title-md font-semibold">{artistName(artist)}</span>
+                    <span class="text-title-md font-semibold" lang={artistNameLang(artist)}>
+                      {artistName(artist)}
+                    </span>
                     {english && (
                       <span class="text-body-sm text-on-surface-variant" lang="en">
                         {english}

@@ -1,6 +1,6 @@
 ---
 import type { Artist } from "../lib/schema";
-import { artistEnglishName, artistName } from "../lib/artists";
+import { artistEnglishName, artistName, artistNameLang } from "../lib/artists";
 import { artistPath } from "../lib/urls";
 
 interface Props {
@@ -17,7 +17,9 @@ const english = artistEnglishName(artist);
   href={artistPath(artist.slug)}
   class="transition-state flex min-h-11 min-w-0 flex-col justify-center rounded-md border border-outline-variant bg-surface-container-low px-4 py-3 hover:border-primary"
 >
-  <span class="text-title-md font-semibold text-on-surface">{artistName(artist)}</span>
+  <span class="text-title-md font-semibold text-on-surface" lang={artistNameLang(artist)}>
+    {artistName(artist)}
+  </span>
   {english && (
     <span class="text-body-sm text-on-surface-variant" lang="en">
       {english}
