@@ -10,7 +10,6 @@ import Actions from "../../components/song/Actions.astro";
 import { LYRICS_MODE } from "../../config";
 import { loadDataset } from "../../lib/data";
 import type { Song } from "../../lib/schema";
-import { absoluteUrl } from "../../lib/site";
 import {
   factLine,
   mainVersion,
@@ -48,8 +47,10 @@ const firstSinger = song.singers?.[0];
 const fact = factLine(song, data);
 const main_ = mainVersion(song, data);
 const versions = otherVersions(song, data);
+// Search indexes the title and credits only (never the lyrics), and skips near-duplicates.
+const searchBody = main_ ? {} : { "data-pagefind-body": "" };
+const singerLine = (song.singers ?? []).map((p) => personName(p).name).join(", ");
 const jsonLd = JSON.stringify(songJsonLd(song, { site, fullLyrics, albums: data.albums }));
-const pageUrl = absoluteUrl(songPath(song.slug), site);
 const listHeading = "mb-3 text-headline-md font-semibold";
 ---
 
@@ -64,19 +65,26 @@ const listHeading = "mb-3 text-headline-md font-semibold";
   <script type="application/ld+json" set:html={jsonLd} />
   <div class="song-grid mt-2 lg:gap-x-12">
     <article class="[grid-area:main] min-w-0 max-w-reading">
-      <h1
-        class="font-display text-display-lg-mobile font-bold text-on-surface md:text-display-lg"
-        lang={mainLang}
-      >
-        {main}
-      </h1>
-      {english && (
-        <p class="mt-1 text-title-lg text-on-surface-variant" lang="en">
-          {english}
-        </p>
-      )}
+      <div {...searchBody}>
+        <h1
+          class="font-display text-display-lg-mobile font-bold text-on-surface md:text-display-lg"
+          lang={mainLang}
+        >
+          {main}
+        </h1>
+        {english && (
+          <p class="mt-1 text-title-lg text-on-surface-variant" lang="en">
+            {english}
+          </p>
+        )}
 
-      <Credits rows={songCredits(song, data.albums)} />
+        <Credits rows={songCredits(song, data.albums)} />
+      </div>
+      <div hidden>
+        <span data-pagefind-meta="type">song</span>
+        {english && <span data-pagefind-meta="title_en">{english}</span>}
+        {singerLine && <span data-pagefind-meta="singers">{singerLine}</span>}
+      </div>
       {fact && <p class="mt-4 text-body-md text-on-surface-variant">{fact}</p>}
 
       {shown.length > 0 && (
@@ -136,8 +144,7 @@ const listHeading = "mb-3 text-headline-md font-semibold";
 
     <div class="[grid-area:actions] mt-12 min-w-0 max-w-reading">
       <Actions
-        title={english ?? main}
-        url={pageUrl}
+        slug={song.slug}
         suggestCredit={!song.lyricist || !song.composer}
         hasLyrics={shown.length > 0}
       />

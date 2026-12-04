@@ -55,7 +55,16 @@ const hasAside = people.length > 0 || albums.length > 0;
     { name, lang: nameLang },
   ]}
 >
-  <PageHeading title={name} titleLang={nameLang} subtitle={english} />
+  <div data-pagefind-body>
+    <PageHeading title={name} titleLang={nameLang} subtitle={english} />
+  </div>
+  <div hidden>
+    <span data-pagefind-meta="type">artist</span>
+    {english && <span data-pagefind-meta="title_en">{english}</span>}
+    <span data-pagefind-meta="roles">
+      {artist.roles.map((r) => ROLE_INFO[r].singular).join(", ")}
+    </span>
+  </div>
 
   <ul class="mt-4 flex flex-wrap gap-2" aria-label="භූමිකා">
     {artist.roles.map((r) => (

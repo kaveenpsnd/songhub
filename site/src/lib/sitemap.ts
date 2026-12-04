@@ -19,6 +19,9 @@ function latest(dates: (string | undefined)[]): string | undefined {
 }
 
 /** Home, role hubs, A–Z pages in both scripts and album pages. */
+/** The About, Data, Contact, Takedown and Privacy pages (search is noindex). */
+export const SITE_PAGES = ["/about/", "/data/", "/contact/", "/takedown/", "/privacy/"];
+
 export function hubEntries(data: Dataset): SitemapEntry[] {
   const newest = latest(data.songs.map((s) => s.updated_at));
   const entries: SitemapEntry[] = [{ path: "/", lastmod: newest }];
@@ -40,6 +43,7 @@ export function hubEntries(data: Dataset): SitemapEntry[] {
       }
     }
   }
+  for (const path of SITE_PAGES) entries.push({ path });
   for (const album of data.albums.filter((a) => a.has_page)) {
     entries.push({
       path: albumPath(album.slug),

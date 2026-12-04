@@ -1,0 +1,156 @@
+---
+import Page from "../layouts/Page.astro";
+import SearchForm from "../components/search/SearchForm.astro";
+import { HOME_CRUMB } from "../lib/breadcrumbs";
+---
+
+<Page
+  title="සොයන්න"
+  description="SinduHub හි සිංහල ගීත, ගායකයන්, පද රචකයන් සහ සංගීතඥයන් සොයන්න."
+  noindex
+  narrow
+  hideHeaderSearch
+  crumbs={[HOME_CRUMB, { name: "සොයන්න" }]}
+>
+  <h1 class="mt-2 text-display-lg-mobile font-bold text-on-surface md:text-display-lg">සොයන්න</h1>
+  <p class="mt-2 text-body-md text-on-surface-variant">
+    ගීතයේ නම, ගායකයා හෝ පද රචකයා සිංහලෙන් හෝ ඉංග්‍රීසි අකුරෙන් ලියන්න.
+  </p>
+  <SearchForm id="search-page" class="mt-5" />
+
+  <p class="mt-6 text-body-sm text-on-surface-variant" aria-live="polite" data-search-status>
+    <noscript>සෙවීමට JavaScript අවශ්‍යයි. ගීත සොයාගැනීමට අකාරාදිය හෝ ගායකයන් බලන්න.</noscript>
+  </p>
+  <ul class="mt-2" data-search-results></ul>
+  <button
+    type="button"
+    hidden
+    class="tap transition-state mt-4 -ml-2 rounded-md px-2 text-label-lg text-primary underline-offset-4 hover:underline"
+    data-search-more
+  >
+    තවත් ප්‍රතිඵල
+  </button>
+</Page>
+
+<script>
+  interface PagefindResult {
+    data: () => Promise<{
+      url: string;
+      meta: Record<string, string | undefined>;
+    }>;
+  }
+  interface Pagefind {
+    init: () => Promise<void>;
+    debouncedSearch: (q: string) => Promise<{ results: PagefindResult[] } | null>;
+  }
+
+  const PAGE = 20;
+  const input = document.querySelector<HTMLInputElement>("#search-page");
+  const list = document.querySelector<HTMLUListElement>("[data-search-results]");
+  const status = document.querySelector<HTMLElement>("[data-search-status]");
+  const more = document.querySelector<HTMLButtonElement>("[data-search-more]");
+  let pagefind: Promise<Pagefind> | undefined;
+  let results: PagefindResult[] = [];
+  let shown = 0;
+
+  function load(): Promise<Pagefind> {
+    // Built after Astro by `pagefind --site dist`, so the bundler must not resolve it.
+    const url = "/pagefind/pagefind.js";
+    pagefind ??= import(/* @vite-ignore */ url).then(async (pf: Pagefind) => {
+      await pf.init();
+      return pf;
+    });
+    return pagefind;
+  }
+
+  function line(text: string, cls: string, lang?: string) {
+    const span = document.createElement("span");
+    span.className = cls;
+    span.textContent = text;
+    if (lang) span.lang = lang;
+    return span;
+  }
+
+  async function renderMore() {
+    if (!list || !more) return;
+    const batch = await Promise.all(results.slice(shown, shown + PAGE).map((r) => r.data()));
+    for (const item of batch) {
+      const { meta } = item;
+      const title = meta.title ?? "";
+      const li = document.createElement("li");
+      li.className = "border-b border-outline-variant last:border-b-0";
+      const a = document.createElement("a");
+      a.href = item.url;
+      a.className =
+        "transition-state -mx-4 flex min-h-11 flex-col justify-center rounded-md px-4 py-3 hover:bg-surface-container";
+      // A title with no Sinhala letters is English-only.
+      a.append(
+        line(
+          title,
+          "text-title-lg font-semibold text-on-surface",
+          /[඀-෿]/.test(title) ? undefined : "en",
+        ),
+      );
+      if (meta.title_en && meta.title_en !== title) {
+        a.append(line(meta.title_en, "text-body-sm text-on-surface-variant", "en"));
+      }
+      const detail = meta.type === "artist" ? meta.roles : meta.singers;
+      if (detail) {
+        const names = detail.split(", ");
+        const span = line("", "text-body-sm text-on-surface-variant");
+        names.forEach((name, i) => {
+          // Names with no Sinhala letters are English.
+          span.append(line(name, "", /[\u0D80-\u0DFF]/.test(name) ? undefined : "en"));
+          if (i < names.length - 1) span.append(", ");
+        });
+        a.append(span);
+      }
+      li.append(a);
+      list.append(li);
+    }
+    shown += batch.length;
+    more.hidden = shown >= results.length;
+  }
+
+  async function run(query: string) {
+    if (!list || !status || !more) return;
+    const q = query.trim();
+    const url = new URL(location.href);
+    if (q) url.searchParams.set("q", q);
+    else url.searchParams.delete("q");
+    history.replaceState(null, "", url);
+    if (!q) {
+      list.replaceChildren();
+      status.textContent = "";
+      more.hidden = true;
+      return;
+    }
+    try {
+      const pf = await load();
+      const search = await pf.debouncedSearch(q);
+      if (!search) return; // A newer query replaced this one.
+      results = search.results;
+      shown = 0;
+      list.replaceChildren();
+      status.textContent = results.length
+        ? `ප්‍රතිඵල ${results.length}ක් හමු විය.`
+        : `“${q}” සඳහා කිසිවක් හමු නොවීය. වෙනත් අක්ෂර වින්‍යාසයක් හෝ ගායකයාගේ නම උත්සාහ කරන්න.`;
+      await renderMore();
+    } catch {
+      status.textContent = "සෙවීම පූරණය කළ නොහැකි විය. පිටුව නැවත පූරණය කරන්න.";
+    }
+  }
+
+  if (input) {
+    const q = new URL(location.href).searchParams.get("q") ?? "";
+    input.value = q;
+    if (q) run(q);
+    else input.focus();
+    input.addEventListener("input", () => run(input.value));
+    input.form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      run(input.value);
+    });
+  }
+  more?.addEventListener("click", renderMore);
+</script>

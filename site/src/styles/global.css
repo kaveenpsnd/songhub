@@ -185,3 +185,35 @@
   transition-duration: 120ms;
   transition-timing-function: ease-out;
 }
+
+/* Reading text on the About, Data, Contact, Privacy and Takedown pages. */
+@layer components {
+  .info-text > * + * {
+    margin-top: 1rem;
+  }
+  .info-text h2 {
+    margin-top: 2.5rem;
+    font-size: var(--text-headline-md);
+    line-height: var(--text-headline-md--line-height);
+    font-weight: 600;
+    color: var(--on-surface);
+  }
+  .info-text ul {
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+  .info-text li + li {
+    margin-top: 0.5rem;
+  }
+  .info-text a:not([class]) {
+    /* Inline links get a 44 × 44px hit area from padding; the negative margin
+       keeps the line spacing the same as plain text. */
+    display: inline-block;
+    padding-block: 10px;
+    margin-block: -10px;
+    min-height: 44px;
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}

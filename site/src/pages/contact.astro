@@ -1,0 +1,162 @@
+---
+import InfoPage from "../layouts/InfoPage.astro";
+import { CONTACT_EMAIL, FORMSPREE_FORM_ID } from "../config";
+
+const TOPICS = [
+  { value: "correction", label: "පදවල හෝ තොරතුරුවල දෝෂයක්", subject: "Correction" },
+  { value: "credit", label: "නිර්මාණකරුවන් යෝජනා කිරීම", subject: "Credit" },
+  { value: "takedown", label: "ඉවත් කිරීමේ ඉල්ලීමක්", subject: "Takedown request" },
+  { value: "other", label: "වෙනත්", subject: "Message" },
+];
+
+const action = FORMSPREE_FORM_ID ? `https://formspree.io/f/${FORMSPREE_FORM_ID}` : undefined;
+const field =
+  "transition-state mt-1 w-full rounded-md border border-outline-variant bg-surface-container-low px-4 text-body-md text-on-surface focus:border-primary";
+const label = "block text-label-lg font-medium text-on-surface";
+---
+
+<InfoPage
+  title="සම්බන්ධ වන්න"
+  english="Contact"
+  description="SinduHub වෙත දෝෂයක් වාර්තා කරන්න, නිර්මාණකරුවන් යෝජනා කරන්න හෝ ඉවත් කිරීමේ ඉල්ලීමක් යවන්න."
+>
+  <p>
+    ගී පදවල හෝ නිර්මාණකරුවන්ගේ දෝෂයක්, නැති නමක්, හෝ වෙනත් ඕනෑම දෙයක් ගැන අපට ලියන්න. ගීතයක් ගැන නම්, එහි පිටුවේ ලිපිනය
+    ද ඇතුළත් කරන්න.
+  </p>
+
+  <form
+    class="mt-6 flex flex-col gap-5"
+    method="post"
+    action={action}
+    data-contact-form
+    data-email={CONTACT_EMAIL}
+  >
+    <div>
+      <label for="topic" class={label}>
+        විෂයය
+      </label>
+      <select id="topic" name="topic" class:list={[field, "h-12"]}>
+        {TOPICS.map((t) => (
+          <option value={t.value} data-subject={t.subject}>
+            {t.label}
+          </option>
+        ))}
+      </select>
+    </div>
+    <div>
+      <label for="song" class={label}>
+        ගීත පිටුවේ ලිපිනය (තිබේ නම්)
+      </label>
+      <input
+        id="song"
+        name="song"
+        type="url"
+        inputmode="url"
+        autocomplete="off"
+        class:list={[field, "h-12"]}
+        lang="en"
+      />
+    </div>
+    <div>
+      <label for="message" class={label}>
+        පණිවිඩය
+      </label>
+      <textarea
+        id="message"
+        name="message"
+        required
+        rows="6"
+        class:list={[field, "py-3"]}
+      ></textarea>
+    </div>
+    <div>
+      <label for="name" class={label}>
+        ඔබේ නම (අවශ්‍ය නම් පමණක්)
+      </label>
+      <input id="name" name="name" type="text" autocomplete="name" class:list={[field, "h-12"]} />
+    </div>
+    <div>
+      <label for="email" class={label}>
+        ඔබේ ඊමේල් ලිපිනය (පිළිතුරක් අවශ්‍ය නම්)
+      </label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        class:list={[field, "h-12"]}
+        lang="en"
+      />
+    </div>
+    {action && <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" />}
+    <div class="flex flex-wrap items-center gap-4">
+      <button
+        type="submit"
+        class="tap transition-state rounded-full bg-primary px-6 text-label-lg font-medium text-on-primary hover:opacity-90 disabled:opacity-60"
+      >
+        {action ? "යවන්න" : "ඊමේල් එකක් ලෙස යවන්න"}
+      </button>
+    </div>
+    <p class="text-body-sm text-on-surface-variant" aria-live="polite" data-contact-status></p>
+  </form>
+
+  <p class="text-body-sm text-on-surface-variant">
+    {action ? "නැතහොත් කෙලින්ම ලියන්න: " : "පෝරමය ඔබේ ඊමේල් යෙදුම විවෘත කරයි. කෙලින්ම ලිවීමට: "}
+    <a href={`mailto:${CONTACT_EMAIL}`} lang="en">
+      {CONTACT_EMAIL}
+    </a>
+  </p>
+</InfoPage>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
+  const status = document.querySelector<HTMLElement>("[data-contact-status]");
+
+  if (form) {
+    const params = new URL(location.href).searchParams;
+    const topic = form.elements.namedItem("topic") as HTMLSelectElement;
+    const song = form.elements.namedItem("song") as HTMLInputElement;
+    const wanted = params.get("topic");
+    if (wanted && [...topic.options].some((o) => o.value === wanted)) topic.value = wanted;
+    const slug = params.get("song");
+    if (slug && /^[a-z0-9-]+$/.test(slug))
+      song.value = new URL(`/songs/${slug}/`, location.origin).href;
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const subject = `${topic.selectedOptions[0]?.dataset.subject ?? "Message"}${song.value ? `: ${song.value}` : ""}`;
+
+      // No form service yet: hand the message to the reader's email app.
+      if (!form.getAttribute("action")) {
+        const body = [data.get("message"), song.value, data.get("name")]
+          .filter(Boolean)
+          .join("\n\n");
+        const mailto = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(String(body))}`;
+        form.dataset.mailto = mailto; // Lets the browser tests see where it went.
+        location.href = mailto;
+        return;
+      }
+
+      data.set("_subject", subject);
+      const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
+      if (button) button.disabled = true;
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          body: data,
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        if (status) status.textContent = "ස්තූතියි. ඔබේ පණිවිඩය ලැබුණා.";
+      } catch {
+        if (status)
+          status.textContent = `පණිවිඩය යැවිය නොහැකි විය. කරුණාකර ${form.dataset.email} වෙත ඊමේල් කරන්න.`;
+      } finally {
+        if (button) button.disabled = false;
+      }
+    });
+  }
+</script>

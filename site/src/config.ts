@@ -8,7 +8,7 @@
  */
 export const LYRICS_MODE: "full" | "excerpt" = "full";
 
-/** Where "Report a correction" and "Suggest a credit" emails go until the contact form exists. */
+/** Where contact emails go, and the fallback when the contact form is not set up. */
 export const CONTACT_EMAIL = "contact@sinduhub.com";
 
 /**
@@ -21,3 +21,9 @@ export const ODBL_URL = "https://opendatacommons.org/licenses/odbl/1-0/";
 
 /** Image size assumed when the data has no width and height (the standard 4:5 song image). */
 export const DEFAULT_IMAGE_SIZE = { width: 1080, height: 1350 };
+
+/**
+ * Formspree form id (the part after formspree.io/f/). Empty means the contact
+ * page shows only the email link.
+ */
+export const FORMSPREE_FORM_ID = "";

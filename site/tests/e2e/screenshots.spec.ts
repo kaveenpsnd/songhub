@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { PAGES } from "./pages";
 
 // Full-page screenshots of every page type for the ui-reviewer agent and PRs.
@@ -14,6 +14,9 @@ for (const { name, path } of PAGES) {
         await page.emulateMedia({ colorScheme: theme });
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
+        if (path.includes("?q=")) {
+          await expect(page.locator("[data-search-status]")).toContainText("හමු");
+        }
         // Grow the viewport to the whole page so sticky parts (the reading pill)
         // sit where a reader sees them at rest, not pinned 900px down the page.
         const height = await page.evaluate(() => document.documentElement.scrollHeight);

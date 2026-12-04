@@ -3,6 +3,7 @@ import Page from "../layouts/Page.astro";
 import SongList from "../components/SongList.astro";
 import ArtistCard from "../components/ArtistCard.astro";
 import LetterBar from "../components/LetterBar.astro";
+import SearchForm from "../components/search/SearchForm.astro";
 import { loadDataset } from "../lib/data";
 import { topSingers } from "../lib/artists";
 import { groupByLetter, SCRIPT_BASE, SCRIPT_NAME } from "../lib/letters";
@@ -19,12 +20,16 @@ const roles = ROLES.filter((r) => artists.some((a) => a.roles.includes(r)));
 const sectionHeading = "mb-3 text-headline-md font-semibold text-on-surface";
 ---
 
-<Page description="සිංහල ගීත පද, ගායකයන්, පද රචකයන් සහ සංගීතඥයන් එකම තැනක. Sinhala song lyrics with singers, lyricists and composers.">
+<Page
+  hideHeaderSearch
+  description="සිංහල ගීත පද, ගායකයන්, පද රචකයන් සහ සංගීතඥයන් එකම තැනක. Sinhala song lyrics with singers, lyricists and composers."
+>
   <div class="pt-6">
     <h1 class="text-display-lg-mobile font-bold text-on-surface md:text-display-lg">සිංහල ගී පද</h1>
     <p class="mt-2 max-w-reading text-body-md text-on-surface-variant">
       ගායකයන්, පද රචකයන් සහ සංගීතඥයන් සමඟ ගීත පද එකතුවක්.
     </p>
+    <SearchForm id="home-search" class="mt-5 max-w-reading" />
     <p class="mt-3 text-body-sm text-on-surface-variant">
       ගීත <span lang="en">{formatter.format(songs.length)}</span> · කලාකරුවන්
       <span lang="en">{formatter.format(artists.length)}</span>

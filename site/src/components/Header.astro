@@ -1,6 +1,12 @@
 ---
 import ThemeToggle from "./ThemeToggle.astro";
+import SearchForm from "./search/SearchForm.astro";
 import { SITE_NAME } from "../lib/site";
+
+interface Props {
+  hideSearch?: boolean;
+}
+const { hideSearch = false } = Astro.props;
 ---
 
 <header class="border-b border-outline-variant bg-surface">
@@ -13,7 +19,23 @@ import { SITE_NAME } from "../lib/site";
     >
       {SITE_NAME}
     </a>
-    <nav aria-label="අඩවි මෙවලම්" class="flex items-center gap-1">
+    <nav aria-label="අඩවි මෙවලම්" class="flex min-w-0 items-center gap-1">
+      {!hideSearch && <SearchForm size="compact" id="header-search" class="hidden w-64 md:flex" />}
+      <a
+        href="/search/"
+        aria-label="සොයන්න"
+        class="tap transition-state rounded-full text-on-surface hover:bg-surface-container md:hidden"
+      >
+        <svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"></circle>
+          <path
+            d="m16 16 4 4"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          ></path>
+        </svg>
+      </a>
       <ThemeToggle />
     </nav>
   </div>
