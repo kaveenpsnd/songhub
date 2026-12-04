@@ -3,7 +3,8 @@ import type { Artist } from "./schema";
 import { groupByLetter, letterPath, SCRIPT_BASE, type Script } from "./letters";
 import { ROLE_INFO, ROLES } from "./roles";
 import { absoluteUrl } from "./site";
-import { albumPath, artistPath, songPath } from "./urls";
+import { collectionIndexable } from "./collections";
+import { albumPath, artistPath, collectionPath, COLLECTIONS_PATH, songPath } from "./urls";
 
 export interface SitemapEntry {
   path: string;
@@ -42,6 +43,14 @@ export function hubEntries(data: Dataset): SitemapEntry[] {
         });
       }
     }
+  }
+  const collections = data.collections.filter(collectionIndexable);
+  if (collections.length) entries.push({ path: COLLECTIONS_PATH, lastmod: newest });
+  for (const c of collections) {
+    entries.push({
+      path: collectionPath(c.slug),
+      lastmod: latest(c.song_ids.map((id) => data.songsById.get(id)?.updated_at)),
+    });
   }
   for (const path of SITE_PAGES) entries.push({ path });
   for (const album of data.albums.filter((a) => a.has_page)) {

@@ -27,6 +27,11 @@ export const songSchema = z.object({
   lyricist: personSchema.optional(),
   composer: personSchema.optional(),
   album: z.object({ slug, name: text }).optional(),
+  /** Category names from the credits, e.g. Stage Drama Songs. */
+  collections: z
+    .array(z.object({ slug, name: text.optional(), name_si: text.optional() }))
+    .min(1)
+    .optional(),
   youtube: z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{11}$/), url: z.url() }).optional(),
   youtube_link_raw: text.optional(),
   image: z
@@ -78,7 +83,17 @@ export const albumSchema = z.object({
   has_page: z.boolean(),
 });
 
+export const collectionSchema = z.object({
+  slug,
+  name: text.optional(),
+  name_si: text.optional(),
+  song_ids: z.array(text).min(1),
+  song_count: z.number().int().positive(),
+  indexable_song_count: z.number().int().nonnegative(),
+});
+
 export type Person = z.infer<typeof personSchema>;
+export type Collection = z.infer<typeof collectionSchema>;
 export type Song = z.infer<typeof songSchema>;
 export type Artist = z.infer<typeof artistSchema>;
 export type Album = z.infer<typeof albumSchema>;

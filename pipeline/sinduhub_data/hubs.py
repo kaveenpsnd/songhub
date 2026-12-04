@@ -18,6 +18,11 @@ def song_people(song):
                 yield role, person
 
 
+def collection_key(person):
+    """Collections are keyed by Mathaka artist id, or by name when there is none."""
+    return person.get("id") or "name:" + " ".join((person.get("name") or "").casefold().split())
+
+
 def album_key(name):
     return " ".join(name.casefold().split())
 
@@ -84,11 +89,30 @@ def build_albums(songs, song_order):
     return albums
 
 
+def build_collections(songs, song_order):
+    """Song collections (Stage Drama Songs, Children Songs ...). Every one gets a page."""
+    collections = {}
+    for song in songs:
+        for c in song.get("collections", []):
+            entry = collections.setdefault(c["slug"], {
+                "slug": c["slug"], "name": c.get("name", ""), "name_si": c.get("name_si", ""),
+                "song_ids": [],
+            })
+            entry["song_ids"].append(song)
+    for entry in collections.values():
+        ordered = sorted(entry["song_ids"], key=song_order)
+        entry["song_ids"] = [s["id"] for s in ordered]
+        entry["song_count"] = len(ordered)
+        entry["indexable_song_count"] = sum(1 for s in ordered if s["index"])
+    return collections
+
+
 def build_related(songs):
     """3-8 related songs per song by real relationships only: shared singer
-    (3 points each), shared lyricist or composer (2), same album (1).
+    (3 points each), shared lyricist or composer (2), same album or collection (1).
     Only indexable songs are linked, never the song's own duplicates."""
     singer_idx, maker_idx, album_idx = defaultdict(set), defaultdict(set), defaultdict(set)
+    collection_idx = defaultdict(set)
     for i, song in enumerate(songs):
         if not song["index"]:
             continue
@@ -96,6 +120,8 @@ def build_related(songs):
             (singer_idx if role == "singer" else maker_idx)[person["id"]].add(i)
         if song.get("album"):
             album_idx[song["album"]["slug"]].add(i)
+        for c in song.get("collections", []):
+            collection_idx[c["slug"]].add(i)
 
     for i, song in enumerate(songs):
         points = Counter()
@@ -105,6 +131,9 @@ def build_related(songs):
                 points[j] += weight
         if song.get("album"):
             for j in album_idx.get(song["album"]["slug"], ()):
+                points[j] += 1
+        for c in song.get("collections", []):
+            for j in collection_idx.get(c["slug"], ()):
                 points[j] += 1
         cluster = {song["id"], song.get("duplicate_of")} | set(song.get("duplicates", []))
         ranked = sorted(

@@ -8,7 +8,7 @@ from .text import slug_base
 
 
 class SlugRegistry:
-    KINDS = ("songs", "artists", "albums")
+    KINDS = ("songs", "artists", "albums", "collections")
 
     def __init__(self, data=None):
         data = data or {}

@@ -1,0 +1,14 @@
+{
+ "_about": "Names in the singer, lyricist or composer columns that are not people. Match by Mathaka artist id or by English name (any case). 'placeholders' are dropped as if the credit were empty. 'collections' leave the credits and become a song collection with its own page.",
+ "placeholders": [
+  {"id": "47", "name": "Unknown"},
+  {"id": "3543", "name": "Unknown Artist"}
+ ],
+ "collections": [
+  {"id": "2543", "name": "Stage Drama Songs"},
+  {"id": "703", "name": "Children Songs"},
+  {"id": "726", "name": "Sinhala Hymn"},
+  {"id": "2627", "name": "Various Artists"},
+  {"name": "Cartoon Songs"}
+ ]
+}

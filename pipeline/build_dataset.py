@@ -4,7 +4,7 @@
 Usage:
   python3 pipeline/build_dataset.py --csv data/raw/songs.csv
 
-Writes data/dist/{songs,artists,albums}.json, updates data/slugs.json
+Writes data/dist/{songs,artists,albums,collections}.json, updates data/slugs.json
 (existing slugs are never changed) and writes data/quality-report.md and
 data/stats.json.
 """
@@ -29,6 +29,8 @@ def main(argv=None):
     ap.add_argument("--slugs", default=os.path.join(REPO, "data/slugs.json"))
     ap.add_argument("--report", default=os.path.join(REPO, "data/quality-report.md"))
     ap.add_argument("--stats", default=os.path.join(REPO, "data/stats.json"))
+    ap.add_argument("--categories", default=os.path.join(REPO, "data/artist-categories.json"),
+                    help="credits that are placeholders or collections, not people")
     ap.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD,
                     help="lyrics similarity for near-duplicates (default %(default)s)")
     ap.add_argument("--image-base-url", default=DEFAULT_IMAGE_BASE,
@@ -38,7 +40,7 @@ def main(argv=None):
     if not os.path.exists(args.csv):
         ap.error(f"CSV not found: {args.csv}")
     stats = run(args.csv, args.out, args.slugs, args.report, args.stats, args.threshold,
-                args.image_base_url)
+                args.image_base_url, args.categories)
     print(f"songs {stats['songs_total']}: indexable {stats['songs_indexable']}, "
           f"noindex {stats['songs_noindex']}, near-duplicates {stats['songs_marked_duplicate']}")
     print(f"artists {stats['artists_total']} (hubs {stats['artists_hub_indexable']}), "

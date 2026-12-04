@@ -1,0 +1,33 @@
+---
+import Page from "../../layouts/Page.astro";
+import PageHeading from "../../components/PageHeading.astro";
+import CollectionCard from "../../components/collections/CollectionCard.astro";
+import { loadDataset } from "../../lib/data";
+import { HOME_CRUMB } from "../../lib/breadcrumbs";
+import { collectionIndexable, sortedCollections } from "../../lib/collections";
+
+const { collections } = loadDataset();
+const list = sortedCollections(collections);
+const names = list.flatMap((c) => (c.name ? [c.name] : [])).slice(0, 4);
+---
+
+<Page
+  title="Collections"
+  description={`Sinhala song lyrics grouped into collections${names.length ? `: ${names.join(", ")}` : ""}.`}
+  noindex={!collections.some(collectionIndexable)}
+  crumbs={[HOME_CRUMB, { name: "Collections", lang: "en" }]}
+>
+  <PageHeading title="Collections" titleLang="en" />
+  <p class="mt-2 max-w-reading text-body-md text-on-surface-variant" lang="en">
+    Songs grouped by kind rather than by singer.
+  </p>
+  {list.length > 0 && (
+    <ul class="mt-8 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      {list.map((c) => (
+        <li class="min-w-0">
+          <CollectionCard collection={c} />
+        </li>
+      ))}
+    </ul>
+  )}
+</Page>

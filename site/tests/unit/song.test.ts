@@ -224,3 +224,44 @@ describe("songJsonLd", () => {
     expect(ld.recordingOf).not.toHaveProperty("composer");
   });
 });
+
+describe("collections", () => {
+  it("show as a linked credit row with an English label", () => {
+    const rows = songCredits(bySlug("maname-raja-gee"), data.albums);
+    expect(rows.map((r) => r.role)).toEqual(["collection"]);
+    expect(rows[0]).toMatchObject({ label: "Collection", labelLang: "en" });
+    expect(rows[0].people[0]).toMatchObject({
+      name: "වේදිකා නාට්‍ය ගීත",
+      path: "/collections/stage-drama-songs/",
+    });
+  });
+
+  it("sit next to real singers without replacing them", () => {
+    const rows = songCredits(bySlug("punchi-ape-gama"), data.albums);
+    expect(rows.map((r) => r.role)).toEqual(["singer", "collection"]);
+  });
+
+  it("give the breadcrumb when there is no singer", () => {
+    const crumbs = songCrumbs(bySlug("maname-raja-gee"));
+    expect(crumbs.map((c) => c.path)).toEqual([
+      "/",
+      "/collections/",
+      "/collections/stage-drama-songs/",
+      undefined,
+    ]);
+  });
+
+  it("go into the JSON-LD as genre, and the song has no fact line", () => {
+    const song = bySlug("maname-raja-gee");
+    const ld = songJsonLd(song, { site: SITE, fullLyrics: true, albums: data.albums });
+    expect(ld.genre).toEqual(["Stage Drama Songs"]);
+    expect(ld).not.toHaveProperty("byArtist");
+    expect(factLine(song, data)).toBeUndefined();
+  });
+
+  it("an Unknown singer is left out entirely", () => {
+    const song = bySlug("nonamaka-gee");
+    expect(songCredits(song, data.albums)).toEqual([]);
+    expect(songDescription(song)).not.toMatch(/Unknown/);
+  });
+});

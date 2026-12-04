@@ -1,0 +1,31 @@
+---
+import type { Collection } from "../../lib/schema";
+import { collectionEnglishName, collectionName } from "../../lib/collections";
+import { collectionPath } from "../../lib/urls";
+
+interface Props {
+  collection: Collection;
+}
+
+const { collection } = Astro.props;
+const { name, lang } = collectionName(collection);
+const english = collectionEnglishName(collection);
+const count = collection.song_count;
+---
+
+<a
+  href={collectionPath(collection.slug)}
+  class="transition-state flex min-h-11 min-w-0 flex-col justify-center rounded-md border border-outline-variant bg-surface-container-low px-4 py-3 hover:border-primary"
+>
+  <span class="text-title-md font-semibold text-on-surface" lang={lang}>
+    {name}
+  </span>
+  {english && (
+    <span class="text-body-sm text-on-surface-variant" lang="en">
+      {english}
+    </span>
+  )}
+  <span class="text-body-sm text-on-surface-variant" lang="en">
+    {count} {count === 1 ? "song" : "songs"}
+  </span>
+</a>

@@ -109,3 +109,28 @@ test("reading pill never sits over the image or video", async ({ page }) => {
   ]);
   expect(pill!.y + pill!.height).toBeLessThanOrEqual(block!.y + block!.height + 1);
 });
+
+test("a song in a collection links to it and has no singer", async ({ page }) => {
+  await page.goto("/songs/maname-raja-gee/");
+  await expect(page.locator("[data-credit]")).toHaveCount(1);
+  const row = page.locator('[data-credit="Collection"]');
+  await expect(row.locator("dt")).toHaveAttribute("lang", "en");
+  await row.getByRole("link", { name: "වේදිකා නාට්‍ය ගීත" }).click();
+  await expect(page).toHaveURL(/\/collections\/stage-drama-songs\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("වේදිකා නාට්‍ය ගීත");
+  await expect(page.getByText("3 songs")).toBeVisible();
+  await expect(page.locator('main a[href^="/songs/"]')).toHaveCount(3);
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+});
+
+test("collections page lists every collection", async ({ page }) => {
+  await page.goto("/collections/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Collections");
+  await expect(page.locator('main a[href^="/collections/"]')).toHaveCount(2);
+});
+
+test("an Unknown singer never shows", async ({ page }) => {
+  await page.goto("/songs/nonamaka-gee/");
+  await expect(page.locator("body")).not.toContainText("Unknown");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+});
