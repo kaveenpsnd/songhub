@@ -1,34 +1,19 @@
 ---
 import { ODBL_URL, SOURCE_CREDIT } from "../config";
 
-// The ODbL credit for the song data, shown in the footer and under each song.
+// The ODbL credit for the song data, shown in the footer.
 interface Props {
   class?: string;
 }
 const { class: className } = Astro.props;
+const link = "inline-flex min-h-11 items-center underline underline-offset-2";
 ---
 
+<!-- prettier-ignore -->
 <p class:list={["text-label-sm text-on-surface-variant", className]}>
-  දත්ත{" "}
-  {SOURCE_CREDIT.name &&
-    (SOURCE_CREDIT.url ? (
-      <>
-        <a
-          href={SOURCE_CREDIT.url}
-          class="inline-flex min-h-11 min-w-11 items-center justify-center underline underline-offset-2"
-          lang="en"
-        >
-          {SOURCE_CREDIT.name}
-        </a>{" "}
-        වෙතින්,
-      </>
-    ) : (
-      <>
-        <span lang="en">{SOURCE_CREDIT.name}</span> වෙතින්,{" "}
-      </>
-    ))}
-  <a href={ODBL_URL} class="inline-flex min-h-11 items-center underline underline-offset-2">
-    <span lang="en">ODbL</span>&nbsp;බලපත්‍රය
-  </a>
-  යටතේ.
+  {SOURCE_CREDIT.name ? (
+    <>Song data from {SOURCE_CREDIT.url ? <a href={SOURCE_CREDIT.url} class={link}>{SOURCE_CREDIT.name}</a> : SOURCE_CREDIT.name}, used under the </>
+  ) : (
+    <>Song data is used under the </>
+  )}<a href={ODBL_URL} class={link}>Open Database License (ODbL)</a>.
 </p>

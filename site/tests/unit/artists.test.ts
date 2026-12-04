@@ -69,7 +69,7 @@ describe("titles", () => {
     const long = bySlug("rukmani-seneviratne-wickramasinghe-test");
     expect(artistTitle(long)).not.toContain("Rukmani");
     expect(artistTitle(bySlug("amal-bandara-test"))).toBe(
-      "අමල් බණ්ඩාර ටෙස්ට් (Amal Bandara Test) ගීත පද",
+      "අමල් බණ්ඩාර ටෙස්ට් (Amal Bandara Test) song lyrics",
     );
   });
 
@@ -80,7 +80,7 @@ describe("titles", () => {
   it("descriptions use real counts and no placeholders", () => {
     const artist = bySlug("sunil-perera-test");
     const d = artistDescription(artist);
-    expect(d).toContain(`${artist.song_count}ක`);
+    expect(d).toContain(`Lyrics of ${artist.song_count} Sinhala songs`);
     expect(d).not.toMatch(/undefined|null|Unknown/);
   });
 });

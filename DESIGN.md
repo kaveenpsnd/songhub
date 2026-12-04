@@ -45,11 +45,11 @@ colors:
 
 ## Typography
 
-**Abhaya Libre** Bold (`700`) is reserved exclusively for Sinhala song titles (`display-lg` and `display-lg-mobile`) to give each song the presence of a chapter heading. Other page headings use the same sizes in Noto Sans Sinhala Bold, and the SinduHub wordmark uses Noto Sans Bold. **Noto Sans Sinhala** handles all lyrics, Singlish transliteration, metadata, navigation, and UI controls. Latin characters (English titles and names, numbers and the spaces between words) use **Noto Sans**, because Noto Sans Sinhala's own Latin set spaces words too widely; the two share the same design. Never apply italic styling (`italic`) to Sinhala script, as Sinhala letterforms lose clarity when slanted, and never add letter-spacing to Sinhala text.
+**Abhaya Libre** Bold (`700`) is reserved exclusively for Sinhala song titles (`display-lg` and `display-lg-mobile`) to give each song the presence of a chapter heading. Other page headings use the same sizes in Noto Sans Bold (Noto Sans Sinhala Bold for Sinhala names), and the SinduHub wordmark uses Noto Sans Bold. **Noto Sans Sinhala** handles all Sinhala text: lyrics, titles, names and other Sinhala data. **Noto Sans** handles the English interface (navigation, labels, UI controls) and every Latin character (English titles and names, numbers and the spaces between words), because Noto Sans Sinhala's own Latin set spaces words too widely; the two share the same design. Never apply italic styling (`italic`) to Sinhala script, as Sinhala letterforms lose clarity when slanted, and never add letter-spacing to Sinhala text.
 
 Sizes are larger than a typical Latin UI because Sinhala vowel signs become hard to read at small sizes: body text is **17px**, credits and secondary text **15px**, and nothing a reader needs is smaller than **13px**. Lyrics use `lyrics-body` (18px on 34px lines) by default, and the reader can step them to **16, 18 or 21px** with A− / A+. The choice is remembered.
 
-English text inside a Sinhala page (an English title, an English name) is marked `lang="en"`; the page itself is `lang="si"`.
+**Interface language.** Every static part of the site is English: labels, headings, buttons, menus, footer links, messages, page titles, descriptions and URLs. Song data from the dataset stays exactly as it is: Sinhala titles, names, lyrics and collection names stay Sinhala, and English titles and names stay English. Pages are `lang="en"`, and every piece of Sinhala data is marked `lang="si"` (`dataLang()` in `site/src/lib/lang.ts` decides). The build check fails on Sinhala text that is not inside `lang="si"`.
 
 ```yaml
 typography:
@@ -165,7 +165,7 @@ motion:
 
 ## Voice & Content Strategy
 
-Copy is calm, direct, and respectful of the music and its creators. Use sentence case for English UI labels ("Suggest a correction", "About this song", "More songs by…") and natural Sinhala for Sinhala labels ("සිංහල", "ගීත සොයන්න"). Never display placeholder text like "Unknown" or empty dashes when composer or writer metadata is missing—omit those fields cleanly so the credits row always feels intentional and complete.
+Copy is calm, direct, and respectful of the music and its creators. Use sentence case for UI labels ("Report a mistake", "Related songs", "More by…"). All UI labels are English; only the song data itself is Sinhala. Never display placeholder text like "Unknown" or empty dashes when composer or writer metadata is missing—omit those fields cleanly so the credits row always feels intentional and complete.
 
 ## Accessibility & Touch
 
@@ -181,14 +181,15 @@ The theme follows the phone or computer setting by default. The header toggle ov
 
 ## Song Credits
 
-Credits use Sinhala labels with linked Sinhala names:
+Credits use English labels with linked names, shown as the dataset has them:
 
-| Label   | Field    |
-| ------- | -------- |
-| ගායනය   | singers  |
-| පද රචනය | lyricist |
-| සංගීතය   | composer |
-| ඇල්බමය   | album    |
+| Label      | Field       |
+| ---------- | ----------- |
+| Singer     | singers     |
+| Lyrics     | lyricist    |
+| Music      | composer    |
+| Album      | album       |
+| Collection | collections |
 
 Each row appears only when its field exists. Singers-only songs show a single-line credits strip. Never render "Unknown", "N/A", an empty label or a dash in place of missing data.
 
@@ -196,11 +197,11 @@ Each row appears only when its field exists. Singers-only songs show a single-li
 
 The site is built from a small set of components, all styled from the tokens above:
 
-- **Header**: wordmark, search, theme toggle.
-- **Breadcrumb**: Home › ගායකයෝ › {singer} › {song}. Links meet the 44px tap target.
+- **Header**: wordmark, search, theme toggle. The home page leaves out the header search at tablet and desktop widths because its own search box sits at the top.
+- **Breadcrumb**: Home › Singers › {singer} › {song}. Links meet the 44px tap target.
 - **Title block**: Sinhala H1 in `display-lg` / `display-lg-mobile`, English title on its own line below in `on-surface-variant`.
 - **Credit chips**: pill-shaped, `surface-container` background, linked to the artist or album page.
-- **Tabs**: සිංහල / Singlish pill tabs, shown only when a song has Singlish.
+- **Tabs**: Sinhala / Singlish pill tabs, shown only when a song has Singlish.
 - **Lyrics column**: 620px max width, stanza gaps of `gutter-lg`.
 - **Reading pill**: floating A− / A+ / share, the only element with a shadow.
 - **Song row**: Sinhala title over English title, singer in `body-sm`, hairline separator.

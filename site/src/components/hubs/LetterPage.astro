@@ -25,26 +25,25 @@ interface Props {
 const { script, group, page } = Astro.props;
 const groups = groupByLetter(loadDataset().songs, script);
 const songs = pageOf(group.songs, page);
-const lang = script === "en" ? "en" : undefined;
+const lang = script === "si" ? "si" : undefined;
 const pageNote = group.pages > 1 ? ` (${page}/${group.pages})` : "";
-const title = `${group.label} අකුරෙන් ඇරඹෙන ගීත${pageNote}`;
-const description = `"${group.label}" අකුරෙන් ඇරඹෙන සිංහල ගීත ${group.songs.length}${pageNote}. Sinhala songs starting with ${group.label}.`;
+const title = `Songs starting with ${group.label}${pageNote}`;
+const songWord = group.songs.length === 1 ? "song" : "songs";
+const description = `Lyrics of ${group.songs.length} Sinhala ${songWord} whose title starts with ${group.label}${pageNote}.`;
 const crumbs = [
   HOME_CRUMB,
-  { name: SCRIPT_NAME[script], path: SCRIPT_BASE[script], lang },
+  { name: SCRIPT_NAME[script], path: SCRIPT_BASE[script] },
   ...(page > 1
-    ? [{ name: group.label, path: letterPath(script, group.key), lang }, { name: `${page} පිටුව` }]
+    ? [{ name: group.label, path: letterPath(script, group.key), lang }, { name: `Page ${page}` }]
     : [{ name: group.label, lang }]),
 ];
 ---
 
 <Page title={title} {description} crumbs={crumbs}>
-  <PageHeading
-    title={group.label}
-    titleLang={lang}
-    subtitle={`ගීත ${group.songs.length}`}
-    subtitleLang="si"
-  />
+  <PageHeading title={group.label} titleLang={lang} />
+  <p class="mt-3 text-body-sm text-on-surface-variant">
+    {group.songs.length} {songWord}
+  </p>
   <div class="mt-6">
     <LetterBar script={script} groups={groups} current={group.key} label={SCRIPT_NAME[script]} />
   </div>

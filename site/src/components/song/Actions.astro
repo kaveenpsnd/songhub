@@ -16,15 +16,15 @@ const link =
   <div class="-mx-2 flex flex-wrap items-center gap-x-4">
     {hasLyrics && (
       <button type="button" data-copy-lyrics class={link}>
-        පද පිටපත් කරන්න
+        Copy lyrics
       </button>
     )}
     <a href={contact("correction")} class={link}>
-      දෝෂයක් වාර්තා කරන්න
+      Report a mistake
     </a>
     {suggestCredit && (
       <a href={contact("credit")} class={link}>
-        නිර්මාණකරුවන් යෝජනා කරන්න
+        Suggest credits
       </a>
     )}
   </div>
@@ -41,9 +41,9 @@ const link =
       .join("\n\n");
     try {
       await navigator.clipboard.writeText(`${text}\n\n${location.href}`);
-      if (status) status.textContent = "පද පිටපත් විය";
+      if (status) status.textContent = "Lyrics copied";
     } catch {
-      if (status) status.textContent = "පිටපත් කළ නොහැකි විය";
+      if (status) status.textContent = "Could not copy";
     }
   });
 </script>

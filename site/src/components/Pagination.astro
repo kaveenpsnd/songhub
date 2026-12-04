@@ -13,7 +13,7 @@ const link = "tap transition-state rounded-md px-3 text-label-lg";
 ---
 
 {pages > 1 && (
-  <nav aria-label="පිටු" class="mt-6">
+  <nav aria-label="Pages" class="mt-6">
     <ul class="flex flex-wrap items-center gap-1">
       {page > 1 && (
         <li>
@@ -22,7 +22,7 @@ const link = "tap transition-state rounded-md px-3 text-label-lg";
             rel="prev"
             class:list={[link, "hover:bg-surface-container"]}
           >
-            ← පෙර
+            ← Previous
           </a>
         </li>
       )}
@@ -32,16 +32,11 @@ const link = "tap transition-state rounded-md px-3 text-label-lg";
             <span
               aria-current="page"
               class:list={[link, "bg-primary font-semibold text-on-primary"]}
-              lang="en"
             >
               {n}
             </span>
           ) : (
-            <a
-              href={pagedPath(base, n)}
-              class:list={[link, "hover:bg-surface-container"]}
-              lang="en"
-            >
+            <a href={pagedPath(base, n)} class:list={[link, "hover:bg-surface-container"]}>
               {n}
             </a>
           )}
@@ -54,7 +49,7 @@ const link = "tap transition-state rounded-md px-3 text-label-lg";
             rel="next"
             class:list={[link, "hover:bg-surface-container"]}
           >
-            ඊළඟ →
+            Next →
           </a>
         </li>
       )}

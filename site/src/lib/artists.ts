@@ -1,15 +1,18 @@
 import type { Artist, Album, Song } from "./schema";
 import { ROLES, type Role } from "./roles";
 import type { Dataset } from "./data";
+import { dataLang } from "./lang";
 
 /** Sinhala name first, English as fallback. */
 export function artistName(artist: Pick<Artist, "name" | "name_si" | "slug">): string {
   return artist.name_si ?? artist.name ?? artist.slug;
 }
 
-/** "en" when the artist has only an English name, so it is marked up as English. */
-export function artistNameLang(artist: Pick<Artist, "name_si">): "en" | undefined {
-  return artist.name_si ? undefined : "en";
+/** "si" when the displayed name is Sinhala, so it is marked up as Sinhala. */
+export function artistNameLang(
+  artist: Pick<Artist, "name" | "name_si" | "slug">,
+): "si" | undefined {
+  return dataLang(artistName(artist));
 }
 
 /** The English name when it adds something beside the Sinhala one. */

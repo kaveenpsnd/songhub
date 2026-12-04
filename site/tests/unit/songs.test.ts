@@ -39,7 +39,7 @@ describe("singerNames", () => {
 describe("singerList", () => {
   it("marks English-only names and can leave one singer out", () => {
     const duet = songs.find((s) => s.singers?.some((p) => p.id === "110") && s.singers.length > 1)!;
-    expect(singerList(duet)).toContainEqual({ name: "Jo", lang: "en" });
+    expect(singerList(duet)).toContainEqual({ name: "Jo" });
     expect(singerList(duet, "110").map((n) => n.name)).not.toContain("Jo");
   });
 });

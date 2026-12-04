@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Song } from "../../src/lib/schema";
 import {
   factLine,
+  factText,
   imageSrc,
   mainVersion,
   moreBySinger,
@@ -74,22 +75,22 @@ describe("songDescription", () => {
 
   it("names credits only when they exist", () => {
     const d = songDescription(bySlug("1990-nostalgia"));
-    expect(d).toContain("ගායනය: අමල් බණ්ඩාර ටෙස්ට්.");
-    expect(d).not.toContain("පද රචනය");
-    expect(d).not.toContain("සංගීතය");
+    expect(d).toContain("Sung by අමල් බණ්ඩාර ටෙස්ට්.");
+    expect(d).not.toContain("Lyrics by");
+    expect(d).not.toContain("Music by");
   });
 });
 
 describe("songCrumbs", () => {
   it("go through the first singer", () => {
     const names = songCrumbs(bySlug("sanda-eliya")).map((c) => c.name);
-    expect(names.slice(1)).toEqual(["ගායකයෝ", "සුනිල් පෙරේරා ටෙස්ට්", "සඳ එළිය"]);
+    expect(names.slice(1)).toEqual(["Singers", "සුනිල් පෙරේරා ටෙස්ට්", "සඳ එළිය"]);
   });
 
   it("fall back to the Sinhala letter page with no singer", () => {
     const crumbs = songCrumbs(bySlug("nameless-melody"));
-    expect(crumbs[1].path).toBe("/akaradiya/");
-    expect(crumbs[2].path).toMatch(/^\/akaradiya\/[a-z]+\/$/);
+    expect(crumbs[1].path).toBe("/sinhala-a-z/");
+    expect(crumbs[2].path).toMatch(/^\/sinhala-a-z\/[a-z]+\/$/);
   });
 });
 
@@ -123,9 +124,12 @@ describe("songCredits", () => {
 
 describe("factLine", () => {
   it("names every singer and the first singer's song count", () => {
-    const line = factLine(bySlug("sanda-eliya"), data);
-    expect(line).toMatch(/^සඳ එළිය ගීතය ගායනා කළේ සුනිල් පෙරේරා ටෙස්ට් සහ නිරෝෂා කුමාරි ටෙස්ට්\./);
-    expect(line).toMatch(/ගීත \d+ක් ඇත\.$/);
+    const parts = factLine(bySlug("sanda-eliya"), data)!;
+    const line = factText(parts);
+    expect(line).toMatch(/^සඳ එළිය is sung by සුනිල් පෙරේරා ටෙස්ට් and නිරෝෂා කුමාරි ටෙස්ට්\./);
+    expect(line).toMatch(/SinduHub has \d+ songs? sung by සුනිල් පෙරේරා ටෙස්ට්\.$/);
+    expect(parts.find((p) => p.text === "සඳ එළිය")?.lang).toBe("si");
+    expect(parts.find((p) => p.text.includes("is sung by"))?.lang).toBeUndefined();
   });
 
   it("is missing for a song with no singer", () => {
@@ -229,7 +233,7 @@ describe("collections", () => {
   it("show as a linked credit row with an English label", () => {
     const rows = songCredits(bySlug("maname-raja-gee"), data.albums);
     expect(rows.map((r) => r.role)).toEqual(["collection"]);
-    expect(rows[0]).toMatchObject({ label: "Collection", labelLang: "en" });
+    expect(rows[0]).toMatchObject({ label: "Collection" });
     expect(rows[0].people[0]).toMatchObject({
       name: "වේදිකා නාට්‍ය ගීත",
       path: "/collections/stage-drama-songs/",

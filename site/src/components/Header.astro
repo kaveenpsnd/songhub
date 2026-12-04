@@ -19,11 +19,11 @@ const { hideSearch = false } = Astro.props;
     >
       {SITE_NAME}
     </a>
-    <nav aria-label="අඩවි මෙවලම්" class="flex min-w-0 items-center gap-1">
+    <nav aria-label="Site tools" class="flex min-w-0 items-center gap-1">
       {!hideSearch && <SearchForm size="compact" id="header-search" class="hidden w-64 md:flex" />}
       <a
         href="/search/"
-        aria-label="සොයන්න"
+        aria-label="Search"
         class="tap transition-state rounded-full text-on-surface hover:bg-surface-container md:hidden"
       >
         <svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">

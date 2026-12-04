@@ -5,21 +5,23 @@ import { HOME_CRUMB } from "../lib/breadcrumbs";
 ---
 
 <Page
-  title="සොයන්න"
-  description="SinduHub හි සිංහල ගීත, ගායකයන්, පද රචකයන් සහ සංගීතඥයන් සොයන්න."
+  title="Search"
+  description="Search SinduHub for Sinhala songs, singers, lyricists and composers."
   noindex
   narrow
   hideHeaderSearch
-  crumbs={[HOME_CRUMB, { name: "සොයන්න" }]}
+  crumbs={[HOME_CRUMB, { name: "Search" }]}
 >
-  <h1 class="mt-2 text-display-lg-mobile font-bold text-on-surface md:text-display-lg">සොයන්න</h1>
+  <h1 class="mt-2 text-display-lg-mobile font-bold text-on-surface md:text-display-lg">Search</h1>
   <p class="mt-2 text-body-md text-on-surface-variant">
-    ගීතයේ නම, ගායකයා හෝ පද රචකයා සිංහලෙන් හෝ ඉංග්‍රීසි අකුරෙන් ලියන්න.
+    Type a song title, singer or lyricist, in Sinhala or English letters.
   </p>
   <SearchForm id="search-page" class="mt-5" />
 
   <p class="mt-6 text-body-sm text-on-surface-variant" aria-live="polite" data-search-status>
-    <noscript>සෙවීමට JavaScript අවශ්‍යයි. ගීත සොයාගැනීමට අකාරාදිය හෝ ගායකයන් බලන්න.</noscript>
+    <noscript>
+      Search needs JavaScript. Browse the A–Z lists or the singers to find a song.
+    </noscript>
   </p>
   <ul class="mt-2" data-search-results></ul>
   <button
@@ -28,11 +30,13 @@ import { HOME_CRUMB } from "../lib/breadcrumbs";
     class="tap transition-state mt-4 -ml-2 rounded-md px-2 text-label-lg text-primary underline-offset-4 hover:underline"
     data-search-more
   >
-    තවත් ප්‍රතිඵල
+    More results
   </button>
 </Page>
 
 <script>
+  import { dataLang } from "../lib/lang";
+
   interface PagefindResult {
     data: () => Promise<{
       url: string;
@@ -83,24 +87,18 @@ import { HOME_CRUMB } from "../lib/breadcrumbs";
       a.href = item.url;
       a.className =
         "transition-state -mx-4 flex min-h-11 flex-col justify-center rounded-md px-4 py-3 hover:bg-surface-container";
-      // A title with no Sinhala letters is English-only.
-      a.append(
-        line(
-          title,
-          "text-title-lg font-semibold text-on-surface",
-          /[඀-෿]/.test(title) ? undefined : "en",
-        ),
-      );
+      a.append(line(title, "text-title-lg font-semibold text-on-surface", dataLang(title)));
       if (meta.title_en && meta.title_en !== title) {
-        a.append(line(meta.title_en, "text-body-sm text-on-surface-variant", "en"));
+        a.append(
+          line(meta.title_en, "text-body-sm text-on-surface-variant", dataLang(meta.title_en)),
+        );
       }
       const detail = meta.type === "artist" ? meta.roles : meta.singers;
       if (detail) {
         const names = detail.split(", ");
         const span = line("", "text-body-sm text-on-surface-variant");
         names.forEach((name, i) => {
-          // Names with no Sinhala letters are English.
-          span.append(line(name, "", /[\u0D80-\u0DFF]/.test(name) ? undefined : "en"));
+          span.append(line(name, "", dataLang(name)));
           if (i < names.length - 1) span.append(", ");
         });
         a.append(span);
@@ -133,11 +131,11 @@ import { HOME_CRUMB } from "../lib/breadcrumbs";
       shown = 0;
       list.replaceChildren();
       status.textContent = results.length
-        ? `ප්‍රතිඵල ${results.length}ක් හමු විය.`
-        : `“${q}” සඳහා කිසිවක් හමු නොවීය. වෙනත් අක්ෂර වින්‍යාසයක් හෝ ගායකයාගේ නම උත්සාහ කරන්න.`;
+        ? `${results.length} ${results.length === 1 ? "result" : "results"} found.`
+        : `Nothing found for “${q}”. Try another spelling, or the singer's name.`;
       await renderMore();
     } catch {
-      status.textContent = "සෙවීම පූරණය කළ නොහැකි විය. පිටුව නැවත පූරණය කරන්න.";
+      status.textContent = "Search could not load. Reload the page and try again.";
     }
   }
 

@@ -15,10 +15,10 @@ const names = list.flatMap((c) => (c.name ? [c.name] : [])).slice(0, 4);
   title="Collections"
   description={`Sinhala song lyrics grouped into collections${names.length ? `: ${names.join(", ")}` : ""}.`}
   noindex={!collections.some(collectionIndexable)}
-  crumbs={[HOME_CRUMB, { name: "Collections", lang: "en" }]}
+  crumbs={[HOME_CRUMB, { name: "Collections" }]}
 >
-  <PageHeading title="Collections" titleLang="en" />
-  <p class="mt-2 max-w-reading text-body-md text-on-surface-variant" lang="en">
+  <PageHeading title="Collections" />
+  <p class="mt-2 max-w-reading text-body-md text-on-surface-variant">
     Songs grouped by kind rather than by singer.
   </p>
   {list.length > 0 && (

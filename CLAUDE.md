@@ -27,6 +27,7 @@ npm run build && npm run check:pages && npm run test:e2e
 
 - **Follow `DESIGN.md`.** It is the single source of truth for colours, type, spacing, tap targets, credits and components. If a design reference (such as a Stitch screen) disagrees with it, `DESIGN.md` wins.
 - Never show placeholder text for missing data ("Unknown", "N/A", empty labels, dashes). Leave the element out.
+- The interface is English (labels, headings, messages, titles, URLs). Song data stays as the dataset has it, and Sinhala data is marked `lang="si"` on `lang="en"` pages.
 - Tap targets are at least 44 × 44px. Body text 17px, credits 15px, lyrics 18px by default.
 - Use only the design skills in `.claude/skills/`. Do not install or use generic design-generation skills (frontend-design, Hallmark, Taste Skill, UI/UX Pro Max, huashu-design, Interface Design) or animation skills. They fight SinduHub's chosen look.
 

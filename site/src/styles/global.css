@@ -77,7 +77,7 @@
   --font-sans:
     "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Sinhala", "Iskoola Pota",
     system-ui, sans-serif;
-  --font-display: "Abhaya Libre", "Noto Sans Sinhala Variable", serif;
+  --font-display: "Abhaya Libre", "Noto Sans Variable", "Noto Sans Sinhala Variable", serif;
 
   /* Type scale (DESIGN.md, with 17px body and 15px credits) */
   --text-display-lg: 40px;

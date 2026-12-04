@@ -8,7 +8,7 @@ import { SITE_ROOT } from "./helpers";
 const script = path.join(SITE_ROOT, "scripts/check-pages.mjs");
 
 function page(canonical: string, body: string, head = ""): string {
-  return `<!doctype html><html lang="si"><head><title>T</title><meta name="description" content="d">
+  return `<!doctype html><html lang="en"><head><title>T</title><meta name="description" content="d">
 <link rel="canonical" href="https://sinduhub.com${canonical}">${head}</head><body>${body}</body></html>`;
 }
 
@@ -53,11 +53,21 @@ describe("check-pages", () => {
   it("catches a canonical that points elsewhere and a credit with no name", () => {
     const result = check({
       "index.html": page("/", "<h1>A</h1>"),
-      "a/index.html": page("/b/", '<h1>A</h1><div data-credit="ගායනය"></div>'),
+      "a/index.html": page("/b/", '<h1>A</h1><div data-credit="Singer"></div>'),
       "404.html": notFound,
     });
     expect(result.output).toMatch(/does not point at the page itself/);
-    expect(result.output).toMatch(/credit "ගායනය" has no linked name/);
+    expect(result.output).toMatch(/credit "Singer" has no linked name/);
+  });
+
+  it("catches Sinhala text that is not marked lang=si", () => {
+    const result = check({
+      "index.html": page("/", '<h1>Home</h1><p>Sung by <span lang="si">සුනිල්</span></p>'),
+      "a/index.html": page("/a/", "<h1>සඳ එළිය</h1>"),
+      "404.html": notFound,
+    });
+    expect(result.output).toMatch(/a\/index\.html: Sinhala text not marked lang="si": "සඳ එළිය"/);
+    expect(result.output).not.toMatch(/^\s*- index\.html/m);
   });
 
   it("catches empty values in JSON-LD", () => {
@@ -79,11 +89,11 @@ describe("check-pages", () => {
     const credits = (label: string, inner: string) =>
       `<dl><div data-credit="${label}"><dt>${label}</dt><dd>${inner}</dd></div></dl>`;
     const result = check({
-      "index.html": page("/", `<h1>A</h1>${credits("ගායනය", "<span>සුනිල්</span>")}`),
-      "b/index.html": page("/b/", `<h1>B</h1>${credits("ඇල්බමය", "<span>Album</span>")}`),
+      "index.html": page("/", `<h1>A</h1>${credits("Singer", "<span>සුනිල්</span>")}`),
+      "b/index.html": page("/b/", `<h1>B</h1>${credits("Album", "<span>Album</span>")}`),
       "404.html": notFound,
     });
-    expect(result.output).toMatch(/credit "ගායනය" has a name that is not linked/);
-    expect(result.output).not.toMatch(/ඇල්බමය/);
+    expect(result.output).toMatch(/credit "Singer" has a name that is not linked/);
+    expect(result.output).not.toMatch(/Album/);
   });
 });
