@@ -57,6 +57,9 @@ def collect_stats(result, threshold):
         "artists_by_role": dict(Counter(r for a in result["artists"] for r in a.get("roles", []))),
         "albums_total": len(result["albums"]),
         "albums_with_page": sum(1 for a in result["albums"] if a["has_page"]),
+        "collections_total": len(result.get("collections", [])),
+        "songs_in_collections": sum(1 for s in songs if s.get("collections")),
+        "placeholder_credits_dropped": result.get("placeholders_dropped", 0),
         "songs_with_3plus_related": sum(1 for s in songs if len(s.get("related_song_ids", [])) >= 3),
         "slugs": result["slug_stats"],
         "score_distribution": dict(sorted(Counter(s["completeness_score"] for s in songs).items())),
@@ -136,6 +139,9 @@ def render_report(result, threshold):
         "one person can have several roles)",
         f"- Artist hubs indexable (2+ indexable songs): {st['artists_hub_indexable']}",
         f"- Albums: {st['albums_total']}, with their own page (3+ songs): {st['albums_with_page']}",
+        f"- Collections (category names moved out of the credits): {st['collections_total']}, "
+        f"covering {st['songs_in_collections']} songs",
+        f"- Placeholder credits dropped (Unknown and similar): {st['placeholder_credits_dropped']}",
         f"- Songs with at least 3 related songs: {st['songs_with_3plus_related']} "
         f"({_pct(st['songs_with_3plus_related'], total)})",
         "",

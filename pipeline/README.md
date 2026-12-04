@@ -15,6 +15,7 @@ The run takes a couple of seconds and writes:
 | `data/dist/songs.json` | One record per song, sorted by slug |
 | `data/dist/artists.json` | Everyone credited as singer, lyricist or composer, for the artist hubs |
 | `data/dist/albums.json` | Albums built from the `album` column |
+| `data/dist/collections.json` | Collections: category names from the credits (see below) |
 | `data/stats.json` | The report's numbers, machine-readable (committed, used by CI) |
 | `data/slugs.json` | Slug registry: new slugs are added, existing ones never change |
 | `data/quality-report.md` | Counts: total, indexable, noindex, near-duplicates, field coverage |
@@ -45,6 +46,17 @@ the full lyrics export. If you later protect `main` so that only pull requests c
 change it, allow GitHub Actions to push, or the commit-back step will fail.
 
 ## Rules
+
+**Credits that are not people.** `data/artist-categories.json` lists names found in
+the singer, lyricist or composer columns that are not real artists, matched by
+Mathaka artist id or English name (any case):
+
+- `placeholders` (Unknown, Unknown Artist) are dropped, as if the credit were empty.
+- `collections` (Stage Drama Songs, Children Songs, Sinhala Hymn, Cartoon Songs,
+  Various Artists) leave the credits and become `collections` on the song, each with
+  its own page. A song whose only "singer" is a collection is still indexable.
+
+Add a name to the file when a new one turns up; the quality report counts both.
 
 **Nothing is dropped.** Every song in the CSV is kept with all of its data. A
 repeated song id keeps the most recently updated row.

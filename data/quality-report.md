@@ -8,12 +8,12 @@ the site uses for robots tags, sitemaps and related links; it never hides a song
 
 | | Count | Share |
 |---|---:|---:|
-| Rows in CSV | 2498 | |
-| Songs (unique Mathaka id) | 2498 | 100% |
-| Indexable | 2420 | 96.9% |
-| Noindex (page kept) | 78 | 3.1% |
+| Rows in CSV | 10501 | |
+| Songs (unique Mathaka id) | 10501 | 100% |
+| Indexable | 9971 | 95.0% |
+| Noindex (page kept) | 530 | 5.0% |
 | Rejected (no page) | 0 | 0% |
-| Near-duplicates marked | 51 | 2.0% |
+| Near-duplicates marked | 447 | 4.3% |
 
 Repeated ids merged: 0. Songs with lyrics under 40 characters (the plan's old no-page bar, now noindex only): 0.
 
@@ -25,10 +25,10 @@ A song can have more than one reason.
 |---|---:|
 | No English/Singlish title (name) | 0 |
 | No Sinhala title (name_si) | 0 |
-| No singers, or no singer_ids to link them | 34 |
-| Lyrics under 4 non-empty lines or 150 characters | 0 |
+| No singers, or no singer_ids to link them | 80 |
+| Lyrics under 4 non-empty lines or 150 characters | 13 |
 | Mathaka status is set and is not 'published' | 0 |
-| Near-duplicate of a stronger song | 51 |
+| Near-duplicate of a stronger song | 447 |
 
 ## Field coverage
 
@@ -36,31 +36,33 @@ Empty fields are left out of the song record, so the page shows no tag for them.
 
 | Field | Songs with it | Share |
 |---|---:|---:|
-| Sinhala title | 2498 | 100.0% |
-| English/Singlish title | 2498 | 100.0% |
-| Singers | 2464 | 98.6% |
-| Lyricist (writer) | 784 | 31.4% |
-| Composer | 800 | 32.0% |
-| Album | 64 | 2.6% |
-| Valid YouTube video | 842 | 33.7% |
+| Sinhala title | 10501 | 100.0% |
+| English/Singlish title | 10501 | 100.0% |
+| Singers | 10271 | 97.8% |
+| Lyricist (writer) | 4254 | 40.5% |
+| Composer | 4138 | 39.4% |
+| Album | 217 | 2.1% |
+| Valid YouTube video | 4721 | 45.0% |
 | Image | 0 | 0.0% |
 
-YouTube links present but unusable (Google search pages, non-YouTube sites, '-'): 8. The raw link is kept as `youtube_link_raw`.
+YouTube links present but unusable (Google search pages, non-YouTube sites, '-'): 58. The raw link is kept as `youtube_link_raw`.
 
 Image values present but unusable (not an image file name, path or URL): 0. The raw value is kept as `image_raw`.
 
 ## Hubs
 
-- Artists: 1357 (301 composers, 370 lyricists, 925 singers; one person can have several roles)
-- Artist hubs indexable (2+ indexable songs): 537
-- Albums: 52, with their own page (3+ songs): 3
-- Songs with at least 3 related songs: 1852 (74.1%)
+- Artists: 3579 (848 composers, 1342 lyricists, 2260 singers; one person can have several roles)
+- Artist hubs indexable (2+ indexable songs): 1577
+- Albums: 165, with their own page (3+ songs): 14
+- Collections (category names moved out of the credits): 5, covering 260 songs
+- Placeholder credits dropped (Unknown and similar): 53
+- Songs with at least 3 related songs: 9477 (90.2%)
 
 ## Slugs
 
-- In `data/slugs.json`: 2498 songs, 1357 artists, 52 albums (slugs are never removed, so this can be more than the current counts)
+- In `data/slugs.json`: 10501 songs, 3585 artists, 165 albums (slugs are never removed, so this can be more than the current counts)
 - Built from romanised Sinhala because the name had no Latin text: 5
-- Title clashes resolved with the singer's slug or a number: 42
+- Title clashes resolved with the singer's slug or a number: 430
 
 ## Completeness score
 
@@ -68,70 +70,466 @@ Pilot ordering points: valid YouTube +2, lyricist +2, composer +2, album +1, 8+ 
 
 | Score | Songs |
 |---:|---:|
-| 0 | 5 |
-| 1 | 1479 |
-| 2 | 16 |
-| 3 | 175 |
-| 4 | 18 |
-| 5 | 167 |
-| 6 | 16 |
-| 7 | 607 |
-| 8 | 15 |
+| 0 | 65 |
+| 1 | 4460 |
+| 2 | 39 |
+| 3 | 1662 |
+| 4 | 105 |
+| 5 | 1172 |
+| 6 | 38 |
+| 7 | 2879 |
+| 8 | 81 |
 
 ## Near-duplicates
 
-Lyrics compared with 5-character shingles, Jaccard similarity >= 0.8. Pairs found: 53 (32 same singer, 21 different singer, likely covers). Clusters: 49. In each cluster the strongest song stays indexable; the others get `duplicate_of` and noindex.
+Lyrics compared with 5-character shingles, Jaccard similarity >= 0.8. Pairs found: 456 (369 same singer, 87 different singer, likely covers). Clusters: 434. In each cluster the strongest song stays indexable; the others get `duplicate_of` and noindex.
 
 | Kept | Marked duplicate | Similarity |
 |---|---|---:|
+| වෙරළේ මුහුදු රැල්ලේ (C T Fernando, Priyantha Fernando) `werale-muhudu-ralle` | වෙරළේ මුහුදු වැල්ලේ කන්දේ ඈත නිල්ලේ (සී.ටී. ප්‍රනාන්දු) `werale-muhudu-welle` | 0.805 |
+| වෙරළේ මුහුදු රැල්ලේ (C T Fernando, Priyantha Fernando) `werale-muhudu-ralle` | වෙරළේ මුහුදු වැල්ලේ (C T Fernando) `werale-muhudu-welle-c-t-fernando` | 0.902 |
+| හීන හතක් මැද (Amaradewa W D) `heena-hathak-mada` | හීන හතක් මැද (Latha Walpola) `heena-hathak-mada-latha-walpola` | 0.984 |
+| කැස්සට කොස් ඇට (Lahiru Perera) `kessata-kos-eta` | කැස්සට කොස් ඇට උණට කුරුම්බා (Lahiru Perera) `kessata-kos-ata` | 0.921 |
+| සුදු නැන්දා ඇයි (Gunadasa Kapuge) `sudu-nanda-ai-gunadasa-kapuge` | සුදු නැන්දා ඇයි ගෙයි දොර වැහුවේ (Gunadasa Kapuge) `sudu-nanda-ai` | 0.903 |
+| නුඹේ සිනහා මුව මඩලට (Asanka Priyamantha) `nube-sinaha-muwa-madalata` | නුබේ සිනා මුව මඩලට මං හරි ආසයි (Asanka Priyamantha) `nube-sina-muwa-madalata` | 0.816 |
+| මහද ප්‍රේමාදරේ (Prince Udaya Priyantha) `mahada-premadare` | මහද ප්‍රේමාදරේ සිහින වැල් යා කෙරේ (Prince Udaya Priyantha) `mahada-premadare-sihin-wel` | 0.938 |
+| නාඹර ගොයමට රහස් කියාලා (Gunadasa Kapuge) `nambara-goyamata` | නාඹර ගොයමට (Gunadasa Kapuge) `naabara-goyamata` | 1.0 |
+| හිමි නොවුන නෙතු (Bachi Susan) `himi-nowuna-nethu-bachi-susan` | හිමි නොවුන නෙතු ඇඳුනු සිතුවම් අරන් (Bachi Susan) `himi-nowuna-nethu` | 0.951 |
+| මට හීනයක් වෙලා (Damith Asanka) `mata-heenayak-wela-damith-asanka` | මට හීනයක් වෙලා ඔබේ ඔය ආදරේ (Damith Asanka) `mata-heenayak-wela` | 1.0 |
+| සිතින් අදිනවා (Chandana Liyanarachchi) `sithin-adinawa-chandana-liyanarachchi` | සිතින් අදිනවා ආපසු යන්න නොදී (Chandana Liyanarachchi) `sithin-adinawa` | 0.948 |
+| නිලට නිලේ නිල් කැටේට කඩා හැලෙන ජල කඳකට (Uresha Ravihari) `nilata-nile` | නිලට නිලේ නිල් කැටේට (Kasun Kalhara, Uresha Ravihari) `nilata-nilee-nil-kateta` | 1.0 |
+| සුළඟ නුඹ වගේ (Karunarathna Divulgane) `sulanga-numba-wage` | සුළඟ නුඹ වගේ සිත් මල වටා එතේ (Karunarathna Divulgane) `sulaga-nuba-wagei` | 0.896 |
+| මතකය ඇසුරින් (Indrani Perera) `mathakaya-asurin-indrani-perera` | මතකය ඇසුරින් සිහියට ගන්නට (Indrani Perera) `mathakaya-asurin` | 1.0 |
+| සද හිරු තරු (Victor Rathnayake) `sanda-hiru-tharu` | සද හිරු තරු පවතින තුරු අපි මැරෙන්නෙ නෑ (Victor Rathnayake) `sanda-hiru-tharu-pawathina` | 0.934 |
+| අකීකරු හිමියනේ (Malani Bulathsinhala) `akikarui-himiyane` | අකීකරු හිමියනේ මවක් සේ රකිමි ඔබ (Malani Bulathsinhala) `akikaru-himiyane` | 1.0 |
+| සැතපෙන කළ (Sujatha Aththanayaka) `sathapena-kala` | සැතපෙන කළ විඳ නිදි සුවේ (Sujatha Aththanayaka) `sethapena-kala-wida` | 0.808 |
+| දුරින් හිඳ මා (Dimanka Wellalage) `durin-hinda-ma` | දුරින් හිඳ මා බලා ඉන්නම් (Dimanka Wellalage) `durin-hinda-maa` | 0.864 |
+| රතු රටකජු (Lahiru Perera) `rathu-ratakaju-lahiru-perera` | රතු රටකජු සුදු රටකජු එකට උයාලා (Lahiru Perera) `rathu-ratakaju` | 1.0 |
+| ඔබේ සිනා ලඟ (Jagath Wickramasinghe) `obe-sina-langa` | ඔබේ සිනා ලඟ නෙත නැවතුනු දා (Jagath Wickramasinghe) `obe-sina-laga-netha` | 1.0 |
+| ආයෙත් හඬන්න (Theekshana Anuradha) `ayeth-handanna` | ආයෙත් හඬන්න කඳුලක් උනන්න (Theekshana Anuradha) `ayeth-hadanna` | 0.927 |
+| ආපසු යන්නට (Chandrasena Hettiarachchi) `aapasu-yannata` | ආපසු යන්නට පාර කියනවද (Chandrasena Hettiarachchi) `apasu-yannata` | 0.908 |
+| ගංඟාවේ ගීතේ (Gunadasa Kapuge) `gangawe-geethe` | ගංඟාවේ ගීතේ ගොළුවී ගියා දෝ (Gunadasa Kapuge) `gangawe-geethaya-goluwee-giyado` | 1.0 |
+| එන වස්සානෙක (Kasun Kalhara) `ena-wassaneka-kasun-kalhara` | එන වස්සානෙක තව සැන්දෑවක (Kasun Kalhara) `ena-wassaneka` | 1.0 |
+| ලස්සන අඹ ගසක් (Susil Fernando) `lassana-amba-gasak` | ලස්සන අඹ ගසක් සොයාලා (M S Fernando) `lassana-amba-gasak-soyaala` | 0.973 |
+| මං සිංහයාට බයයි නංගියේ (Senanayaka Weraliyadda) `man-sinhayata-bayayi` | පින් මන්ද රංග භූමියේ (Senanayaka Weraliyadda) `pin-manda-ranga-bumiye` | 0.996 |
+| සඳයි තරුයි නිසංසලේ (Somasiri Medagedara) `sandai-tharui-nisansale` | සඳයි තරුයි නිසංසලේ අහස ගොළු වෙලා (Somasiri Medagedara) `sadai-tharui-nisansale` | 1.0 |
+| කරදිය ගැඹරේ තුන්යම ගෙවුනේ (Edward Jayakody) `karadiya-gembare` | කරදිය ගැඹරේ (Edward Jayakody) `karadiya-gambare` | 1.0 |
+| හිත දුර හන්දා (Athma Liyanage) `hitha-dura-handa-athma-liyanage` | හිත දුර හන්දා නෙතු ලග හංගා (Athma Liyanage) `hitha-dura-handa` | 0.932 |
+| තව දවසක් හමු වී ඉමු මේ භවේ (ස්පන්දන) (Keerthi Pasquel) `thawa-dawasak-hamu-wee-imu-me-bawe` | තව දවසක් හමු වී (Keerthi Pasquel) `thawa-dawasak-hamu-wee` | 0.963 |
 | සඳ වතුරක් සේ (T M Jayarathna) `sanda-wathurak-se` | සඳ වතුරක් සේ මෙත් සොමි ගුණෙනා (H M Jayarathne) `sandaa-wathurak-se` | 0.836 |
+| දුවේ නුඹ මගෙ (Sunil Edirisinghe) `duwe-numba-mage` | දුවේ නුඹ මගෙ ප්‍රාණයයි (Sunil Edirisinghe) `duwe-nuba-mage` | 0.97 |
+| සරතැස නිවා (Priya Suriyasena) `sarathasa-niwa` | සරතැස නිවා දිවි කතරේ (Priya Suriyasena) `sarathasa-niwaa` | 0.893 |
+| මුතු පින්න තාම හීතලයි (Nalin Perera) `muthu-pinna-thama-heethalai` | මුතු පින්න (Mariance) `muthu-pinna` | 0.984 |
+| පෙම් ලොව නින්දෙදි (Sarath Fernando) `pem-lowa-nindedi-sarath-fernando` | පෙම් ලොව නින්දෙදි (M S Fernando) `pem-lowa-nindedi-m-s-fernando` | 0.931 |
+| පෙම් ලොව නින්දෙදි (Sarath Fernando) `pem-lowa-nindedi-sarath-fernando` | පෙම් ලොව නින්දෙදි මා දුටු සුන්දර සිහිනේ (M.S. Fernando) `pem-lowa-nindedi` | 0.944 |
+| අවපස අහසක (Sunil Edirisinghe) `awapasa-ahasaka` | අවපස අහසක තරු ලකුණක් සේ (Sunil Edirisinghe) `awapasa-ahasaka-tharu` | 0.937 |
+| සයුරේ හෝ හඬ (Chamara Weerasinghe) `sayure-ho-handa` | සයුරේ හෝ හඩ ඇහෙන මායිමේ (Chamara Weerasinghe) `sayure-ho-hada` | 0.805 |
 | දවසක් ඒවි (Piyath Rajapakse) `dawasak-ewi` | දවසක් ඒවී (Piyath Rajapakse) `dawasak-ewi-piyath-rajapakse-2` | 0.932 |
-| ඔබ ගැන මතකේ (සිහිලැල් වූ ආදරයේ) (Prageeth Perera) `oba-gana-mathake-sihilal-wu-adaraye-tere-sang-yaara-cover-version` | සිහිලැල් වූ ආදරයේ - sihilal wu adaraye (Unknown) `sihilal-wu-adaraye` | 0.943 |
+| ඇගේය ඔබ දැන් (Deepika Priyadarshani) `ageya-oba-dan-deepika-priyadarshani` | ඇගේය ඔබ දැන් ඇගේය ageya oba dan (Charitha Priyadharshani Peiris) `ageya-oba-dan` | 1.0 |
+| ඔබ ගැන මතකේ (සිහිලැල් වූ ආදරයේ) (Prageeth Perera) `oba-gana-mathake-sihilal-wu-adaraye-tere-sang-yaara-cover-version` | සිහිලැල් වූ ආදරයේ - sihilal wu adaraye (no singer) `sihilal-wu-adaraye` | 0.943 |
+| ඉපදුණ දා මා (Nirmala Ranathunga) `ipadunu-da-ma` | ඉපදුණු දා මා හඩා වැටෙන්නැති (Nirmala Ranathunga) `ipdunu-daa-maa` | 0.808 |
+| හතර කේන්දරේ (Shihan Mihiranga) `hathara-kendare-shihan-mihiranga` | හතර කේන්දරේ පාලු කියලා නුඹ ළඟදී (Shihan Mihiranga) `hathara-kendare` | 1.0 |
+| ඔබ මලක් වෙලා (Somathilaka Jayamaha) `oba-malak-wela-somathilaka-jayamaha` | ඔබ මලක් වෙලා වන අරනේ පිපේවී (Somathilaka Jayamaha) `oba-malak-wela` | 1.0 |
+| පෘතුගීසී කාරයා (Jothipala H R) `pruthugisikaaraya` | පෘතුගීසී කාරයා රටවල් අල්ලන්න සූරයා (H.R. Jothipala) `pruthugisi-karaya` | 1.0 |
+| වෙනතක යන්න ගියා (Jothipala H R) `wenathaka-yanna-giya-jothipala-h-r` | වෙනතක යන්න ගියා මුලදී අතදීලා (H.R. Jothipala) `wenathaka-yanna-giya` | 1.0 |
+| දේවදාර ගස් අතරින් (Vijaya Kumarathunga) `dewadaara-gas-atharin` | දේවදාර ගස් අතරින් එබී බලන සඳවතියේ (Vijaya Kumarathunga) `dewadara-gas-athare` | 0.959 |
+| ලඳුනේ (Amarasiri Peiris) `landune` | ලඳුනේ ලඳුනේ (Amarasiri Peiris) `landune-landune` | 1.0 |
+| මිරිවැඩි නැතුවට (Chamara Ranawaka) `miriwadi-nathuwata-chamara-ranawaka` | මිරිවැඩි නැතුවට මඩ ගෑවුනු පය (Chamara Ranawaka) `miriwadi-nathuwata` | 0.935 |
+| මහ සයුරේ රැළි (Noel Raj) `maha-sayure-rali-noel-raj` | මහ සයුරේ රැළි ‍ගොඩට ගලනවා (Noel Raj) `maha-sayure-rali` | 0.97 |
+| ආදර වෙඩිල්ල (Chamara Weerasinghe) `adara-wedilla` | ආදර වෙඩි උණ්ඩයෙන් (Chamara Weerasinghe) `adara-wedi-undayen-heerena-papuwa-dige` | 0.883 |
+| ඇස ගැටෙනා දස දහසක් නෙතු මත (Shihan Mihiranga) `asa-getena-dasa` | ඇස ගැටෙනා (Shihan Mihiranga) `asa-gatena` | 1.0 |
+| දෛවයේ සරදමින් (Athula Adikari, Samitha Mudunkotuwa) `daiwaye-saradamin-athula-adikari` | දෛවයේ සරදමින් වෙන්වෙලා අපි අපෙන් (Samitha Mudunkotuwa) `daiwaye-saradamin` | 0.982 |
+| ආලය වන් (Nanda Malani) `aalaya-wan` | ආලය වන් මනරම් කවිකම් දෙන (Nanda Malani) `aalaya-wan-manaram` | 0.851 |
+| ආදරයද මේ (Amaradewa W D) `adarayada-me-amaradewa-w-d` | ගිමන් හරින දියඹ දිගේ (Amaradewa W D) `giman-harina-diyamba-dige` | 0.829 |
+| දිගු දෑස (Romesh Sugathapala) `digu-daasa` | දිගු දෑස දුටුවාම හැඟෙනවා පෙර සේම (Romesh Sugathapala) `digu-desa-dutuwama` | 0.867 |
+| හිරු විකසිත වී (Asanka Priyamantha) `hiru-wikasitha-vee` | හිරු විකසිත වී මියයන පොළවේ (Asanka Priyamantha) `hiru-wikasitha-wee` | 0.898 |
+| කෙහෙරැල් කඩාගෙන ආදර අරුණැල්ලේ (Senanayaka Weraliyadda) `keheral-kadagena-adara` | කෙහෙරැල් කඩාගෙන (Senanayaka Weraliyadda) `keheral-kadagena` | 1.0 |
+| මී අඹ අත්තේ (Neela Wickramasinghe, Milton Mallawarachchi) `mee-amba-aththe` | මී අඹ අත්තේ කොහෝ කොහෝ (Milton Mallawarachchi) `mee-aba-aththe-koho` | 0.963 |
 | අතහැරෙනා (Mihindu Ariyarathne) `athaharena` | අතහැරෙනා අතැඟිල්ලෙන් මා මිදිලා (Mihindu Ariyarathne) `athaherena-athagillen` | 0.928 |
+| ලෙන්ගතු පෙම (Roshan Shantha Bulegoda) `lengathu-pema-roshan-shantha-bulegoda` | ලෙන්ගතු පෙම මැසිවිලි නැගුවා ඇති (Roshan Shantha Bulegoda) `lengathu-pema` | 0.854 |
+| ඈත රන් විමන් තුළින් (Priya Suriyasena) `atha-ran-wiman-thulin` | ඈත රන් විමන් තුළින් පාට සේලයෙන් සැදී (Priya Suriyasena) `aetha-ran-wiman` | 0.902 |
 | වළාකුලක්සේ (no singer) `walakulakse-2` | වළාකුලක්සේ (no singer) `walakulakse` | 1.0 |
+| අදහන්න බෑ ඔබද මේ (Sashika Nisansala) `adahanna-be-obada-me` | අදහන්න බෑ (Sashika Nisansala) `adahanna-bae` | 1.0 |
+| අඳුරු කුටිය තුල (T M Jayarathna) `anduru-kutiya-thula` | අඳුරු කුටිය තුල දොරඟුලු ලාගෙන (H M Jayarathne) `aduru-kutiya-thula` | 1.0 |
+| හද විමන් දොරෙන් (Anjalin Gunathilaka, Jothipala H R) `hada-wiman-dorin-anjalin-gunathilaka` | හද විමන් දොරින් එන පැතුම් (H.R. Jothipala) `hada-wiman-dorin` | 0.81 |
+| යාත්‍රිකයා (Mihindu Ariyarathne) `yathrikaya` | ඈත ඉම නොපෙනෙන මානේ (Mihindu Ariyarathne) `etha-ima-nopenena` | 1.0 |
+| හැමට වඩා (Milinda Sandaruwan) `hemata-wada` | හැමට වඩා ඔබට මා (Milinda Sandaruwan) `hamata-wada-obata-maa` | 0.822 |
+| සුදු කිරිල්ලියේ (Randir) `sudu-kirilliye` | දෙනෙතේ රන් තරු මල් (Randir) `deneth-ran-tharu-mal` | 0.915 |
+| රණ හංසියේ (Vijaya Bandara Welithuduwa) `rana-hansiye` | ආදර වියෝ දුකින් මා ගයන මේ ගී (Vijaya Bandara Welithuduwa) `adara-viyo-dukin-ma-gayana-me-gee` | 0.867 |
+| උල්කාපාතයක් (Indrachapa Liyanage) `ulkapathayak` | අළු පාට වළාකුළු කථාවක් වත් නෑ (Indrachapa Liyanage) `alu-pata-walakulu` | 0.9 |
+| කුරහන් යායේ (T M Jayarathna) `kurahan-yaaye` | කුරහන් යායේ සඳ උදුරාගෙන (H M Jayarathne) `kurahan-yaye-sanda` | 0.948 |
 | අමතන්න (Sujan Fernando) `amathanna` | පුරුද්දට වගේ තරහා වෙලා (Sujan Fernando) `puruddata-wage` | 0.821 |
+| බෝ අතු ඉති නැමී (Neela Wickramasinghe) `bo-athu-ithi-nami-neela-wickramasinghe` | බෝ අතු ඉති නැමී නැමී සාධු කියනවා - bo athu ithi nami (Neela Wickramasinghe) `bo-athu-ithi-nami` | 0.952 |
+| නිල්වන ලන්දේ (Chandana Liyanarachchi) `nilwana-lande-chandana-liyanarachchi` | නිල්වන ලන්දේ වෙල් ඉපනැල්ලේ (Chandana Liyanarachchi) `nilwana-lande` | 0.958 |
+| සිහින විජිතේ (Lakshitha Sooriyasena) `sihina-vijithe` | සිහින විජිතේ සරන්නේ සදා (Priya Suriyasena) `sihina-vijethe-saranne-sada` | 1.0 |
 | උපනා තනිකම (Rohana Shantha Bulegoda) `upana-thanikama` | උපනා තනිකම (Rohana Shantha Bulegoda) `upana-thanikama-rohana-shantha-bulegoda` | 0.881 |
+| හඳ පානක් සේ ඇවිදින් (Athula Adikari, Samitha Mudunkotuwa) `handa-panak-se-awidin` | හඳ පානක් සේ ඇවිදින් ගම්මානෙන් මේ නගරෙට (Athula Adikari) `hada-panak-se-sadapanak-hadapanak` | 0.801 |
 | දෛවයේ තීරණයක් (Ashan Fernando) `daiwaye-thiranayak-daiwaye-theeranayak` | පපුවෙන් උදුරලා ගන්න හුස්මත් මගෙ ඔයා (Ashan Fernando) `papuwen-udurala` | 0.85 |
+| සැන්දෑ අහස වගේ (Malani Bulathsinhala) `sanda-ahasa-wage` | සැන්දෑ අහස වගේ (Malani Bulathsinhala) `sandaa-ahasa-wage` | 1.0 |
+| ආරාධනා (Amaradewa W D) `aradhana-amaradewa-w-d` | ජීවිතයේ තනි මංසල (Amaradewa W D) `jeewithaye-thani-mansala` | 0.884 |
+| ගින්දර පිටවෙන්නට (Danapala Udawaththa) `gindara-pitawennata-danapala-udawaththa` | ගින්දර පිටවෙන්නට තාර පාර රත් වෙලානෙ (Danapala Udawaththa) `gindara-pitawennata` | 0.916 |
+| නොදැක ඉන්න බෑ මටනම් මගෙ ආදරී (Ruwan Hettiarachchi) `nodeka-inna-ba` | නොදැක ඉන්න බෑ (Uresha Ravihari, Ruwan Hettiarachchi) `nodaka-inna-ba` | 1.0 |
 | සංසාරික සිහිනේ (Vishwa Prabath) `sansarika-sihine` | සංසාරික සිහිනේ ලංවෙමු ද මගේ ලඳුනේ - sansarika sihine lanwemu (Vishwa Prabath) `sansarika-sihine-lanwemu` | 0.843 |
+| තාරුකා නිවා දුර (Ajith Bandara) `tharuka-niwa-dura-ajith-bandara` | තාරුකා නිවා දුර ඈත තනි වෙලා (Ajith Bandara) `tharuka-niwa-dura` | 0.899 |
+| රන්වන් වත (M S Fernando) `ranwan-watha` | රන්වන් වත බබලන්නේ (M.S. Fernando) `ran-wan-watha` | 0.9 |
 | සෙනෙහස් අවාරේ (Supun Perera) `senehas-aware` | සෙනෙහස් අවාරේ (Supun Perera) `senehas-aware-supun-perera` | 0.811 |
+| මා එදා කියූ දේ (Prince Udaya Priyantha) `ma-eda-kiyu-de-prince-udaya-priyantha` | මා එදා කියූ දේ ඔබට මතක නැතිදෝ (Prince Udaya Priyantha) `ma-eda-kiyu-de` | 0.956 |
 | අවසන් නෑ (Jayathu Sandaruwan) `awasan-na` | තෝරන්න හැකිදෝ (Jayathu Sandaruwan) `thoranna-hakido-awasan-ne-jayathu-sandaruwan` | 0.84 |
+| රැවටුන තරම් (Ruwan Hettiarachchi) `rawatuna-tharam` | රැවටුන තරම් ඔබ හින්ද මං (Ruwan Hettiarachchi) `rawatuna-tharam-oba` | 1.0 |
+| මදු මල ලෙස (Milton Mallawarachchi) `madu-mala-lesa-milton-mallawarachchi` | මදු මල ලෙස මෘදු මාගේ ප්‍රියාදර (Milton Mallawarachchi) `madu-mala-lesa` | 0.941 |
+| ඔබ එන්න (Moris Wijesinghe) `oba-enna` | ඔබ එන්න ඇවිත් යන්න එන්න (Moris Wijesinghe) `oba-enna-oba-avith-yanna` | 0.806 |
+| හිත මුලා කරලා (Viraj Perera) `hitha-mula-karala` | හිත මුලා කරලා ඔබ ගියදා (Viraj Perera) `hitha-mula-karala-oba-giyada` | 0.874 |
 | වෙඩි වරුසා (Sandun Perera) `wedi-warusa` | දිනෙක වරදින්නම ඕනේ (Sandun Perera) `dineka-waradinnama-wedi-warusa` | 0.9 |
+| වසන්තයේ මල් කැකුළයි (Indrani Perera) `wasanthaye-mal-kekulai-indrani-perera` | වසන්තයේ මල් කැකුළයි - wasanthaye mal kekulai (Indrani Perera) `wasanthaye-mal-kekulai` | 0.825 |
+| රහසේ හඬනා (Clarence Wijewardena, Neela Wickramasinghe) `rahase-hadana` | රහසේ හඬනා අප හැඟුම් (Clarence Wijewardena) `rahase-hadana-apa` | 0.862 |
+| පෙර දිනේ (T J Gamage) `pera-dine` | පෙර දිනේ මං මුලා වී හිතුමනාපෙන් ඔයා (ටි ජේ ගමගේ) `pera-dine-man-mula-wi` | 0.824 |
+| මගෙ අමල් බිසෝ (Sunil Edirisinghe) `mage-amal-biso-sunil-edirisinghe` | මගෙ අමල් බිසෝ දොර හරින්නෙපා (Sunil Edirisinghe) `mage-amal-biso` | 0.959 |
+| රෑ තාරකාවෝ (Clarence Wijewardena) `raa-tharakawo` | රෑ තාරකාවෝ බැලුවා එබී (Clarence Wijewardena) `raa-tharakawo-ebi` | 0.911 |
+| වෙරළ කොනක හිඳ (Prince Udaya Priyantha) `werala-konaka-hinda` | වෙරළ කොනක හිඳ බලා හිඳින්නෙමි (Prince Udaya Priyantha) `werala-konaka-hida` | 0.968 |
+| අනුරාගික නෙතු මානේ (මහ රජ කන්සා තේමා ගීතය) (Udara Rathnayake) `anuragika-nethu-mane-maharaja-kansa-theme-song` | අනුරාගික නෙතු මානේ පිය නගලා (Udara Rathnayake) `anuragika-nethu-mane-maharaja-kansa` | 0.815 |
+| සේයාවක්වත් හද තුළ මා නොවන ලෙසේ (Mihindu Ariyarathne) `seyawak-wath-chakithaya` | චකිතය (Nemesis) `chakithaya` | 0.997 |
 | අවතැන් හදේ (Harsha Withanage) `awathan-hade` | අනෝරා හැඬුම් දී නුවන් සේදී මෙසේ ඇයිද කියන්න (Harsha Withanage) `anora-hadum-di-nuwan` | 0.804 |
-| මගෙ ජීවිතේ ඔබයි (Centigradz) `mage-jiwithe-obai` | මගෙ ජීවිතේ ඔබයි සිත පාරමී පුරයි (Centigradz) `mage-jiwithe-obai-centigradz` | 0.946 |
+| නිහඩ කල්පනා (Edward Jayakody) `nihanda-kalpana` | නිහඩ කල්පනා ලොවක තනිවෙලා (Edward Jayakody) `nihada-kalpana-lowaka` | 1.0 |
+| රෝස කල්පනා (Sanka Dineth) `rosa-kalpana-sanka-dineth` | රෝස කල්පනා පාවෙලා පායලා රෑ පුරා (Sanka Dineth) `rosa-kalpana` | 0.987 |
 | මල් ඔතනෝ (Deepal Silva) `mal-othano` | පුන්සඳ පායලා ඇති රෑක - punsanda payala athi reka (Deepal Silva) `punsanda-payala-athi-reka` | 0.95 |
+| සුළං කපොල්ලේ (Nanda Malani) `sulan-kapolle-nanda-malani` | සුළං කපොල්ලේ තැනූ කැදැල්ලේ (Nanda Malani) `sulan-kapolle` | 0.923 |
+| දෙව්රම් වෙහෙරේ (Victor Rathnayake) `dewram-wehere` | දෙව්රම් වෙහෙරේ හිමි වැඩ සිටි සමයේ (Victor Rathnayake) `dewram-wehere-himi` | 0.94 |
+| සඳට අහස ආදරේ (Sujatha Aththanayaka, Victor Rathnayake) `sadata-ahasa-adare` | සඳට අහස ආදරේ (Sujatha Aththanayaka) `sandata-ahasa-adare` | 0.936 |
+| රන් දෙවොලින් (Sunil Edirisinghe, Ivo Denis, Damayanthi Jayasuriya) `ran-dewolin` | රන් දෙවොලින් බැස එන් දෙයියෝ (Sunil Edirisinghe) `ran-dewolin-besa` | 0.944 |
+| කිවුටිකිරා මුව (මුවැත්තී) (Chamara Weerasinghe) `kiw-tikira-muwa-muweththi` | කිවුටිකිරා මුව තවරන (Chamara Weerasinghe) `kiwutikira-muwa` | 1.0 |
+| ඇතින්නියේ (Athula Adikari, Randir) `athinniye` | සොඬින් නෙලුම් මල ගෙනියන (Athula Adikari) `sodin-nelum-mala` | 0.801 |
+| කඩමණ්ඩියේ දොල අයිනේ (Nanda Malani) `kadamandiye-dola-ayne` | කඩ මණ්ඩියේ දොළ අයිනේ නුඹව පෙනී (Nanda Malani) `kada-mandiye-dola-ayine` | 0.867 |
+| සැන්දෑ අහසේ (Dayarathna Ranathunga) `sandaa-ahasee` | සැන්දෑ අහසේ ඉරට මුවාවෙන් (Dayarathna Ranathunga) `sande-ahase-irata` | 0.899 |
+| නෑ තවත් හිතක් (Athma Liyanage) `ne-thawath-hithak` | නෑ තවත් හිතක් ඔබට මෙන් මාගේ (Athma Liyanage) `na-thawath-hithak-obata-men` | 0.88 |
+| ගැයූ ගී (Voice Print) `gayu-gee-remake` | ගැයූ ගී අතීතේ (Mariazelle Goonetilleke) `gayu-gee-athithe` | 1.0 |
+| මං හින්දා ඔබෙ (Gunadasa Kapuge, Malani Bulathsinhala) `man-hinda-obe-gunadasa-kapuge` | මං හින්දා ඔබෙ නෙතඟින් කඳුලක් man hinda obe (Gunadasa Kapuge) `man-hinda-obe` | 0.95 |
+| සිහිනයකි ඔබ (Bandara Athawuda, Niranjala Sarojini) `sihinayaki-oba-bandara-athawuda` | සිහිනයකි ඔබ නිහඬ මැදියම් රෑ (Bandara Athawuda) `sihinayaki-oba` | 0.96 |
+| සයුරක් නොදුටු ගඟුලක් (Sunil Edirisinghe) `sayurak-nodutu-gangulak` | සයුරක් නොදුටු ගඟුලක් කිසිදා ගලන්නෙ නෑ (Sunil Edirisinghe) `sayurak-nodutu-gagulak` | 0.935 |
 | ලියා ලියා දුන් ආදරේ මා (Smokio, Dilki Uresha) `liya-liyaa-dun-adare-ma` | පාරාලා පාවීලා ගිය හීනේ (දිල්කි උරේෂා, smokio) `paarala-pawila-giya-heene` | 1.0 |
+| මියෙනා තුරා (Eshan Udesha) `miyena-thura` | මියෙනා තුරා මගේම වේවා (Eshan Udesha) `miyena-thura-magema` | 0.906 |
+| ලං ලං වෙලා සිතින් මා (Noel Raj) `lan-lan-wela-sithin-ma` | ලං ලං වෙලා (Noel Raj) `lan-lan-wela` | 1.0 |
+| රාජ මාළිගේ (Freddy Silva) `raja-malige` | රාජ මාළි‍ඟේ (Freddy Silva) `raaja-maalige` | 1.0 |
+| රාජ මාළිගේ (Freddy Silva) `raja-malige` | රාජ මාළිඟේ පරවියා වගේ (Freddy Silva) `raja-malige-parawiya` | 1.0 |
+| පෙරදා මහ රෑ (Nanda Malani) `peradaa-maha-raa` | පෙරදා මහ රෑ මා සිහිලැල් උර මඬළේ (Nanda Malani) `perada-maha-re` | 0.895 |
+| ප්‍රේමය ලොව හැම තැනම ඇතී (Chandana Liyanarachchi) `premaya-lowa-hemathenama-athi` | ප්‍රේමය ලොව හැම තැනම ඇතී (Chandana Liyanarachchi) `premaya-lowa` | 0.912 |
+| මීන නුවන් යුග කඳුළු සදාගෙන (Senanayaka Weraliyadda) `meena-nuwan-yuga` | මීන නුවන් යුග (Senanayaka Weraliyadda) `meena-nuwan-yuga-senanayaka-weraliyadda` | 1.0 |
+| සද තරු මල් (Athula Adikari, Samitha Mudunkotuwa) `sada-tharu-mal` | සඳ තරු මල් (Athula Adikari, Samitha Mudunkotuwa) `sanda-tharu-mal` | 0.827 |
 | මතක (Karunarathna Divulgane, Abhisheka Wimalaweera) `mathaka` | මතක ලන්තෑරුම් අඳුර මැද (Abhisheka Wimalaweera) `mathaka-lantherum` | 0.872 |
+| මුලදි බැන්ද ආදරයක (Jothipala H R) `muladi-banda-adarayaka` | මගෙ අත ඔබට හැර හිතවතියකට වෙන (H.R. Jothipala) `mage-atha-hera-wena` | 1.0 |
+| පැතුම් පිරීලා (Priya Suriyasena) `pathum-pirila` | පැතුම් පිරීලා උතුරා යනවා (Priya Suriyasena) `pethu-pireela` | 1.0 |
+| යන තැනක (Mihindu Ariyarathne) `yana-thanaka` | යන තැනක ඉන්න සෑමදා සතුටින් ඔයා (Mihindu Ariyarathne) `yana-thanaka-inna` | 0.941 |
+| කන්තෝරුව (Anton Johns) `kanthoruwa-anton-johns` | කන්තෝරුව කන්තෝරුව (Anton Johns) `kanthoruwa` | 0.955 |
+| හදේ කොතැනක (Sunil Edirisinghe) `hade-kothanaka` | හදේ කොතැනක හෝ හිඳී ඔබ (Sunil Edirisinghe) `hade-kothanaka-ho-oba` | 0.897 |
+| රුවක් ඇදෙනවා (Karunarathna Divulgane, Gunadasa Kapuge) `ruwak-adenawa` | රුවක් ඇදෙනවා කවුදෝ එනවා (Gunadasa Kapuge) `ruwak-adenawa-kaudo-enawa` | 0.942 |
+| පුංචි පුතේ පුංචි දුවේ (Mohideen Baig) `punchi-puthe-punchi-duwe` | පුංචි පුතේ පුංචි දුවේ ඉපදුනු සිරිලක් දිවේ (Mohideen Baig) `punchi-puthe` | 0.887 |
+| නතාෂා ඇවිදින් ගියා (Indrachapa Liyanage) `nathasha-awidin-giya` | නතාෂා (Indrachapa Liyanage, Kasun Kalhara) `natasha` | 1.0 |
+| සඳේ ඔබ ඇයිද මේ යාමේ (Rookantha Gunathilaka) `sade-oba-ayida-me` | සඳේ ඔබ (Rookantha Gunathilaka) `sande-oba` | 0.907 |
+| දීපාවලී දාට (Asanka Priyamantha) `deepawali-data-asanka-priyamantha` | දීපාවලී දාට දීපාවලී සඳ (Asanka Priyamantha) `deepawali-data` | 1.0 |
+| සිතුවිලි සිරවී (Bandara Athawuda) `sithuwili-siravi` | සිතුවිලි සිරවී හදවත පතුලේ (Bandara Athawuda) `sithuwili-sirawi` | 0.811 |
+| බිඳුනු පෙම් හද (Gunadasa Kapuge) `bindunu-pem-hada` | බිදුනු පෙම් හද නිවාලන්නට (Gunadasa Kapuge) `bidunu-pem-hada-niwalannata` | 0.825 |
+| දුහුල් මලෙක (Nirosha Virajini) `duhul-maleka` | දුහුල් මලෙක මල් පෙත්තක (Nirosha Virajini) `duhul-malaka-mal-peththaka` | 0.99 |
+| සඳරේඛා හිනැහේවී (Milan Rodrigo) `sadareka-hinahevi` | සඳ රේඛා හිනැහේ වී මේ රෑ යාමේ (Blue Shadows) `sandareka-hinahewi-mey-raa-yaame` | 0.828 |
+| සඳ දිය උතුරා (Nirosha Virajini) `sanda-diya-uthura-nirosha-virajini` | සඳ දිය උතුරා අපතේ යයි (Nirosha Virajini) `sanda-diya-uthura` | 0.81 |
+| කිරි ඉතිරේවා නව වසරේ (Jothipala H R) `kiri-ithirewa-nawa-wasare-jothipala-h-r` | කිරි ඉතිරේවා නව වසරේ (H.R. Jothipala) `kiri-ithirewa-nawa-wasare` | 0.966 |
+| පූජා කරන්නම් (Sandun Perera) `pooja-karannam` | පින්වන්ත වූ ඔයා අමනාප වී එදා (Sandun Perera) `pinwantha-wu-oya` | 0.84 |
+| සෙනෙහස ඉල්ලා ලියතඹරා ලඟ (Malani Bulathsinhala) `senehasa-illa` | සෙනෙහස ඉල්ලා (Malani Bulathsinhala) `senehasa-illaa` | 1.0 |
+| ගුරුගෙදරට (Chamara Weerasinghe) `gurugedarata` | ගුරුගෙදරට හැමදා එන (Chamara Weerasinghe) `guru-gedarata-hemada-ena` | 0.837 |
+| ඈතින් ඈතට (ඔය ඇස් අමතක) (Chamara Weerasinghe) `athin-athata-oya-as-amathaka` | ඈතින් ඈතට ඈතින් ඈතට (Chamara Weerasinghe) `athin-athata` | 0.955 |
+| සිහින සතක් (Victor Rathnayake) `sihina-sathak` | සිහින සතක් දුටුවෙමි මම සත් දවසක් එක විලසින් (Victor Rathnayake) `sihina-hathak-dutuwemi` | 0.869 |
+| චාන්දනී පායලා (Bathiya n Santhush) `chandani-paayala` | චාදනී පායලා සීත සැළුවා (Bathiya n Santhush) `chandani-payala` | 0.881 |
+| මා නිසා ඔබ (Milton Mallawarachchi) `ma-nisa-oba` | මා නිසා ඔබ නොපිරූ පෙරුම් (Milton Mallawarachchi) `ma-nisa-oba-nopiru` | 0.947 |
 | ඔය ඇස් කතා කරනවා (පොදු ටෙලි නාට්‍ය තේමා ගීතය) (Harsha Dhanosh) `oya-as-katha-karanawa-podu-tele-drama-theme-song` | එක හීන රෑක (Harsha Dhanosh) `eka-heena-raka` | 0.836 |
+| ඔබ මුලාවී මා සොයාවී (Namal Udugama) `oba-mulawee-maa` | ඔබ මුලාවී (Namal Udugama) `oba-mulavee` | 1.0 |
+| පෙරදා හඩවා ගියා (Roshan Fernando) `perada-hadawa-giya` | පෙරදා හඩවා ගියා ඔයා රිදවා සිත මා (Roshan Fernando) `perada-hadawa` | 0.953 |
+| තාත්තා (දිවියම වාගේ) (Chamara Weerasinghe) `thaththa-diwiyama-wage` | දිවියම වාගේ දියකර ප්‍රානේ (Chamara Weerasinghe) `diwiyama-wage` | 0.87 |
+| ඔබ ඒවිදෝ කවදාහෝ (Bathiya n Santhush) `kawada-ho` | ළඟ නැති බව (කවදා හෝ) (Bathiya n Santhush) `langa-nathi-bawa-kawada-ho` | 0.81 |
+| යනවා නම් ඔබ යන්න (Dileepa Saranga) `yanawanam-oba-yanna` | කිසිවක් කියන්නේ නෑ මා පෙර දා මෙන් (Dileepa Saranga) `kisiwak-kiyanne-ne-yanawa-nam-oba` | 0.8 |
+| හිරු මැකී යයි (Amila Perera) `hiru-maki-yai-amila-perera` | හිරු මැකී යයි නීල අහසේ (Amila Perera) `hiru-maki-yai` | 0.834 |
 | හිරු සැඟව (Amal Perera) `hiru-sangawa` | හිරු සැඟව (Amal Perera) `hiru-sangawa-amal-perera` | 0.863 |
+| ආදරයේ වේදනාව (Nanda Malani) `adaraye-wedanawa` | ආදරයේ වේදනාව හදට දැනුනු යම් මොහොතක (Nanda Malani) `adaraye-wedanawa-sithata` | 0.916 |
+| කොහේ හෝ (Deepika Priyadarshani) `kohe-ho` | කොහේ හෝ දැන් හිදිනවා ඇති ඔබත් (Charitha Priyadharshani Peiris) `kohe-ho-dan` | 1.0 |
+| හීන අතරින් (Centigradz) `heena-atharin` | මගෙ ජීවිතේ ඔබයි (Centigradz) `mage-jiwithe-obai` | 1.0 |
+| හීන අතරින් (Centigradz) `heena-atharin` | මගෙ ජීවිතේ ඔබයි සිත පාරමී පුරයි (Centigradz) `mage-jiwithe-obai-centigradz` | 0.946 |
+| කල්පනා ලොව මල් වනේ (Abeywardana Balasuriya) `kalpana-lowa-mal-wane-abeywardana-balasuriya` | කල්පනා ලොව මල් වනේ- kalpana lowa mal wane (Abeywardana Balasuriya) `kalpana-lowa-mal-wane` | 0.846 |
+| රටකින් එහා ඉගිලී (Priya Suriyasena) `ratakin-eha-igili-priya-suriyasena` | රටකින් එහා (Remake) (Tehan Perera) `ratakin-eha-remake` | 0.865 |
+| රටකින් එහා ඉගිලී (Priya Suriyasena) `ratakin-eha-igili-priya-suriyasena` | රටකින් එහා ඉගිලී තනිවෙන්න බෑ (Priya Suriyasena) `ratakin-eha-igili` | 0.865 |
+| ආසයි බයයි (සයුර බලා) (Anton Johns) `asai-bayai-sayura-bala` | සයුර බලා බඳ ලෙලවා (Anton Johns) `sayura-bala` | 0.834 |
+| පෙරවදනක් වී (Sanuka Wickramasinghe) `perawadanak-wee-sanuka-wickramasinghe` | පෙරවදනක් වී මගේ කතාවට (Sanuka Wickramasinghe) `perawadanak-wee` | 0.957 |
+| මලින් මලට ඉගිළුනාට (Sunil Edirisinghe) `malin-malata-igilunaata` | මලින් මලට ඉගිළුනාට සමනලයින් නොවේ (Sunil Edirisinghe) `malin-malata-igilunata` | 1.0 |
+| මුදු මුහුණේ (Deepika Priyadarshani, Karunarathna Divulgane) `mudu-muhune-deepika-priyadarshani` | මුදු මුහුණේ සුව දැණුනේ (Charitha Priyadharshani Peiris) `mudu-muhune` | 1.0 |
+| රාත්‍රියක් (Nadeemal Perera) `rathriyak` | මට මාත් නොමැති දිගු රාත්‍රියක් පමණි (Nadeemal Perera) `mata-math-nomathi-digu` | 0.902 |
+| සුදු ගවුමේ ඇයි (Lahiru Perera) `sudu-gaume-ay` | සුදු ගවුමේ (Natasha Perera) `sudu-gawuma` | 1.0 |
+| මාගෙ මතකේ (මිනිසුන් අතර මිනිසෙක් චිත්‍රපටියෙන්) (Jothipala H R, Sujatha Aththanayaka) `mage-mathake` | මාගෙ මතකේ ඔබේ රුව ඇඳේ (H.R. Jothipala) `mage-mathake-obe` | 0.913 |
 | ලෙලෙනා (Nilan Hettiarachchi) `lelena` | ඔය නෙතඟින් පෑ නුරා (Nilan Hettiarachchi) `lelena-oya-nethagin-pe-nura` | 0.964 |
+| කවුරුන්ද කවුළුව (Chamara Weerasinghe, Sashika Nisansala) `kawurunda-kawuluwa` | කවුරුන්ද කවුළුව වැහුවේ මට දුන්නු ආදරේ (Sashika Nisansala) `kawurunda-kawuluwa-wahuwe` | 0.941 |
+| නැතිවුණු ආදරයක් (Sujatha Aththanayaka) `nathiwunu-adarayak` | නැතිවුණ ආදරයක් වෙනුවෙන් (Sujatha Aththanayaka) `nathiwuna-adarayak-wenuwen` | 0.886 |
+| වස්සානයට අත වනලා (Umara Sinhawansha) `wassanayata-atha-wanala-umara-sinhawansha` | වස්සානයට අත වනලා ඉමු මග බලන් (Umara Sinhawansha) `wassanayata-atha-wanala` | 0.93 |
+| ආවාට තිබුණත් නිසසල සඳ මත (Nimal Gunasekara) `awata-thibunath-nisasala` | ආවාට තිබුණත් (Nimal Gunasekara) `aawata-thibunath` | 0.801 |
+| සුදු ඇඳුමින් (JayaSri) `sudu-adumin-jayasri` | සුදු ඇඳුමින් සැරි මුව හසරැල්ලේ (JayaSri) `sudu-adumin` | 0.902 |
+| මාවතේ අපි (Clarence Wijewardena) `mawathe-api` | මාවතේ අපි යයි කියා (Clarence Wijewardena) `mawathe-api-yai-kiya` | 1.0 |
+| ඉඳුනිල් ගඟුලැල් (Rookantha Gunathilaka) `indunil-gangulal` | ඉඳුනිල් ගගුලැල් පියුමින් සැරසු (Rookantha Gunathilaka) `idunil-gagulal` | 0.903 |
+| මේ කඳුළු තොටුපලයි (Chandana Liyanarachchi, Subhani Harshani) `me-kandulu-thotupalai` | මේ කඳුළු තොටුපලයි සමුගෙන යන්න මට බැරි (Subhani Harshani) `me-kadulu-thotupalai` | 1.0 |
+| සුව දේ (Mohideen Baig) `suwa-de` | සුව දේ මට සීතල සුළඟ පවා (Mohideen Baig) `suwa-de-mata-seethala` | 0.833 |
+| බින්දු බින්දු මල් වැස්සේ (Edward Jayakody, Nanda Pathirana) `bindu-bindu-mal-wesse` | බිංදු බිංදු මල් වැස්සේ (Edward Jayakody) `bindu-bindu-mal-wasse` | 0.845 |
+| ලෝකේ ජීවත් වන්නට (Clarence Wijewardena, Latha Walpola) `loke-jeewath-wannata` | ලෝකේ ජීවත් වන්නට ලස්සන ඕනෑ වේ (Clarence Wijewardena) `loke-jiwath-wannata` | 0.891 |
+| කියඹු ලතාවේ (Dimanka Wellalage) `kiyambu-lathawe` | කියඹු ලතාවේ නටන ඔලිඳ ලතාවේ (Dimanka Wellalage) `kiyabu-lathawe-natana` | 0.854 |
+| මටත් වඩා (Roshan Fernando, Thilini Fernando) `matath-wada` | මටත් වඩා මං ගැන හිතන (Roshan Fernando) `matah-wada-man-gana-hithana` | 0.872 |
+| මලට රේණු සේ (Nanda Malani) `malata-renu-se` | මලට රේණු සේ ඔබ ළඟ ඉන්නම් (Nanda Malani) `malata-renu-se-oba` | 0.903 |
+| පෙම් සිහිනේ (Pradeep Rangana) `pem-sihine-pradeep-rangana` | ආදරයේ පාවෙන හැඟුමක් (Pradeep Rangana) `pem-sihine` | 1.0 |
+| පිණි වැටුනට සුදු නෙළුමට (Roshan Fernando) `pini-watunata-sudu-nelumata-roshan-fernando` | පිණි වැටුනට සුදු නෙළුමට බර වැඩි වෙන් නෑ (Roshan Fernando) `pini-watunata-sudu-nelumata` | 0.896 |
+| සුමනෝ (Gunadasa Kapuge) `sumano` | පබළු නගේ නාමල් තිලකේ (Gunadasa Kapuge) `pabalu-nage-namal` | 1.0 |
+| ආනන්ද මේ රෑ (Harun Lanthra, Sujatha Aththanayaka) `ananda-mee-raa` | ආනන්ද මේ රෑ හරි හැඩයිනේ (Sujatha Aththanayaka) `ananda-me-re` | 1.0 |
 | අන්සතු ඔබ (Thisara Manoj Weerasinghe) `ansathu-oba` | අන්සතු ඔබ වෙත මගෙ හිත බැඳිලා (Lahiru De Costa) `ansathu-oba-wetha-mage-hitha` | 1.0 |
+| මගේ හිත වෙනතක (Indrani Perera) `mage-hitha-wenathaka-indrani-perera` | මගේ හිත වෙනතක යාවී ඇති බව (Indrani Perera) `mage-hitha-wenathaka` | 1.0 |
 | කටු ගාන කොලය මැද (යුක්තියේ අයුක්තිය) (Nanda Malani) `katu-gana-kolaya-meda-yukthiye-ayukthiya` | කටු ගාන කොලය මැද (යුක්තියේ අයුක්තිය) (Nanda Malani) `ktu-gana-kolaya-meda-yukthiye-ayukthiya` | 0.944 |
+| පායන සඳේ (Damith Asanka) `payana-sande-damith-asanka` | පායන සඳේ සීතල රැයේ (Damith Asanka) `payana-sande` | 1.0 |
+| ඔබ ආදරේ මා කෙරේ නම් (Roy Peris) `oba-adare-ma-kere-nam` | ඔබ ආදරේ (Roy Peris) `obe-adare-roy-peris` | 0.989 |
 | මෙී රිදුමී (Damith Asanka) `me-ridum` | මියදෙන්න පෙර ආයෙ එකම වරක් (Damith Asanka) `miyadenna-pera` | 0.962 |
+| බලා ඉන්නම් (Romesh Sugathapala) `balaa-innam` | බලා ඉන්නම් කල්ප ගානක් උනත් මං (Romesh Sugathapala) `bala-innam` | 0.956 |
+| දැල්වෙනා පහන් (Kithsiri Jayasekara) `dalwena-pahan` | දැල්වෙනා පහන් නිවා (Kithsiri Jayasekara) `dalvena-pahan` | 1.0 |
+| ප්‍රංශ යුවතියන් (ඉඩෝරයේ) (Amal Perera) `pransha-yuwathiyan-idorayae` | ඉඩෝරයේ නගර කොනේ (Amal Perera) `idoraye-nagara-kone` | 0.859 |
+| දුක තද කරන් මහමෙර තරම් (Senanayaka Weraliyadda) `duka-thada-karan` | දුක තද කරන් (Senanayaka Weraliyadda) `duka-thada-karan-senanayaka-weraliyadda` | 0.983 |
+| ඔබ මට තරුවකි ඝනදුරු රැයකදි (Nirmala Ranathunga) `oba-mata-tharuwaki` | ඔබ මට තරුවකි (Nirmala Ranathunga, Lakshman Wijesekara) `oba-matatharuwaki` | 1.0 |
 | මේ හිත.... (Sampath Jayaweera) `me-hitha` | මේ හිත.... (no singer) `me-hitha-2` | 0.967 |
 | මේ හිත.... (Sampath Jayaweera) `me-hitha` | මේ හිත.... (no singer) `me-hitha-3` | 0.967 |
+| මල් මුතුලැල් (Jagath Wickramasinghe, Uresha Ravihari) `mal-muthulel` | මල් මුතුලැල් නිල් තුරුවැල් සකුණ විජිතයේ (Uresha Ravihari) `mal-muthulal-nil-thuruwel` | 0.832 |
+| නිල් අහස් තලේ අගේ (Moris Dahanayaka) `nil-ahas-thale-age` | නිල් අහස් තලේ අගේ (Chithral Somapala, Neela Wickramasinghe, Moris Wijesinghe) `nil-ahas-thale-age-chithral-somapala` | 0.862 |
+| පින්සර ඔබ හැර (Karunarathna Divulgane) `pinsara-oba-hara` | පින්සර ඔබ හැර පිළිබඳ සිතුවිලි (Karunarathna Divulgane) `pinsara-oba-hera` | 0.858 |
+| පැතූ සෙනෙහේ (Kushani Sandareka, Poorna Sachintha) `pathu-senehe-kushani-sandareka` | පැතු සෙනෙහේ සේයා රූ මහදේ තියා (Kushani Sandareka) `pathu-senehe-seya-ru` | 0.882 |
+| සිතින් විතරක් (Chamara Weerasinghe) `sithin-witharak-chamara-weerasinghe` | සිතින් විතරක්‌ පෙම් කරන්නම් (Chamara Weerasinghe) `sithin-witharak` | 0.819 |
+| සංසාර සිහිනේ (Sanuka Wickramasinghe) `sansara-sihine-sanuka-wickramasinghe` | සංසාර සිහිනේ පෙර මග මා සිටියා (Sanuka Wickramasinghe) `sansara-sihine` | 0.845 |
+| එදා තරම් මගේ සිතේ (Indrani Perera) `eda-tharam-mage-sithe-indrani-perera` | එදා තරම් මගේ සිතේ රැඳුණේ නැහැ තව දවසක් - eda tharam mage sithe (Indrani Perera) `eda-tharam-mage-sithe` | 0.905 |
+| බංගලි වළලු (Anjalin Gunathilaka) `bangali-walalu` | බංගලි වළලු ගෙන එන්නයි පොරොන්දුව (Anjalin Gunathilaka) `bangali-walalu-gena-ennai` | 0.973 |
+| අහිමි (Uzi Senadeera) `ahimi` | දස වසරයි අම්මා නිහඬ වෙලා (no singer) `dasa-wasarai-amma` | 0.988 |
+| හුස්මක් දුරින් (Sashika Nisansala) `husmak-durin` | දුර යන්න හිතුවාට (Sashika Nisansala) `dura-yanna-hithuwata` | 0.929 |
+| ආදරේ හිතෙනවා (Damith Asanka) `adare-hithenawa-damith-asanka` | ආදරේ හිතෙනවා මුදු හැඟුම් රෑ පුරා (Damith Asanka) `adare-hithenawa` | 0.898 |
+| මටම මම (Kushani Sandareka) `matama-mama` | මටම මම අවනත නොවී (Kushani Sandareka) `matama-mama-awanatha` | 0.947 |
+| ටිකිරිමලී පාසැල් යන (Anil Barathi) `tikirimalee-pasal-yana` | ටිකිරිමලී පාසල් යන පොඩි අඩිපාරේ (Anil Barathi) `tikirimali-pasal-yana` | 0.828 |
+| පෙර එක දවසක (Milton Mallawarachchi) `pera-eka-dawsaka` | පෙර එක දවසක සඳ නැති සවසක (Milton Mallawarachchi) `pera-eka-dawasaka` | 0.927 |
+| මේ හිතේ එල්ලිලා (Dushyanth Weeraman) `me-hithe-ellila` | අහන්න ආදරේ තරම් (Dushyanth Weeraman) `ahanna-adare-tharam` | 0.82 |
+| පණ වාගේ හිටියාට (Jothipala H R) `pana-waage-hitiyaata` | පණ වාගේ හිටියාට වෙන් වීලා ගියදාට (H.R. Jothipala) `pana-wage-hitiyata` | 1.0 |
+| සුන්දරත්වයෙන් පිරි (Milton Mallawarachchi) `sundarathwayen-piri-milton-mallawarachchi` | සුන්දරත්වයෙන් පිරි සොඳුරුම සිහිනේ (Milton Mallawarachchi) `sundarathwayen-piri` | 0.953 |
+| දවසක මා මේ ලොකෙන් යාවි (Thushara Joshap) `dawasaka-ma-me-loken-yawi` | මං වගේ පෙම් කෙරූ (Thushara Joshap) `man-wage-pem-keru-thushara-joshap` | 0.804 |
+| මගෙ හද මඬල (Gunadasa Kapuge) `mage-hada-madala-gunadasa-kapuge` | මගෙ හද මඬල මල් යහනකි (Gunadasa Kapuge) `mage-hada-madala` | 0.806 |
+| විරාග රාගය (Amal Perera, Amarasiri Peiris) `viraga-ragaya` | විරාග රාගය අතරේ තනි වු ආලය (Amal Perera) `wiraga-ragaya-athare` | 0.962 |
+| අඩි සීයේ පාර ගාව (Chamara Weerasinghe) `adi-seeye-para-gawa-chamara-weerasinghe` | අඩි සීයේ පාර ගාව දුටුවා නුඹේ නීල දෑස (Chamara Weerasinghe) `adi-seeye-para-gawa` | 0.873 |
+| උණුහුම 2 (Tehan Perera) `unuhuma-2` | ආරාධනා නෙතඟින් ගෙනා (Tehan Perera) `aradhana-nethagin-gena` | 0.812 |
+| උණුහුම 2 (Tehan Perera) `unuhuma-2` | ආරාධනා නෙතගින් ගෙනා (හුස්මත් උණුයි) (Tehan Perera) `aradhana-nethagin-gena-husmath-unui` | 0.833 |
+| උදුම්බරා මනාලියේ (Dayarathna Ranathunga) `udumbara-manaliye-dayarathna-ranathunga` | උදුම්බරා මනාලියේ udumbara manaliye (Dayarathna Ranathunga) `udumbara-manaliye` | 0.959 |
+| ආදරයේ උණුසුම ළඟ (Somathilaka Jayamaha) `adaraye-unusuma-laga-somathilaka-jayamaha` | ආදරයේ උණුසුම ළඟ දුක දැනෙන්නෙ නෑ (Somathilaka Jayamaha) `adaraye-unusuma-laga` | 1.0 |
+| මේ වගේ ආදරයක් (Chithral Somapala) `me-wage-adarayak` | වසන්නයේ මල් පිපිලා (Chithral Somapala) `wasanthaye-mal-pipila` | 0.948 |
+| ආලකමන්දා (Uresha Ravihari, Surendra Perera) `aalakamanda` | ආලකමන්දා මාලක පන්නා (Surendra Perera) `alakamanda-malaka-panna` | 1.0 |
+| නිසසල හදවත (Jothipala H R) `nisala-hadawatha` | නිසසල හදවත සසලව කැළඹෙයි (H.R. Jothipala) `nisasala-hadawatha` | 1.0 |
+| අදින් පසුව නෑ (Punsiri Soysa) `adin-pasuwa-na` | අදින් පසුව නෑ අප හමුවන්නේ (Punsiri Soysa) `adin-pasuwa-ne-apa` | 0.812 |
+| රෑ රෑ තාරකාවෝ (Clarence Wijewardena, Jackson Anthony, George Senanayake) `ra-ra-tharakawo` | රෑ තාරකාවෝ ( Remake) (Yashan De Silva) `raa-tharakawo-remake` | 0.915 |
+| චංචල වී හැඟුම් (Sanka Dineth, Maheshika Lakmali) `chanchala-hegumaka` | චංචල වී හැඟුම් රැයක් ගානේ (Sanka Dineth) `chanchala-wee-hagum` | 0.959 |
+| රැල්ලෙන්‍රැල්ලට (Vijaya Kumarathunga) `rallen-rallata` | රැල්ලෙන්‍රැල්ලට පාවෙන ඔරුවේ (Vijaya Kumarathunga) `rellen-rellata-pawena` | 0.823 |
+| ගාඩි කෙල්ලෙ නුඹ තැන තැන (Chamara Weerasinghe) `gaadi-kelle` | ගාඩි කෙල්ලෙ (Chamara Weerasinghe) `gaadi-kelle-chamara-weerasinghe` | 1.0 |
+| සිහිනයක් (Nadeeka Jayawardana) `sihinayak` | රැය පහන් කළා ( ප්‍රියාදරියේ ) (Nadeeka Jayawardana) `raya-pahan-kala-priyadariye` | 0.84 |
+| බැරි බර කරේ තියන් (Maxi Jayaweera) `bari-bara-kare-thiyan-maxi-jayaweera` | බැරි බර කරේ තියන් දෙපයට වාරු අරන් (Maxi Jayaweera) `bari-bara-kare-thiyan` | 0.934 |
+| සේද මාවත (Hashani Wasana) `seda-mawatha` | සේද මාවත හැන්දෑවේ (හෂානි වාසනා) `seda-mawathe-handawe` | 0.802 |
+| අයිරින් ජොසපින් රොසලින් ඇන්ජලින් (Saman De Silva) `ayarin-josapin` | අයිරින් ජොසපින්(වියෝලෙ මාගේ) (Wallie Bastien) `irin-josapin-viyole-mage` | 0.944 |
+| කොහේ කොතැනක තැනේවිදෝ (Senanayaka Weraliyadda) `kohe-kothanaka` | කොහේ කොතැනක (Senanayaka Weraliyadda) `kohe-kothanaka-senanayaka-weraliyadda` | 1.0 |
+| වෙන්වී දැන් යන්න ඉතින් (Chamika Sirimanna) `wen-wee-dan` | වෙන්වී දැන් (Chamika Sirimanna) `wenvee-dan` | 1.0 |
 | බුදු බණ පදයක් (Mangala Denex) `budu-bana-padayak` | බුදු බණ පදයක් සවන වැකේවා - budu bana padayak sawana (Mangala Denex) `budu-bana-padayak-sawana` | 0.905 |
+| සඳරේණු වෑහෙනා (Shihan Mihiranga) `sanda-renu-wehena-shihan-mihiranga` | සඳරේණු වෑහෙනා මේ සීත රාත්‍රියේ (Prince Udaya Priyantha) `sanda-renu-wehena` | 1.0 |
+| සඳරේණු වෑහෙනා (Shihan Mihiranga) `sanda-renu-wehena-shihan-mihiranga` | සඳරේණු වෑහෙනා (Prince Udaya Priyantha) `sandarenu-wahena` | 1.0 |
+| මා ඔබත් එක්ක (Karunarathna Divulgane) `maa-obath-ekka` | මා ඔබත් එක්ක සුහද කතාවක් (Karunarathna Divulgane) `ma-obath-ekka-suhada` | 0.934 |
+| මගේ ළමැද සුව යහනක් (Priya Suriyasena) `mage-lamada-suwa-yahanak` | මගේ ළමැද සුව යහනක් ඔබට තනා දෙන්න කියා (Priya Suriyasena) `mage-lameda-suwa` | 0.804 |
+| සේපාලිකා මලයි සුදු පාට මීදුමයි (Jayasiri Amarasekara) `sepalika-malai-sudu-pata-meedumai` | සේපාලිකා මලයි (Jayasiri Amarasekara) `sepalika-malai` | 0.801 |
+| මේ ආදරේ හීන සිත්තම් කලා (Samitha Mudunkotuwa, Centigradz) `mey-adare-heena-siththam-kala` | පූජා - මේ ආදාරේ හීන සිත්තම් කලා (Centigradz) `pooja-mey-adare-heena-siththam-kala` | 0.881 |
+| සිත සැලුනා නුඹ හින්දා (Centigradz) `sitha-saluna` | සිත සැලුනා (Centigradz) `sitha-saluna-centigradz` | 1.0 |
+| එපා යළි හමුවන්න (Sunil Edirisinghe) `epa-yali-hamuwanna-sunil-edirisinghe` | එපා යළි හමුවන්න ජීවිතේ ගමන් මඟ (Sunil Edirisinghe) `epa-yali-hamuwanna` | 0.96 |
+| නිලම්බරේ කැලුම් පිරි (Nelu Adhikari) `nilambare-kalum-piri` | නිලම්බරේ (Rukmani Devi) `nilambare` | 0.98 |
+| ජීවන විල මැද (Sujatha Aththanayaka) `jeewana-vila-mada` | ජීවන විල මැද වැජඹෙන කැකුළකි (Sujatha Aththanayaka) `jeewana-wila-meda` | 1.0 |
+| සඳ හිරු තාරකා පායනා ලෙසින් (Athma Liyanage) `sanda-hiru-tharaka` | සඳ හිරු තාරකා (Athma Liyanage) `sanda-hiru-tharaka-athma-liyanage` | 1.0 |
+| හැරදා විමන් (Priya Suriyasena) `harada-wiman` | හැරදා විමන් සිය මා පියන් (Priya Suriyasena) `herada-wiman` | 1.0 |
+| වස්සානේ සිනා සලයි (Malani Bulathsinhala) `wassane-sina-salai` | වස්සානේ සිනා සලයි (Malani Bulathsinhala) `wassanee-sinaa-salai` | 0.967 |
+| විකසිත පෙම් (Amaradewa W D) `vikasitha-pem` | විකසිත පෙම් පොකුරු පියුම් (W.D. Amaradewa) `wikasitha-pem-pokuru` | 0.815 |
+| රන් මීවිත පුරවා (Mervin Perera) `ran-meewitha-purawa` | රන් මීවිත පුරවා සුරතේ හොවා (Mervin Perera) `ran-meewitha` | 0.94 |
+| සුවඳ මගේ (Ajith Muthukumarana) `suwanda-mage` | සුවඳ මගේ තවම දැනෙනවද (Ajith Muthukumarana) `suwada-mage-thawama` | 0.846 |
+| රා රා රා බොම්බියේ (Sunil Edirisinghe) `ra-ra-ra-bombiye-sunil-edirisinghe` | රා රා රා බොම්බියේ මුවා වෙයන් නංගියේ (Sunil Edirisinghe) `ra-ra-ra-bombiye` | 0.97 |
+| මෑණියනි (Remake) (Aruna Lian) `maniyani-remake` | මෑණියනි (Clarence Wijewardena) `maniyani` | 1.0 |
+| ආදරණීය වස්සානේ (හීනයකි මට ආදරේ) (Kasun Kalhara, Uresha Ravihari) `adaraniya-wassane-heenayaki-mata-adare` | හීනයකි මට ආදරේ (Kasun Kalhara) `heenayaki-mata-adare` | 1.0 |
+| කඩුව එපා නුඹේ දෑත දියන් මට (Kasun Kalhara) `kaduwa-epa-nube` | මනමේ කුමාරී (Kasun Kalhara) `maname-kumari` | 1.0 |
 | බයිලා වෙන්දේසිය (Nihal Nelson) `baila-wendesiya` | බයිලා වෙන්දේසිය (Nihal Nelson) `baila-wendesiya-nihal-nelson` | 1.0 |
 | රහසක් (Harshad Ibrahim, Harry Harsh) `rahasak` | දිලිසි දිලිසි හඳ සේ සිනාසී (Harshad Ibrahim) `dilisi-dilisi-handa-se-sinasi` | 0.828 |
+| පින්න මලේ (Edward Jayakody) `pinna-male` | පින්න මලේ සුද ඇන්න (Edward Jayakody) `pinna-male-suda` | 0.959 |
+| සුසුමක දැවටිලා (නිරාශා ටෙලි නාට්‍ය තේමා ගීතය) (Sanka Dineth, Ravindra Lakshani) `susumaka-dawatila-nirasha-tele-drama-theme-song` | සුසුමක දැවටිලා කඳුලින් බොඳ වෙලා (රවීන්ද්‍රා ලක්ශානි හා සංඛ දිනෙත්) `susumaka-dawatila-kandulin` | 0.804 |
+| මගෙ පොඩි දුව (Bandara Athawuda) `mage-podi-duwa` | මගේ පොඩි දුව (Bandara Athawuda) `mage-podi-duwa-bandara-athawuda` | 0.925 |
+| අරලිය ලන්දට (Nanda Malani) `araliya-landata` | අරලිය ලන්දට සඳ පායන කොට (Nanda Malani) `araliya-landata-sanda` | 0.949 |
+| පින්තාරු පෙම්වතිය (Harsha Dhanosh) `pintharu-pemwathiya` | පාටින් පාට අවුලා (Harsha Dhanosh) `paatin-paata-awula` | 0.973 |
+| තනුව අහිමි (Chamara Weerasinghe) `thanuwa-ahimi` | තනුව අහිමි පෙම් කවියකි නුඹේ ආදරේ (Chamara Weerasinghe) `thanuwa-ahimi-pem` | 0.836 |
+| මොහොතක සුව දෙන (Priya Suriyasena) `mohothaka-suwa-dena-priya-suriyasena` | මොහොතක සුවදෙන චංචල ලෝකයේ (Priya Suriyasena) `mohothaka-suwa-dena` | 0.806 |
 | හදවත් හදනා (Romesh Sugathapala) `hadawath-hadana` | ඈ ගෙන් ආයේ අයදින්නෑ ආලේ (Romesh Sugathapala) `egen-aye-ayadin-na` | 0.961 |
+| නවදැලි හේනක (Somathilaka Jayamaha) `nawadali-heenaka` | නවදැලි හේනක පෑව වැදිරි රුව (Somathilaka Jayamaha) `nawadali-henaka` | 1.0 |
+| ශෘංගාරි (හිමිවෙන්න ආයේ) (Rahal Alvis) `shrungari-himiwenna-aye` | හිමිවෙන්න ආයේ පැතූමන් පතා (Rahal Alvis) `himiwanna-aye-pathuman-patha` | 0.832 |
+| සිතක් තියෙනවා ආදර සිතක් තියෙනවා (Indrajith Dolamulla) `sithak-thiyenawa` | සිතක් තියෙනවා (Indrajith Dolamulla) `sithak-thiyenawaa` | 1.0 |
 | අන්සතු වෙලා එදා (no singer) `ansathu-wela-eda-2` | අන්සතු වෙලා එදා (no singer) `ansathu-wela-eda` | 0.964 |
+| බලන්න අරුණ සමග ලොවට පිපෙන තඹරු ගණන (Vijaya Kumarathunga) `balanna-aruna-samaga` | බලන්න අරුණ සමග (Vijaya Kumarathunga) `balanna-aruna-samaga-vijaya-kumarathunga` | 0.993 |
+| සිතින් සිනා සිසී (Chandraleka Perera, Rookantha Gunathilaka) `sithin-sina-sisi-chandraleka-perera` | සිතින් සිනා සිසී අතැඟිලි අල්ලලා (රූකාන්ත ගුණතිලක / චන්ද්‍රලේඛා පෙරේරා) `sithin-sina-sisi` | 0.862 |
+| පුන් පෝදා සඳ (Malani Bulathsinhala) `pun-podaa-sanda` | පුන් පෝදා සඳ ඔබ ගෙන ආවොත් (Malani Bulathsinhala) `pun-po-da-sanda` | 1.0 |
+| මේ සුභ පැතුම් (Chamara Weerasinghe) `me-suba-pathum` | මේ සුභපැතුම් ඔබටයි ළඳේ (Chamara Weerasinghe) `me-subapathum-obatai` | 0.821 |
+| පමා වැඩියි ඔබ (Chandana Liyanarachchi) `pama-wadiy-oba` | පමා වැඩියි ඔබ පමා වැඩී (Chandana Liyanarachchi) `pama-wadi-oba-pama-wadi` | 1.0 |
+| ගඟුලැලි මට දුරයි (Krishantha Erandaka) `numba-mata-durai` | ගඟුලැලි හැඩයි වස්සානය ආවාම (Krishantha Erandaka) `gaguleli-hadai-wassanaya-awama` | 0.962 |
 | මන්ද පමා (Umaria Sinhawansa) `manda-pama` | විල් තෙර ඉන්න ඔයා (Umara Sinhawansha) `manda-pama-wilthera-inna-oya-vil-thera-wil-thera` | 0.877 |
 | පෙරදාක හිත වටාම සෙල්ලම් කරපු ඔය කතා (Nadeera Nonis) `peradaka-hitha-watama` | පෙරදාක හිත වටාම - peradaka hitha watama (Nadeera Nonis) `peradaka-hitha-watama-nadeera-nonis` | 0.818 |
+| පොල්රුප්පාවේ (Chandana Liyanarachchi) `polruppaawee` | පොල්රුප්පාවේ දඟකල සෙල්ලම් (Chandana Liyanarachchi) `polruppawe-danga-kala` | 0.983 |
+| ගැලූ දිය කඳ (Asanka Priyamantha) `galuu-diya-kada` | ගැලූ දිය කඳ හැපී බිඳුනා (Asanka Priyamantha) `gelu-diyakanda` | 1.0 |
+| දස බිම්බර මාර සෙනග (Somathilaka Jayamaha) `dasa-bimbara-mara-senaga` | දස බිම්බර මාර සෙනග (Somathilaka Jayamaha) `dasa-bimbara-maara-senaga` | 1.0 |
+| ඇතුල් හිතේ (Asanka Priyamantha) `athul-hithe` | ඇතුල් හිතේ හිත පතුලෙම (Asanka Priyamantha) `athul-hithe-hitha-pathulema` | 0.848 |
+| යායට පායනා (Prihan Madappuli) `yaayata-paayanaa` | යායට පායනා පෝදා සඳ (Prihan ft. Iraj) `yayata-payana-poda-sanda` | 0.83 |
+| කිරි අම්මාවරු (Chandraleka Perera) `kiri-ammawaru-chandraleka-perera` | කිරි අම්මාවරු දනට වඩිනවා (Chandraleka Perera) `kiri-ammawaru` | 1.0 |
+| අද දීගෙක (Sunil Edirisinghe) `ada-deegeka` | අද දීගෙක ගිය නුඹ මට බුලත් අතක් දීලා (Sunil Edirisinghe) `ada-deegeka-giya-mata` | 0.969 |
+| සමාවෙන්න බෝපතකට (Chandana Liyanarachchi) `samawenna-boo-pathakata` | සමාවෙන්න බෝපතකට කඳුළු බිංදු (Chandana Liyanarachchi) `samawenna-bo-pathakata` | 1.0 |
+| පායා ආ සඳ (Milton Mallawarachchi) `paya-a-sanda` | පායා ආ සඳ අඳුරු වළාවෙන් (Milton Mallawarachchi) `paya-aa-sanda` | 0.964 |
+| යුවතියකට (Billy Fernando) `yuwathiyakata` | යුවතියකට ඔබ ආදරේ නම් (Billy Fernando) `yuwathiyakata-oba-adare-nam` | 0.863 |
+| රෑ වැඩ මුරය අවසන් වන කණිසමට (Sunil Edirisinghe) `re-weda-muraya` | රෑ වැඩ මුරය (Sunil Edirisinghe, Bandula Nanayakkarawasam) `ra-wada-muraya` | 1.0 |
+| දුක වැඩි නැතේ (Ruwan Hettiarachchi) `duka-wadi-nethe` | දුක වැඩි නෙතේ කඳුළැලි පිරේ (Ruwan Hettiarachchi) `duka-wedi-nethe` | 0.989 |
+| අන්න සුදෝ (Mohideen Baig, Rukmani Devi) `anna-sudo` | අන්න සුදෝ අර පාට වලා (Mohideen Baig) `anna-sudo-ara-pata-walaa` | 0.955 |
+| ඔබ හා මෙමා (T M Jayarathna) `oba-ha-mema-t-m-jayarathna` | ඔබ හා මෙමා අතිනත් අරන් (H M Jayarathne) `oba-ha-mema` | 0.86 |
+| රම්බරි කියපන් උඹෙ නොම්බරේ (Lahiru Perera) `rambari` | රම්බරි (Lahiru Perera) `rambari-lahiru-perera` | 1.0 |
+| ඔබ දුටු ඒ මුල් දිනේ (Dushan Jayathilaka) `oba-dutu-e-mul-dine` | ඔබ දුටු ඒ මුල් දිනේ (Gypsies) `oba-dutu-mul-dine-gypsies` | 0.833 |
+| කන්ද පිරිමැද (Senanayaka Weraliyadda) `kanda-pirimada-senanayaka-weraliyadda` | කන්ද පිරිමැද පිරිමැද පිරිමැද (Senanayaka Weraliyadda) `kanda-pirimada` | 1.0 |
+| සඳ යාත්‍රා කළා (Chandana Liyanarachchi) `sanda-yaathra-kala` | සඳ යාත්‍රා කළා වගෙ මතකයි (Chandana Liyanarachchi) `sanda-yathra-kala` | 0.937 |
+| මා සනසා (Mervin Perera) `ma-sanasa` | මා සනසා මා නළවා (Mervin Perera) `ma-sanasaa` | 0.926 |
+| ලබැඳියේ (ඔබ එන්න සුළඟේ දැවටිලා) (Lahiru Perera) `labandiye-oba-enna-sulage-dawatila` | ඔබ එන්න සුළඟේ දැවටිලා (Lahiru Perera) `oba-enna-sulage-dawatila` | 0.889 |
+| දෑසම රිද්දන (Nelu Adhikari) `daesama-riddana` | දෑසම රිද්දන හසගන තාලෙට (Rookantha Gunathilaka) `dasama-riddana` | 1.0 |
+| දෑසම රිද්දන (Nelu Adhikari) `daesama-riddana` | දෑසම රිද්දන (Rookantha Gunathilaka) `dasama-riddana-rookantha-gunathilaka` | 1.0 |
+| සඳකත් පිණි දිය කඩා හැලෙනවා (Kithsiri Jayasekara) `sandakan-pini-diya` | අමීෂා (Kithsiri Jayasekara) `ameesha` | 1.0 |
+| දෑසේ ඔය රුව මැවිලා (Viraj Perera) `dese-oya-ruwa-mawila` | හදවත ගැහෙනා (Viraj Perera) `hadawatha-gahena` | 1.0 |
+| නන්දනීය පෙම සැඩරළු දියඹ වෙස් වලා (Senanayaka Weraliyadda) `nandaneeya-pema` | නන්දනීය පෙම (Senanayaka Weraliyadda) `nandaniya-pema` | 1.0 |
 | මවකගේ උණුසුම නොලබා -mawakage unusuma nolaba (කේ.සේන) `mawakage-unusuma-nolaba` | මවකගේ උණුසුම නොලබා සැපට නිදන පුතේ (කේ.සේන) `mawakage-unusuma-nolaba-ke-sena` | 0.958 |
+| මඟ බල බලා (Dharmadasa Walpola) `maga-bala-bala-dharmadasa-walpola` | මඟ බල බලා ඇතිය මගෙ සුදා (Dharmadasa Walpola) `maga-bala-bala` | 0.94 |
+| දෛව‍යෝගයකින් නොවේ‍දෝ (Victor Rathnayake) `daiwayogayakin-nowedo` | දෛවයෝගයකින් නොවේදෝ (Victor Rathnayake) `daiwayogayakin-noweedo` | 0.825 |
+| රුවට රුවේ (T M Jayarathna) `ruwata-ruwe` | රුවට රුවේ සකුරා ඉවුරේ (H M Jayarathne) `ruwata-ruwe-sakura-iwure` | 0.871 |
+| මට හිතා ගන්න බැරි තරමට (Chandani Hettiarachchi) `mata-hitha-ganta-bari-tharamata` | මට සිතාගන්න බැරි (Chandrasena Hettiarachchi) `mata-hithaganna-bari` | 0.86 |
+| බිඳුවක් ඉවසා (Paul Fernando) `binduwak-iwasa` | බිඳුවක් ඉවසා (Punsiri Soysa) `binduwak-iwasa-punsiri-soysa` | 1.0 |
+| හමුවනා නෙත් (Kaveesha Kaviraj) `hamuwena-neth` | හමුවෙනා නෙත් දහක්‌ අතරින් (Kaveesha Kaviraj) `hamuwena-neth-dahasak` | 0.918 |
 | ගිනියම් හිත් (no singer) `giniyam-hith-2` | ගිනියම් හිත් (no singer) `giniyam-hith` | 1.0 |
+| පැහැසර අරුණක (Asanka Priyamantha) `pahasara-arunaka` | පැහැසර අරුණක ඉරමල පිපුනාවේ (Asanka Priyamantha) `pehasara-arunaka` | 0.953 |
 | කිරි වැදුණු ගොයම මෙන්න පැහීලා (Upali Kannangara) `kiri-wedunu-goyama` | කිරි වැදුණු ගොයම (Upali Kannangara) `kiri-wadunu-goyama` | 0.902 |
+| ආඩම්බර සඳ (Kasun Kalhara) `adambara-sanda-kasun-kalhara` | ආඩම්බර සඳ සිරියහනට වැද (Kasun Kalhara) `adambara-sanda` | 1.0 |
+| රෑ සිහිනේ (Namal Udugama) `raa-sihine` | රෑ සිහිනේ ඔබ ලඟ මා සැනසෙනවා (Namal Udugama) `re-sihine-oba` | 1.0 |
+| වරා මලේ (Kingsly Pieris) `wara-male` | වරා මලේ ඔය ලෙන්ගතු ලස්සන (Kingsly Pieris) `wara-male-oya-lengathu` | 0.9 |
+| තහනම් මලක් (Mihindu Ariyarathne) `thahanam-malak` | තහනම් මලක් හිත හා බැදී (Mihidu Ariyarathna) `thahanam-malak-hitha` | 0.853 |
+| හදවත ඉල්ලා නොලැබුන විටදි (Priya Suriyasena) `hadawatha-illa-nolabuna` | හදවත ඉල්ලා (Priya Suriyasena) `hadawatha-illa` | 1.0 |
+| තේ කූඩය පිටේ බැඳන් (Freddy Silva) `the-kudaya-pite` | තේ කූඩය (Freddy Silva) `the-kuudaya` | 1.0 |
+| ගඟ අද්දර මා (Vijaya Kumarathunga) `ganga-addra-ma-remake` | ගඟ අද්දර මා සිහිල් සෙනේ සැනහී (Vijaya Kumarathunga) `gaga-addara-ma` | 0.835 |
+| වයන්න සිතාරේ (Jothipala H R) `wayanna-sithare-jothipala-h-r` | වයන්න සිතාරේ වයන්න ඔබේ (H.R. Jothipala) `wayanna-sithare` | 1.0 |
+| මාල ගිරවියේ (Karunarathna Divulgane) `mala-girawiye-karunarathna-divulgane` | මාල ගිරවියේ (Karunarathna Divulgane) `maala-giraviye` | 1.0 |
+| මාල ගිරවියේ (Karunarathna Divulgane) `mala-girawiye-karunarathna-divulgane` | මාල ගිරවියේ මාල ගිරවියේ (Karunarathna Divulgane) `mala-girawiye` | 1.0 |
+| මලක් වගේ පරිස්සමට (Kingsly Pieris) `malak-wage-parissamata` | මලක් වගේ පරිස්සමට නෙලාගන්න බැරි උනාට (Kingsly Pieris) `malak-wage` | 1.0 |
+| සිතුල් පව්වෙ (Namal Udugama) `sithul-pawwe` | සිතුල් පව්වෙ වෙහෙර ළඟට සඳක් පායලා (Namal Udugama) `sithu-pawwa-wehera-lagata` | 1.0 |
+| මං නැතිදා (Nelu Adhikari) `ma-nathi-da` | මං නැතිදා හිතට දුකක් නුඹට නම් නැති (Nelu Adhikari) `man-nathida-hithata-dukak` | 1.0 |
+| වෙරළු ගෙඩිය (Sunil Edirisinghe) `weralu-gediya` | වෙරළු ගෙඩිය හරි අටකට කපා ගෙන (Sunil Edirisinghe) `weralu-gediya-hari-atakata` | 0.968 |
+| අනන්නතයට යනවාමයි (සිහින මවන්නැති) (Senaka Batagoda) `ananthayata-yanawamai-sihina-mawannathi` | සිහින මවන්නැති අහස උසට තනියම (Senaka Batagoda) `sihina-mawannathi` | 0.813 |
+| මුතු කැට වැටෙනා (Rookantha Gunathilaka) `muthu-keta-wetena` | මුතු කැට වැටෙනා පෝරුව අබියස (Rookantha Gunathilaka) `muthuketa-wetena-poruwa` | 1.0 |
 | ගිමන නිමන ගමනේ (දීපා දමයන්ති) `gimana-nimana-gamane` | සිහින ගඟේ පිහිනා පිහිනා (Mohideen Baig) `sihina-gage` | 1.0 |
 | මතක් වෙනවා (Sashika Nisansala) `mathak-wenawa` | හමුවුණු දාම හිමි උන සේම දැනුනා (Sashika Nisansala) `hamuwunu-dama-himi-una-sema` | 0.838 |
+| සුලගේ පාවී (Milton Mallawarachchi) `sulange-pavi` | සුලගේ පාවී ඈ වෙත යාවී (Milton Mallawarachchi) `sulage-pawi` | 0.933 |
+| සඳුන් ගසක එති (Milton Perera) `sandun-gasaka-ethi` | සඳුන් ගසක එති සමන් ලතාවක (Milton Perera) `sadun-gasaka-ethi` | 1.0 |
+| සඳසේ දවසක (Chamara Weerasinghe) `sandasee-dawasaka` | සඳ සේ දවසක ඔබ (Chamara Weerasinghe) `sanda-se-dawasaka` | 0.894 |
+| ඉවුරු තලා (Milton Mallawarachchi) `iwuru-thala` | ඉවුරු තලා ගංගා බැස යනවා (Milton Mallawarachchi) `iwuru-thala-ganga` | 0.911 |
+| කැකිරි පැලෙන (M S Fernando) `kakiri-palena` | කැකිරි පැලෙන ටිකිරි සිනාවයි (M.S. Fernando) `kakiri-pelena` | 0.96 |
+| සුසුම්ලමින් මගේ දිහා අමනාපෙන් බලයි (Karunarathna Divulgane) `susum-lamin-mage-diha-amanapen-balai` | සුසුම් ලමින් මගේ දිහා (Karunarathna Divulgane) `susum-lamin-mage-diha` | 0.806 |
+| ඊයේ ඇස් වල (Kasun Kalhara) `iye-as-wala` | කඳුළු (Kasun Kalhara) `kandulu-kasun-kalhara` | 0.876 |
+| සිටු කුමාරියේ (Gunadasa Kapuge) `situ-kumariye` | සිටු කුමාරියේ නුඹට සීතල අගුණයි (Gunadasa Kapuge) `situ-kumariye-numbata-seethala-agunai` | 0.811 |
+| පෙමාතුර හැඟුම් (Sanath Nandasiri) `pemathura-hangum` | පෙමාතුර හැඟුම් ඇගේ නෙත් කැළුම් (Sanath Nandasiri) `pemathura-hagum` | 0.808 |
+| පාරු පාලමෙන් කොළඹට ගැල් පේලිය සැපත් වුණා (Sunil Edirisinghe) `paru-palamen-kolabata` | පාරු පාලමෙන් (Sunil Edirisinghe) `paaru-paalamen` | 1.0 |
+| දැනුනා (Iraj, Kaizer Kaiz) `danuna` | පේනා හීනේ ගානේ (Iraj Weerarathna) `pena-heena-gaane` | 0.864 |
+| මායම් තරු රෑනේ (Amal Perera) `maayam-tharu-raane` | මායම් තරු රෑනේ බැල්මෙන් -mayam tharu rane (Amal Perera) `mayam-tharu-rane` | 0.995 |
+| අද තනියෙන් මා (Shihan Mihiranga) `ada-thaniyen-ma-shihan-mihiranga` | අද තනියෙන් මා හඬන්නේ නෑ මා (Shihan Mihiranga) `ada-thaniyen-ma` | 0.881 |
 | සත්තයි රත්තරනේ (Milinda Sandaruwan) `saththai-raththarane` | හදිස්සියේ උකස් කල මගේ (Milinda Sandaruwan) `hadissiye-ukas-kala-mage` | 0.841 |
+| කල්ලඩි පාලම (Gunadasa Kapuge) `kalladi-palama` | කල්ලඩි පාලම පාමුල (Gunadasa Kapuge) `laiiadi-paalama-paamula` | 0.965 |
 | හුස්ම ඔයා (Sandeep Jayalath) `husma-oya` | මාරුතයක ඔබ පැටලී ආවද (Sandeep Jayalath) `maruthayaka-ona-husma-oya` | 0.804 |
+| මුතු කඳුලින් මා දෙනෙතේ (Chandrasena Hettiarachchi) `muthu-kadulin` | මුතු කඳුලින් (Chandrasena Hettiarachchi) `muthu-kandulin` | 1.0 |
+| සීත මාරුතේ වෙලෙමින් ඇස් දිහා බලන් (Ruwan Hettiarachchi) `seetha-maruthe` | සීත මාරුතේ (Ruwan Hettiarachchi) `seetha-maruthe-ruwan-hettiarachchi` | 1.0 |
+| ලා රෝස නා මල් සඳුන් (Chillie Thilanka) `laa-rosa-na-mal` | ලා රෝස (Chillie Thilanka) `laa-rosa` | 1.0 |
+| දෑසේ මල් විලේ (Malani Bulathsinhala, Rohana Siriwardena) `dase-mal-wile` | දෑසේ මල් විලේ ආශා රොන් සැළේ (Nanda Malani) `dese-mal-wile` | 1.0 |
 | බෑ නවතන්න (Shammi Fernando) `ba-nawathanna` | බෑ නවතන්න යන්නම ඕනේ නම් යන්න (Shammi Fernando) `be-nawathanna-yannama-one-nam-yanna` | 0.924 |
-| දස වසරයි අම්මා නිහඬ වෙලා (Unknown Artist) `dasa-wasarai-amma` | අහිමි (Uzi Senadeera) `ahimi` | 0.988 |
+| ආදරය අරන් (Viraj Sulochana) `adare-aran` | ආදරය අරන් (Viraj Sulochana) `adare-aran-viraj-sulochana` | 0.883 |
+| පෙම් පාට වෙලා (Chillie Thilanka) `pem-paata-wela` | පෙම් පාට වෙලා සිත් යාය (Chillie Thilanka) `pem-pata-wela` | 1.0 |
+| අම්මාවරුනේ (Nanda Malani) `ammawarune-nanda-malani` | අම්මාවරුනේ අම්මාවරුනේ (Nanda Malani) `ammawarune` | 0.89 |
+| එක යායේ (Edward Jayakody, Sunil Edirisinghe, Bandula Wijeweera) `eka-yaye` | එක යායේ කකා වැටී (Edward Jayakody) `eka-yaye-kaka` | 0.862 |
+| පෙම් ලොවේ (Gypsies) `pem-lowe` | පෙම් ලොවේ සහනය (Voice Print) `pem-lowe-sahanaya-mata-deela-cover-version` | 1.0 |
+| මා තොටින් එන (Deepika Priyadarshani) `ma-thotin-ena-deepika-priyadarshani` | මා තොටින් එන උතුරු සුළඟේ (Charitha Priyadharshani Peiris) `ma-thotin-ena` | 0.821 |
+| කාත් කවුරුවත් (Amarasiri Peiris) `kath-kawruwath` | කාත් කවුරුවත් නැති බව දැන දැන (Amarasiri Peiris) `kath-kawuruwath` | 1.0 |
+| හමුවීම වෙන්වීම (Manjula Pushpakumara) `hamuweema-wenweema` | හමුවීම වෙන්වීම ලෝකේ හැටි (Manjula Pushpakumara) `hamuwima-wenwima-loke-hati` | 0.989 |
 | අහිංසකාවී (Dimanka Wellalage) `ahinsakawi` | ලෙංගතුකමින් හුරු (Dimanka Wellalage) `lengathu-kamin-ahinsakawi` | 0.943 |
+| මා දමා ඔබ ගිය දා (Sanka Dineth, Gayani Madhusha) `ma-dama-pabalu-paalama-theme-song` | මා දමා ඔබ ගිය දා පටන් (Gayani Madhusha) `ma-dama-oba-giya-da-patan` | 1.0 |
+| මා දමා ඔබ ගිය දා (Sanka Dineth, Gayani Madhusha) `ma-dama-pabalu-paalama-theme-song` | මා දමා ඔබ ගිය දා පටන් තාම නෑ මට නින්දක් (Sanka Dineth) `ma-dama-oba-giya-daa` | 1.0 |
+| මේ උයන් තෙරේ මේ තුරු සෙවණේ (Nirmala Ranathunga) `me-uyan-there` | මේ උයන් තෙරේ (Nirmala Ranathunga) `me-uyan-there-nirmala-ranathunga` | 1.0 |
+| සුදු නෝනා (Prageeth Perera) `sudu-nona` | සමුගන්න අවසරයි ඔබ ගියපු දුර වැඩියි (Prageeth Perera) `samuganna-awasarai` | 0.934 |
+| ලස්සනට පිපුණ වනමල් (Nihal Nelson) `lassanata-pipunu-wanamal` | රෝස මලකුයි නෙළුම් මලකුයි (Nihal Nelson) `rosa-malakui-nelum-malakui` | 0.958 |
+| සිත මගේ රිදුනා ඔබ හැර ගියදා (Damith Asanka) `sitha-mage-riduna` | සිත මගේ රිදුනා (Damith Asanka) `sitha-mage-riduna-damith-asanka` | 1.0 |
 | මේ අහස යට (Abhisheka Wimalaweera) `me-ahasa-yata` | මේ අහස යට (no singer) `me-ahasa-yata-2` | 1.0 |
+| යන්න රට වටේ (Desmond De Silva) `yanna-rata-wate-desmond-de-silva` | යන්න රටවටේ එන්න මා ප්‍රියේ (Desmond De Silva) `yanna-rata-wate` | 0.902 |
+| මිතුරේ කියන් (Prihan Madappuli) `mithure-kiyan` | මිතුරේ පවසන් (Prihan Madappuli) `mithure-pawasan` | 0.997 |
+| චන්න කින්නරාවී (Bachi Susan) `channa-kinnarav` | ශ්වේත මීදුම් ඉරා (Bachi Susan) `swetha-midum-ira` | 0.972 |
 | ඉතින් කෝ (Suresh Dilshan) `ithin-ko` | ඉතින් කෝ (Suresh Dilshan) `ithin-ko-suresh-dilshan` | 1.0 |
 | ඉතින් කෝ (Suresh Dilshan) `ithin-ko` | ඉතින් කෝ කියන්න කෝ (Suresh Dishan) `ithin-ko-kiyannako-thaleta-adiya-thiyala` | 1.0 |
+| එක දවසක් මම දුටුවා (Indrani Perera) `eka-dawasak-mama-dutuwa-indrani-perera` | එක දවසක් මම දුටුවා - eka dawasak mama dutuwa (Indrani Perera) `eka-dawasak-mama-dutuwa` | 0.96 |
+| වළාකුලින් බැස (Sunil Shantha) `walakulin-basa` | වළාකුලින් බැස සමන් කුළත් වැඳ (Sunil Shantha) `walakulin-besa-saman` | 0.867 |
+| මෙහෙණියක වී සසර කතරින් (Namal Udugama) `meheniyaka-wee` | මෙහෙණියක වී (Namal Udugama) `meheniyaka-vee` | 1.0 |
+| දිවි කතරට ගංගාවයි මට හමුවු ගංගා (Rohana Bogoda) `diwi-katharata-gangawai` | දිවි කතරට ගංගාවයි (Rohana Bogoda) `diwi-katharata-gangaawai` | 1.0 |
+| සඳ නිදන්න (Raween Kanishka) `sanda-nidanna` | සඳ නිදන්න ඔය ආදර ඇස් දෙකේ (Raween Kanishka) `sada-nidanna-oya` | 0.853 |
+| රොනට වඩින බිඟු ඔබයි (Latha Walpola) `ronata-wadina` | රොනට වඩින (Latha Walpola) `ronata-wadina-latha-walpola` | 1.0 |
+| දඟලන්න බෑ (Daddy) `dangalanna-ba` | මම බැඳලා (Daddy) `mama-bandala` | 0.974 |
+| අහස පොළව (Sunil Edirisinghe) `ahasa-polawa` | අහස පොළව වටපිටාව හරිම හිස්තැනක් (Sunil Edirisinghe) `ahasa-polowa-watapitawa` | 0.956 |
+| හිරුද මුවා වී (Priya Suriyasena) `hiruda-muwa-vee` | හිරුද මුවා වී ලැසි ගමන බලාවී (Priya Suriyasena) `hiruda-muwa-wee` | 0.803 |
+| දෑසින් පෑ (Lahiru Perera) `dasin-paa` | දෑසින් පෑ මා ඉඟි මැරු දෙව්ලියේ (Lahiru Perera) `daasin-pe-ma` | 0.926 |
 | නෑසුනා (Smokio, Dinesh Gamage) `nasuna` | රුව නෙතග ගැටුණු දා (Chamath Sangeeth, Dinesh Gamage ft. Smokio) `ruwa-nethaga-gatunu-da-nesuna` | 0.953 |
+| පියාණනී මා (Abeywardana Balasuriya) `piyanani-ma` | පියාණනී මා නැවත උපන්නොත් (Abeywardana Balasuriya) `piyaneni-maa-newatha` | 0.946 |
+| නුහුරු නෙතු දැල් ඉරා (Ruwan Hettiarachchi, Raini Gunathilaka) `nuhuru-nethu-dal-era` | නුහුරු නෙතු දැල් ඉරා සිතක සිතුවම් වෙලා (Raini Charuka) `nuhuru-nethu-dal` | 0.935 |
+| හිතවතුන් (Tharindu Ruwantha) `hithawathun` | හිතවතුන් (Tharindu Ruwantha) `hithawathun-tharindu-ruwantha` | 0.825 |
+| ගෙලේ රන් මාල දා හැඩවී (Upali Kannangara) `gele-ran-mala-da-hadawi` | ගෙලේ රන් මාල දා හැඩවී - gele ran mala da (Upali Kannangara) `gele-ran-mala-da` | 0.82 |
+| රන් තරු පායන (Keerthi Pasquel) `ran-tharu-payana` | රන් තරු පායන අහස බලාගෙන (Keerthi Pasquel) `ran-tharu-payana-ahasa-balagena` | 0.95 |
+| මම මන්කී හනුමන්තා (JayaSri) `mama-manki-hanumantha` | මම මන්කී (JayaSri) `mama-manki` | 1.0 |
+| රවුම් කඩේ ළඟ (Gayantha Wijayarathna) `rawum-kade-langa` | රවුම් කඩේ ලග හිටගෙන ඉන්නම් (Gayantha Wijayarathna) `rawum-kade-laga-hitagena` | 0.804 |
+| දුරස් වන්නට (Indrajith Dolamulla) `duras-wannata` | දුරස් වන්නට සිතන සැමවිට (Indrajith Dolamulla) `duras-wannata-sithana` | 1.0 |
+| දැනෙන දුක් වේදනා (Roshan Fernando) `danena-duk-weedana` | දැනෙන දුක් වේදනා හිත අස්සෙ හිරකරන් (Roshan Fernando) `danena-duk-wedana` | 1.0 |
+| අහසින් තරුවක් (Malani Bulathsinhala) `ahasin-tharuwak-malani-bulathsinhala` | අහසින් තරුවක් කඩා හැලෙනවා (Malani Bulathsinhala) `ahasin-tharuwak` | 1.0 |
+| එක් පෙති මලක් (Rohana Shantha Bulegoda) `ek-pethi-malak` | එක් පෙති මලක් විය නුඹ මගේ අත් දෙකට (Roshan Shantha Bulegoda) `ek-pethi-malak-wiya-nuba` | 1.0 |
+| අකුරට යන්නට (Swarnalatha Kaweeshwara) `akurata-yannata-swarnalatha-kaweeshwara` | අකුරට යන්නට කම්මැලි හිතිලා (Swarnalatha Kaweeshwara) `akurata-yannata` | 0.893 |
 | ආත්ම ගානක් (Milinda Sandaruwan) `athma-ganak` | ඇසි පියවිල්ලක් ගානේ (Milinda Sandaruwan) `asipiyawillak-gane` | 0.819 |
+| නදී ගංගා (Malith Perera) `nadee-ganga` | නදී ගංගා (Chithral Somapala) `nadee-ganga-chithral-somapala` | 1.0 |
+| නදී ගංගා (Malith Perera) `nadee-ganga` | නදී ගංගා තරණයේ (Chithral Somapala) `nadee-ganga-tharanaye` | 1.0 |
+| සෙල්ලම්ගේ පාළුවෙලා (Chandrasena Hettiarachchi) `sellam-ge-paluwela` | සෙල්ලම් ගේ (Chandrasena Hettiarachchi) `sellam-ge` | 1.0 |
+| ඔබ ඈතට වීලා (Chaminda Damith) `oba-athata-weela` | ඔබ ඈතට වීලා (Chaminda Damith) `oba-athata-weela-chaminda-damith` | 0.962 |
+| ඉස්සර සෙනෙහස (Namal Udugama) `issara-senehasa` | ඉස්සර සෙනෙහස තිස්සෙම හදතුල (Namal Udugama) `issara-senehasa-thissema` | 1.0 |
+| මල් එතනෝ (Jothipala H R) `mal-ethanoo` | පුන් සඳ රන්තරු ගිලිහෙද්දෙන් (H.R. Jothipala) `pun-sanda-rantharu` | 1.0 |
+| අද හවසට මා (Sujatha Aththanayaka) `ada-hawasata-ma-sujatha-aththanayaka` | අද හවසට මා හමු වනු මැනවී (Sujatha Aththanayaka) `ada-hawasata-ma` | 0.955 |
+| මායාවී (Pradeep Rangana) `maayawi-pem-sihine-2` | මායාවී ඔබ ගියදා මං මුලාවී (Pradeep Rangana) `mayaawee-oba-giyada` | 0.931 |
+| තරුද නිදන්නී (Ranidu Lankage) `tharuda-nidanni` | මගෙ ලඟ ඉන්න කියා (Ranidu Lankage) `mage-laga-inna-kiya` | 0.81 |
+| මල් පැන් පොදක් (Bathiya n Santhush) `mal-pan-podak` | මගෙ සිහිනේ ඔබයි (Bathiya n Santhush) `mage-sihinee-obai` | 0.817 |
+| සුදෝ පොඩ්ඩක් අඬන්න (Moris Dahanayaka) `sudo-poddak-adanna` | සිනහවයි කඳුලයි සදා (Moris Dahanayaka) `sinahawai-kandulai-sadaa` | 0.951 |
 | මා මිහිදන් උනාම (Dumal Warnakulasooriya) `ma-mihidan-unama` | මා මිහිදන් වුනාම (Dumal Warnakulasooriya) `ma-mihidan-unama-dumal-warnakulasooriya` | 0.908 |
-| හමාර බණවර (පුරුදු පාරෙම අදත් යනවා) (Ravi Royster) `hamara-banavara-purudu-parema-adath-yanawa` | පුරුදු පාරෙම අදත් යනවා (Unknown Artist) `purudu-parema-adath` | 0.804 |
+| දැවී තැවුණු සිත් (Damith Asanka) `dawi-thawunu-sith` | දැවී තැවුණු සිත් නිවී පහන් වන (Damith Asanka) `dawi-thawunu-sith-niwi-pahan` | 0.934 |
+| ආත්මයෙන් ආත්මයේ මා ඔබේ වේවි නම් (Athula Sri Gamage) `athmayen-athmaye-ma-obe-wewi-nam` | ආත්මයෙන් ආත්මයේ (Athula Sri Gamage) `athmayen-athmaye` | 0.833 |
+| කොළොම්තොට (Amaradewa W D) `kolomthota` | කොළොම්තොට නැත මහළු වී (W.D. Amaradewa) `kolomthota-natha-mahalu-wee` | 0.837 |
+| කඳුලින්ම ගැයූ පෙම් ගීතේ (Nuwan Gunawardhane) `kadulinma-geyu-pem-githe` | කඳුලින්ම ගැයූ (Nuwan Gunawardhane) `kandulinma-gayu` | 0.946 |
+| හමාර බණවර (පුරුදු පාරෙම අදත් යනවා) (Ravi Royster) `hamara-banavara-purudu-parema-adath-yanawa` | පුරුදු පාරෙම අදත් යනවා (no singer) `purudu-parema-adath` | 0.804 |
+| මධුර වසන්තේ මල් ලියකම් බබලා (Samitha Mudunkotuwa) `madhura-wasanthe` | මධුර වසන්තේ (Athula Adikari, Samitha Mudunkotuwa) `madura-wasanthe` | 1.0 |
 | මව්බිම උණුසම (no singer) `mawu-bima-unusama-2` | මව්බිම උණුසම (no singer) `mawu-bima-unusama` | 1.0 |
+| චංචල දෑසේ (Raini Gunathilaka) `chanchala-daase` | චංචල දෑසේ මායා ඉස්සර වාගේ පාලා (Neela Wickramasinghe) `chanchala-dase-maya` | 0.824 |
+| අපි අසරණ වෙලා වගේ (Gunadasa Kapuge) `api-asarana-wela-wage` | පිහිටක් නැති සරණක් නැති (Gunadasa Kapuge) `pihitak-nathi` | 0.869 |
+| කැරකෙන රෝදේ (Edward Jayakody) `karakena-rode` | කැරකෙන රෝදේ පුංචි කරත්තේ (Edward Jayakody) `kerakena-rode-punchi` | 0.937 |
+| බුද්ධං සරණං ගච්චාමි (Himasha Manupriya) `buddan-saranan-gachchami` | ඔබේ රාගී මන (බුද්ධං සරණං ගච්ඡාමි) (Mohideen Baig) `obe-ragi-mana-buddan-saranan-gachchami` | 1.0 |
+| හුස්ම වාගේ (Romesh Sugathapala) `husma-wage` | හුස්ම වාගේ ළඟම මාගේ (Romesh Sugathapala) `husma-wage-lagama-mage` | 0.84 |
+| පාට දේදුනු (Sunil Edirisinghe) `pata-dedunu` | පාට දේදුනු සේදිලා ඈත කඳු යායේ (Sunil Edirisinghe) `pata-dedunu-sedila` | 0.9 |
+| මොරසූරණ වැසි (Athma Liyanage) `mora-soorana-wasi` | මොරසූරණ වැසි ඇදගෙන- mora surana wasi (Athma Liyanage) `mora-surana-wasi` | 1.0 |
+| සුසුමන් සලයි (Centigradz) `susuman-salai` | සුසුමන් සලයි නෙතු පියන් ඇරෙයි (Udaya Sri Wickramasinghe) `susuman-salai-nethu-piyan-arei` | 0.822 |
+| ඔබ මා හමුවුනදා දෑත් දරා (Sashika Nisansala) `oba-ma-hamu-wuna-da` | ඔබ මා හමුවුනදා (ඔබ ඇස් පිය නොහෙලා) (Sashika Nisansala) `oba-ma-hamuwuna-da-oba-es-piya-nohela` | 1.0 |
+| දිවුරන්න බැහැ නේද (හදවතේ නිරුවත) (Thushara Joshap) `diwranna-baha-neda-hadawathe-niruwatha` | හදවතේ නිරුවත නුඹට හංගන්න බෑ (Thushara Joshap) `hadawathe-niruwatha-diwuranna-baha` | 0.865 |
 | හුඟ දෙනෙක් (Master D) `hunga-denek` | හුඟ දෙනෙක් (Master D) `hunga-denek-master-d` | 1.0 |
+| අම්මේ ඔබේ පුංචි පුතා (Roshan Fernando) `amme-obe-punchi-putha` | අම්මේ ඔබේ පුංචි පුතා තවමත් උතුරේ- amme obe punchi (Roshan Fernando) `amme-obe-punchi` | 0.94 |
+| පලංචියේ ලී ඉරුවේ (Edward Jayakody, Sunil Edirisinghe) `palanchiye-lee-iruwe` | ඇයි මස්සිනේ පෙම් කලෙ අපි එක මලට (පලංචියේ ලී ඉරුවේ) (Edward Jayakody, Sunil Edirisinghe) `ay-massine-pem-kale-api-eka-malata-palanchiye-lee-iruwe` | 0.962 |
+| මංමුලා වී (Gunadasa Kapuge) `man-mulaavee` | මං මුලාවී පාර හොයාගෙන (Gunadasa Kapuge) `man-mulawii` | 0.803 |
+| ඊයේ උදයේ ඔබ (Henry Kaldera) `eeye-udaye-oba` | ඊයේ උදයේ ඔබ පෝරුව මත දුටුවා (Henry Kaldera) `iye-udaye-oba-poruwa-matha` | 0.896 |
+| ඔබ පෙම් කරනා (Gunadasa Kapuge) `oba-pem-karana-gunadasa-kapuge` | ඔබ පෙම් කරනා ඔබේ කුමාරි (Gunadasa Kapuge) `oba-pem-karana` | 0.84 |
+| පෙම්වතුන් සිනාසේ (Prince Udaya Priyantha) `pemwathun-sinase-prince-udaya-priyantha` | පෙම්වතුන් සිනාසේ අප කඳුළු සලන්නේ (Prince Udaya Priyantha) `pemwathun-sinase` | 0.882 |
+| රොසලිනා (Mariance) `rosalina` | රොසලිනා (Nalin Perera) `rosalina-nalin-perera` | 0.99 |
+| කලා වැවෙන් ගත් (Nanda Malani) `kala-waven-gath` | කලා වැවෙන් ගත් දිය දෝතක් සේ (Nanda Malani) `kala-wewen-gath-diya` | 1.0 |
+| රජ මැදුරක (Malani Bulathsinhala) `raja-maduraka` | රජ මැදුරක ඉපදී සිටියානම් (Malani Bulathsinhala) `raja-meduraka` | 1.0 |
+| ආවා සේ ඈ (Ruwan Hettiarachchi) `awa-se-ae` | ආවා සේ ඈ දුර ගියා ආරාධනා (Ruwan Hettiarachchi) `awa-se-aee-dura-giya` | 1.0 |

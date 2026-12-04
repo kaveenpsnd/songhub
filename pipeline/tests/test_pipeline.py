@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from sinduhub_data import dedupe, quality  # noqa: E402
 from sinduhub_data.build import build  # noqa: E402
+from sinduhub_data.categories import Categories  # noqa: E402
 from sinduhub_data.records import EXPECTED_COLUMNS, compact, to_song  # noqa: E402
 from sinduhub_data.slugs import SlugRegistry  # noqa: E402
 from sinduhub_data.text import clean_lyrics, romanize_sinhala, slug_base, slugify  # noqa: E402
@@ -193,3 +194,56 @@ class BuildTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CategoryTests(unittest.TestCase):
+    CATS = Categories({
+        "placeholders": [{"id": "47", "name": "Unknown"}],
+        "collections": [{"id": "2543", "name": "Stage Drama Songs"}, {"name": "Cartoon Songs"}],
+    })
+
+    def build(self, rows):
+        return build(rows, SlugRegistry(), categories=self.CATS)
+
+    def test_unknown_singer_is_dropped(self):
+        song = self.build([row(singers="Unknown", singers_si="Unknown", singer_ids="47")])["songs"][0]
+        self.assertNotIn("singers", song)
+        self.assertIn("missing_singers", song["noindex_reasons"])
+
+    def test_unknown_matched_by_name_with_other_id(self):
+        song = self.build([row(singers="unknown;Nuwandhika Senarathne",
+                               singers_si="Unknown;නුවන්දිකා සේනාරත්න",
+                               singer_ids="999;3320")])["songs"][0]
+        self.assertEqual([p["id"] for p in song["singers"]], ["3320"])
+
+    def test_category_becomes_collection_and_song_stays_indexable(self):
+        result = self.build([row(singers="Stage Drama Songs", singers_si="වේදිකා නාට්‍ය ගීත",
+                                 singer_ids="2543")])
+        song = result["songs"][0]
+        self.assertNotIn("singers", song)
+        self.assertTrue(song["index"])
+        self.assertEqual(song["collections"], [
+            {"slug": "stage-drama-songs", "name": "Stage Drama Songs", "name_si": "වේදිකා නාට්‍ය ගීත"},
+        ])
+        self.assertEqual(result["collections"][0]["slug"], "stage-drama-songs")
+        self.assertEqual(result["collections"][0]["song_ids"], [song["id"]])
+        self.assertEqual(result["artists"], [])
+
+    def test_collection_next_to_a_real_singer(self):
+        song = self.build([row(singers="Cartoon Songs;Nuwandhika Senarathne",
+                               singers_si="කාටූන් ගීත;නුවන්දිකා සේනාරත්න",
+                               singer_ids="1500;3320")])["songs"][0]
+        self.assertEqual([p["id"] for p in song["singers"]], ["3320"])
+        self.assertEqual([c["slug"] for c in song["collections"]], ["cartoon-songs"])
+
+    def test_placeholder_lyricist_is_dropped(self):
+        song = self.build([row(writer_id="47", writer_name="Unknown")])["songs"][0]
+        self.assertNotIn("lyricist", song)
+
+    def test_collection_slugs_are_kept_across_runs(self):
+        slugs = SlugRegistry()
+        r = row(singers="Stage Drama Songs", singer_ids="2543")
+        build([r], slugs, categories=self.CATS)
+        self.assertEqual(slugs.get("collections", "2543"), "stage-drama-songs")
+        again = build([r], SlugRegistry({"collections": {"2543": "drama"}}), categories=self.CATS)
+        self.assertEqual(again["songs"][0]["collections"][0]["slug"], "drama")

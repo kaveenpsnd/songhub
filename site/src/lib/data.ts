@@ -9,9 +9,11 @@ import { z } from "zod";
 import {
   albumSchema,
   artistSchema,
+  collectionSchema,
   songSchema,
   type Album,
   type Artist,
+  type Collection,
   type Song,
 } from "./schema";
 
@@ -19,6 +21,7 @@ export interface Dataset {
   songs: Song[];
   artists: Artist[];
   albums: Album[];
+  collections: Collection[];
   songsById: Map<string, Song>;
   artistsById: Map<string, Artist>;
 }
@@ -84,6 +87,8 @@ export function parseDataset(dir: string): Dataset {
   const songs = parseList(dir, "songs.json", songSchema, idOf);
   const artists = parseList(dir, "artists.json", artistSchema, idOf);
   const albums = parseList(dir, "albums.json", albumSchema, idOf);
+  const collections = parseList(dir, "collections.json", collectionSchema, idOf);
+  const collectionSlugs = new Set(collections.map((c) => c.slug));
 
   const songsById = new Map(songs.map((s) => [s.id, s]));
   const artistsById = new Map(artists.map((a) => [a.id, a]));
@@ -100,6 +105,11 @@ export function parseDataset(dir: string): Dataset {
     }
     if (song.duplicate_of && !songsById.has(song.duplicate_of)) {
       throw new DataError(`Song ${song.slug} is a duplicate of unknown song ${song.duplicate_of}.`);
+    }
+    for (const c of song.collections ?? []) {
+      if (!collectionSlugs.has(c.slug)) {
+        throw new DataError(`Song ${song.slug} is in unknown collection ${c.slug}.`);
+      }
     }
     for (const person of [...(song.singers ?? []), song.lyricist, song.composer]) {
       if (person && !artistsById.has(person.id)) {
@@ -121,7 +131,14 @@ export function parseDataset(dir: string): Dataset {
     }
   }
 
-  return { songs, artists, albums, songsById, artistsById };
+  for (const collection of collections) {
+    for (const id of collection.song_ids) {
+      if (!songsById.has(id))
+        throw new DataError(`Collection ${collection.slug} lists unknown song ${id}.`);
+    }
+  }
+
+  return { songs, artists, albums, collections, songsById, artistsById };
 }
 
 let cached: Dataset | undefined;

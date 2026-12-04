@@ -20,6 +20,7 @@ export interface ExportRow {
   composer: string;
   composer_si: string;
   album: string;
+  collections: string;
   updated_at: string;
 }
 
@@ -36,6 +37,7 @@ export const EXPORT_COLUMNS: (keyof ExportRow)[] = [
   "composer",
   "composer_si",
   "album",
+  "collections",
   "updated_at",
 ];
 
@@ -59,6 +61,7 @@ export function exportRows(data: Pick<Dataset, "songs">, site: URL | string): Ex
     composer: en([s.composer]),
     composer_si: si([s.composer]),
     album: s.album?.name ?? "",
+    collections: (s.collections ?? []).flatMap((c) => (c.name ? [c.name] : [])).join("; "),
     updated_at: s.updated_at ?? "",
   }));
 }

@@ -49,7 +49,8 @@ def base_reasons(song):
         reasons.append("missing_name")
     if not song.get("title_si"):
         reasons.append("missing_name_si")
-    if not any(s.get("id") for s in song.get("singers", [])):
+    # A song in a collection (e.g. Stage Drama Songs) has no named singer by nature.
+    if not any(s.get("id") for s in song.get("singers", [])) and not song.get("collections"):
         reasons.append("missing_singers")
     stats = lyrics_stats(song.get("lyrics", ""))
     if stats["lines"] < MIN_LINES or stats["chars"] < MIN_CHARS:

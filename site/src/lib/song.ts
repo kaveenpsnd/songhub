@@ -11,7 +11,8 @@ import { letterOf, letterPath, SCRIPT_BASE, SCRIPT_NAME } from "./letters";
 import { ROLE_INFO } from "./roles";
 import { SITE_NAME, absoluteUrl } from "./site";
 import { fit } from "./seo";
-import { albumPath, artistPath, songPath } from "./urls";
+import { collectionName } from "./collections";
+import { albumPath, artistPath, collectionPath, COLLECTIONS_PATH, songPath } from "./urls";
 
 const graphemes = (s: string) =>
   [...new Intl.Segmenter("si", { granularity: "grapheme" }).segment(s)].length;
@@ -57,7 +58,10 @@ export function songDescription(song: Song, max = 155): string {
   return parts.join(" ");
 }
 
-/** Home › ගායකයෝ › {first singer} › {song}, or Home › අකාරාදිය › {letter} › {song} with no singer. */
+/**
+ * Home › ගායකයෝ › {first singer} › {song}. With no singer: Home › Collections ›
+ * {collection} › {song} when the song is in one, else Home › අකාරාදිය › {letter} › {song}.
+ */
 export function songCrumbs(song: Song): Crumb[] {
   const { main, mainLang } = songTitles(song);
   const singer = firstSinger(song);
@@ -67,6 +71,16 @@ export function songCrumbs(song: Song): Crumb[] {
       HOME_CRUMB,
       { name: ROLE_INFO.singer.plural, path: ROLE_INFO.singer.path },
       { name: n.name, path: artistPath(singer.slug), lang: n.lang },
+      { name: main, lang: mainLang },
+    ];
+  }
+  const collection = song.collections?.[0];
+  if (collection) {
+    const c = collectionName(collection);
+    return [
+      HOME_CRUMB,
+      { name: "Collections", path: COLLECTIONS_PATH, lang: "en" },
+      { name: c.name, path: collectionPath(collection.slug), lang: c.lang },
       { name: main, lang: mainLang },
     ];
   }
@@ -87,7 +101,9 @@ export interface CreditLink {
 }
 
 export interface CreditRow {
-  role: "singer" | "lyricist" | "composer" | "album";
+  role: "singer" | "lyricist" | "composer" | "collection" | "album";
+  /** Set for an English label (new labels are English; the rest switch over next). */
+  labelLang?: "en";
   label: string;
   people: CreditLink[];
 }
@@ -113,6 +129,14 @@ export function songCredits(song: Song, albums: Album[]): CreditRow[] {
       label: ROLE_INFO.composer.credit,
       people: [link(song.composer)],
     });
+  if (song.collections) {
+    rows.push({
+      role: "collection",
+      label: "Collection",
+      labelLang: "en",
+      people: song.collections.map((c) => ({ ...collectionName(c), path: collectionPath(c.slug) })),
+    });
+  }
   if (song.album) {
     const album = albums.find((a) => a.slug === song.album!.slug);
     rows.push({
@@ -256,6 +280,9 @@ export function songJsonLd(song: Song, { site, fullLyrics, albums }: JsonLdOptio
         }
       : {}),
     recordingOf: composition,
+    ...(song.collections
+      ? { genre: song.collections.map((c) => c.name ?? collectionName(c).name) }
+      : {}),
     ...(song.image
       ? {
           image: {

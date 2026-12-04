@@ -22,6 +22,10 @@ describe("data export", () => {
     expect(JSON.stringify(rows)).not.toContain(lyrics);
   });
 
+  it("names the collection", () => {
+    expect(rows.find((r) => r.slug === "maname-raja-gee")?.collections).toBe("Stage Drama Songs");
+  });
+
   it("leaves missing credits empty rather than filling them in", () => {
     const row = rows.find((r) => r.slug === "nameless-melody")!;
     expect(row.singers).toBe("");

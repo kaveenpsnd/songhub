@@ -78,8 +78,9 @@ describe("titles", () => {
   });
 
   it("descriptions use real counts and no placeholders", () => {
-    const d = artistDescription(bySlug("sunil-perera-test"));
-    expect(d).toContain("11");
+    const artist = bySlug("sunil-perera-test");
+    const d = artistDescription(artist);
+    expect(d).toContain(`${artist.song_count}ක`);
     expect(d).not.toMatch(/undefined|null|Unknown/);
   });
 });
