@@ -6,7 +6,7 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "data:fixture": "python3 ../pipeline/build_dataset.py --csv tests/fixtures/songs.csv --out .fixture-data --slugs .fixture-data/slugs.json --report .fixture-data/quality-report.md --stats .fixture-data/stats.json",
+    "data:fixture": "node scripts/run-python.mjs ../pipeline/build_dataset.py --csv tests/fixtures/songs.csv --out .fixture-data --slugs .fixture-data/slugs.json --report .fixture-data/quality-report.md --stats .fixture-data/stats.json",
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist --quiet",
     "preview": "astro preview",
