@@ -9,6 +9,7 @@ import { HOME_CRUMB } from "../../lib/breadcrumbs";
 import { albumTitle } from "../../lib/seo";
 import type { Album } from "../../lib/schema";
 import { artistPath } from "../../lib/urls";
+import { dataLang } from "../../lib/lang";
 
 export function getStaticPaths() {
   return loadDataset()
@@ -25,21 +26,21 @@ const data = loadDataset();
 const songs = album.song_ids.flatMap((id) => data.songsById.get(id) ?? []);
 const artists = (album.artist_ids ?? []).flatMap((id) => data.artistsById.get(id) ?? []);
 const names = artists.map(artistName).join(", ");
+const albumLang = dataLang(album.name);
+const songWord = songs.length === 1 ? "song" : "songs";
 ---
 
 <Page
   title={albumTitle(album)}
-  description={`${album.name} ඇල්බමයේ ගීත ${songs.length}ක පද${names ? `, ${names}` : ""}. Sinhala song lyrics from the album ${album.name}.`}
-  crumbs={[HOME_CRUMB, { name: album.name, lang: "en" }]}
+  description={`Lyrics of ${songs.length} Sinhala ${songWord} from the album ${album.name}${names ? `, by ${names}` : ""}.`}
+  crumbs={[HOME_CRUMB, { name: album.name, lang: albumLang }]}
 >
-  <PageHeading
-    title={album.name}
-    titleLang="en"
-    subtitle={`ඇල්බමය · ගීත ${songs.length}`}
-    subtitleLang="si"
-  />
+  <PageHeading title={album.name} titleLang={albumLang} subtitle="Album" />
+  <p class="mt-3 text-body-sm text-on-surface-variant">
+    {songs.length} {songWord}
+  </p>
   {artists.length > 0 && (
-    <ul class="mt-4 flex flex-wrap gap-2" aria-label="ගායනය">
+    <ul class="mt-4 flex flex-wrap gap-2" aria-label="Artists">
       {artists.map((a) => (
         <li>
           <Chip href={artistPath(a.slug)} lang={artistNameLang(a)}>

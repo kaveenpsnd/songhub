@@ -23,8 +23,8 @@ test.describe("home", () => {
     const errors = watchErrors(page);
     const response = await page.goto("/");
     expect(response?.status()).toBe(200);
-    await expect(page.locator("html")).toHaveAttribute("lang", "si");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("සිංහල ගී පද");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sinhala song lyrics");
     await expect(page.locator("#featured + ul > li")).toHaveCount(8);
     await noHorizontalScroll(page);
     await page.waitForLoadState("networkidle");
@@ -76,11 +76,11 @@ test.describe("theme", () => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");
     const toggle = page.locator("[data-theme-toggle]");
-    await expect(toggle).toHaveAttribute("aria-label", "අඳුරු තේමාවට මාරු වන්න");
+    await expect(toggle).toHaveAttribute("aria-label", "Switch to dark theme");
     await toggle.click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect(page.locator("body")).toHaveCSS("background-color", "rgb(20, 20, 19)");
-    await expect(toggle).toHaveAttribute("aria-label", "ළා තේමාවට මාරු වන්න");
+    await expect(toggle).toHaveAttribute("aria-label", "Switch to light theme");
 
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -92,7 +92,7 @@ test("unknown pages get the 404 page", async ({ page }) => {
   const errors = watchErrors(page);
   const response = await page.goto("/no-such-page/");
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("පිටුව හමු නොවීය");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, follow");
   await noHorizontalScroll(page);
   expect(errors.filter((e) => !e.includes("404"))).toEqual([]);

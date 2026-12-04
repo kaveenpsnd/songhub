@@ -18,7 +18,7 @@ const { script, groups, current, label } = Astro.props;
         {g.key === current ? (
           <span
             aria-current="page"
-            lang={script === "en" ? "en" : undefined}
+            lang={script === "si" ? "si" : undefined}
             class="tap rounded-md bg-primary px-2 text-title-md font-semibold text-on-primary"
           >
             {g.label}
@@ -26,7 +26,7 @@ const { script, groups, current, label } = Astro.props;
         ) : (
           <a
             href={letterPath(script, g.key)}
-            lang={script === "en" ? "en" : undefined}
+            lang={script === "si" ? "si" : undefined}
             class="tap transition-state rounded-md border border-outline-variant bg-surface-container-low px-2 text-title-md text-on-surface hover:border-primary hover:text-primary"
           >
             {g.label}

@@ -14,24 +14,25 @@ export function fit(candidates: string[], max = 60): string {
 export function artistTitle(artist: Artist): string {
   const si = artistName(artist);
   const en = artistEnglishName(artist);
-  return fit([...(en ? [`${si} (${en}) ගීත පද`] : []), `${si} ගීත පද`, si], 48);
+  return fit([...(en ? [`${si} (${en}) song lyrics`] : []), `${si} song lyrics`, si], 48);
 }
 
 export function artistDescription(artist: Artist): string {
   const si = artistName(artist);
   const en = artistEnglishName(artist);
-  const roles = artist.roles.map((r) => ROLE_INFO[r].credit).join(", ");
-  return `${si}${en ? ` (${en})` : ""} ගේ ගීත ${artist.song_count}ක පද. ${roles}. Sinhala song lyrics by ${en ?? si}.`;
+  const roles = artist.roles.map((r) => ROLE_INFO[r].singular).join(", ");
+  const songs = artist.song_count === 1 ? "1 Sinhala song" : `${artist.song_count} Sinhala songs`;
+  return `Lyrics of ${songs} by ${si}${en ? ` (${en})` : ""}. ${roles}.`;
 }
 
 export function roleTitle(role: Role): string {
-  return `${ROLE_INFO[role].plural} | ${ROLE_INFO[role].english}`;
+  return `Sinhala song ${ROLE_INFO[role].plural.toLowerCase()}`;
 }
 
 export function roleDescription(role: Role, count: number): string {
-  return `සිංහල ගීතවල ${ROLE_INFO[role].plural} ${count} දෙනා සහ ඔවුන්ගේ ගීත පද. All Sinhala song ${ROLE_INFO[role].english.toLowerCase()}, A to Z.`;
+  return `All ${count} Sinhala song ${ROLE_INFO[role].plural.toLowerCase()} on SinduHub, A to Z, with the lyrics of their songs.`;
 }
 
 export function albumTitle(album: Album): string {
-  return fit([`${album.name} ඇල්බමයේ ගීත පද`, album.name], 48);
+  return fit([`${album.name} album lyrics`, album.name], 48);
 }

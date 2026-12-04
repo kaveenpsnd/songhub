@@ -13,6 +13,7 @@ import { HOME_CRUMB } from "../lib/breadcrumbs";
 import { ROLE_INFO, ROLES, type Role } from "../lib/roles";
 import { roleDescription, roleTitle } from "../lib/seo";
 import { artistPath } from "../lib/urls";
+import { dataLang } from "../lib/lang";
 
 export function getStaticPaths() {
   const { artists } = loadDataset();
@@ -31,7 +32,7 @@ const { artists } = loadDataset();
 const list = artistsWithRole(artists, role);
 const groups = groupArtists(list);
 const info = ROLE_INFO[role];
-const initialLang = (initial: string) => (/[A-Z]/.test(initial) ? "en" : undefined);
+const initialLang = (initial: string) => dataLang(initial);
 ---
 
 <Page
@@ -39,12 +40,12 @@ const initialLang = (initial: string) => (/[A-Z]/.test(initial) ? "en" : undefin
   description={roleDescription(role, list.length)}
   crumbs={[HOME_CRUMB, { name: info.plural }]}
 >
-  <PageHeading title={info.plural} subtitle={info.english} />
-  <p class="mt-3 text-body-md text-on-surface-variant">
-    <span lang="en">{list.length}</span> දෙනෙක්
+  <PageHeading title={info.plural} />
+  <p class="mt-3 text-body-sm text-on-surface-variant">
+    {list.length} {(list.length === 1 ? info.singular : info.plural).toLowerCase()}
   </p>
 
-  <nav aria-label="අකුරු" class="mt-6">
+  <nav aria-label="Letters" class="mt-6">
     <ul class="flex flex-wrap gap-1">
       {groups.map((g) => (
         <li>
@@ -85,13 +86,13 @@ const initialLang = (initial: string) => (/[A-Z]/.test(initial) ? "en" : undefin
                       {artistName(artist)}
                     </span>
                     {english && (
-                      <span class="text-body-sm text-on-surface-variant" lang="en">
+                      <span class="text-body-sm text-on-surface-variant" lang={dataLang(english)}>
                         {english}
                       </span>
                     )}
                   </span>
                   <span class="shrink-0 text-body-sm text-on-surface-variant tabular-nums">
-                    ගීත <span lang="en">{count}</span>
+                    {count} {count === 1 ? "song" : "songs"}
                   </span>
                 </a>
               </li>

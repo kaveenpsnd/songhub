@@ -4,46 +4,41 @@ import { CONTACT_EMAIL, FORMSPREE_FORM_ID } from "../config";
 import { SITE_NAME } from "../lib/site";
 ---
 
-<InfoPage title="පෞද්ගලිකත්වය" english="Privacy" description="SinduHub ඔබ ගැන එකතු කරන දේ සහ නොකරන දේ.">
+<InfoPage title="Privacy" description="What SinduHub collects about you, and what it does not.">
   <p>
-    <span lang="en" translate="no">
-      {SITE_NAME}
-    </span>{" "}
-    ගිණුම්, දැන්වීම් හෝ ලුහුබැඳීමේ කුකී (<span lang="en">cookies</span>) භාවිත නොකරයි. ගී පද කියවීමට ඔබ කිසිවක් ලබා දිය
-    යුතු නැත.
+    <span translate="no">{SITE_NAME}</span> has no accounts, no ads and no tracking cookies. You do
+    not have to give anything to read the lyrics.
   </p>
 
-  <h2>ඔබේ උපාංගයේ ගබඩා වන දේ</h2>
+  <h2>What is stored on your device</h2>
   <ul>
-    <li>ඔබ තෝරාගත් තේමාව (ආලෝක හෝ අඳුරු).</li>
-    <li>ඔබ තෝරාගත් ගී පද අකුරු ප්‍රමාණය.</li>
+    <li>The theme you chose (light or dark).</li>
+    <li>The lyrics text size you chose.</li>
   </ul>
-  <p>මේවා ඔබේ බ්‍රවුසරයේ පමණක් ගබඩා වේ; අපට යවනු නොලැබේ. බ්‍රවුසරයේ අඩවි දත්ත මකා දැමීමෙන් ඒවා ඉවත් වේ.</p>
-
-  <h2>සෙවීම</h2>
-  <p>ඔබ සොයන වචන ඔබේ බ්‍රවුසරය තුළම සැකසේ. ඒවා අපට හෝ වෙනත් කිසිවෙකුට යවනු නොලැබේ.</p>
-
-  <h2>
-    <span lang="en">YouTube</span> වීඩියෝ
-  </h2>
   <p>
-    ගීත පිටුවල <span lang="en">YouTube</span> වීඩියෝව පූරණය වන්නේ ඔබ එය තට්ටු කළ පසුව පමණි. එවිට{" "}
-    <span lang="en">YouTube (youtube-nocookie.com)</span> ඔවුන්ගේම පෞද්ගලිකත්ව ප්‍රතිපත්තිය අනුව දත්ත සකසයි.
+    These stay in your browser and are never sent to us. Clearing the site's data in your browser
+    removes them.
   </p>
 
-  <h2>ඔබ අපට ලියන විට</h2>
+  <h2>Search</h2>
+  <p>What you search for is handled inside your browser. It is not sent to us or anyone else.</p>
+
+  <h2>YouTube videos</h2>
   <p>
-    {FORMSPREE_FORM_ID ? "සම්බන්ධ වීමේ පෝරමය Formspree සේවාව හරහා අපට ලැබේ. " : ""}ඔබ යවන නම, ඊමේල් ලිපිනය
-    සහ පණිවිඩය භාවිත කරන්නේ ඔබේ ඉල්ලීමට පිළිතුරු දීමට පමණි. ඒවා මකා දැමීමට ඕනෑම වේලාවක{" "}
-    <a href={`mailto:${CONTACT_EMAIL}`} lang="en">
-      {CONTACT_EMAIL}
-    </a>{" "}
-    වෙත ලියන්න.
+    The YouTube video on a song page loads only after you tap it. YouTube (youtube-nocookie.com)
+    then handles data under its own privacy policy.
   </p>
 
-  <h2>සේවාදායක ලොග්</h2>
+  <h2>When you write to us</h2>
   <p>
-    වෙබ් අඩවිය සපයන සේවාදායකය, ආරක්ෂාව සහ දෝෂ නිවැරදි කිරීම සඳහා <span lang="en">IP</span> ලිපිනය සහ ඉල්ලූ පිටුව
-    වැනි සාමාන්‍ය තොරතුරු කෙටි කාලයක් තබා ගනී.
+    {FORMSPREE_FORM_ID ? "The contact form reaches us through the Formspree service. " : ""}The
+    name, email address and message you send are used only to answer your request. To have them
+    deleted, write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> at any time.
+  </p>
+
+  <h2>Server logs</h2>
+  <p>
+    The server that hosts the site keeps routine details, such as the IP address and the page asked
+    for, for a short time, for security and to fix problems.
   </p>
 </InfoPage>

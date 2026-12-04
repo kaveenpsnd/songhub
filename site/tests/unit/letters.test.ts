@@ -88,7 +88,7 @@ describe("groupByLetter", () => {
 
 describe("letterPath", () => {
   it("uses clean paths for later pages", () => {
-    expect(letterPath("si", "ka")).toBe("/akaradiya/ka/");
+    expect(letterPath("si", "ka")).toBe("/sinhala-a-z/ka/");
     expect(letterPath("en", "k", 1)).toBe("/a-z/k/");
     expect(letterPath("en", "k", 2)).toBe("/a-z/k/2/");
   });

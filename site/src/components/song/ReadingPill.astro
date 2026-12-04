@@ -6,24 +6,24 @@
     <button
       type="button"
       data-size-step="-1"
-      aria-label="අකුරු කුඩා කරන්න"
+      aria-label="Smaller text"
       class="tap transition-state rounded-full text-title-md font-semibold text-on-surface hover:bg-surface-container disabled:opacity-40"
     >
-      <span aria-hidden="true">අ−</span>
+      <span aria-hidden="true">A−</span>
     </button>
     <button
       type="button"
       data-size-step="1"
-      aria-label="අකුරු විශාල කරන්න"
+      aria-label="Larger text"
       class="tap transition-state rounded-full text-title-md font-semibold text-on-surface hover:bg-surface-container disabled:opacity-40"
     >
-      <span aria-hidden="true">අ+</span>
+      <span aria-hidden="true">A+</span>
     </button>
     <span class="mx-1 h-6 w-px bg-outline-variant" aria-hidden="true"></span>
     <button
       type="button"
       data-share
-      aria-label="බෙදාගන්න"
+      aria-label="Share"
       class="tap transition-state rounded-full text-on-surface hover:bg-surface-container"
     >
       <svg class="size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -64,7 +64,7 @@
       } catch {
         // Storage blocked: the size lasts for this page only.
       }
-      if (status) status.textContent = `අකුරු ප්‍රමාණය ${next}px`;
+      if (status) status.textContent = `Text size ${next}px`;
       syncButtons();
     });
   }
@@ -78,7 +78,7 @@
         return;
       }
       await navigator.clipboard.writeText(location.href);
-      if (status) status.textContent = "සබැඳිය පිටපත් විය";
+      if (status) status.textContent = "Link copied";
     } catch {
       // Share sheet closed or clipboard blocked: nothing to do.
     }

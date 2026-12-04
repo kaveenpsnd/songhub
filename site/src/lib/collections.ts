@@ -1,12 +1,14 @@
 /** Song collections: category names from the credits (Stage Drama Songs, Children Songs ...). */
 import type { Collection } from "./schema";
+import { dataLang } from "./lang";
 
 /** Sinhala name first, English as fallback; "en" marks an English-only name. */
 export function collectionName(c: Pick<Collection, "name" | "name_si" | "slug">): {
   name: string;
-  lang?: "en";
+  lang?: "si";
 } {
-  return c.name_si ? { name: c.name_si } : { name: c.name ?? c.slug, lang: "en" };
+  const name = c.name_si ?? c.name ?? c.slug;
+  return { name, lang: dataLang(name) };
 }
 
 /** The English name, shown under the Sinhala one when both exist. */

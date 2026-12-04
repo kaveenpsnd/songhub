@@ -1,4 +1,5 @@
 ---
+import { dataLang } from "../../lib/lang";
 import Page from "../../layouts/Page.astro";
 import SongList from "../../components/SongList.astro";
 import Credits from "../../components/song/Credits.astro";
@@ -73,7 +74,7 @@ const listHeading = "mb-3 text-headline-md font-semibold";
           {main}
         </h1>
         {english && (
-          <p class="mt-1 text-title-lg text-on-surface-variant" lang="en">
+          <p class="mt-1 text-title-lg text-on-surface-variant" lang={dataLang(english)}>
             {english}
           </p>
         )}
@@ -85,7 +86,11 @@ const listHeading = "mb-3 text-headline-md font-semibold";
         {english && <span data-pagefind-meta="title_en">{english}</span>}
         {singerLine && <span data-pagefind-meta="singers">{singerLine}</span>}
       </div>
-      {fact && <p class="mt-4 text-body-md text-on-surface-variant">{fact}</p>}
+      {fact && (
+        <p class="mt-4 text-body-md text-on-surface-variant">
+          {fact.map((part) => (part.lang ? <span lang={part.lang}>{part.text}</span> : part.text))}
+        </p>
+      )}
 
       {shown.length > 0 && (
         <div data-lyrics-block>
@@ -99,7 +104,7 @@ const listHeading = "mb-3 text-headline-md font-semibold";
 
       {main_ && (
         <div class="mt-10 rounded-md border border-outline-variant bg-surface-container-low px-4 py-2 text-body-md">
-          <p class="pt-1">මෙය තවත් ගීතයක වෙනත් සංස්කරණයකි. ප්‍රධාන ගීතය:</p>
+          <p class="pt-1">This is another version of a song. Main version:</p>
           <a
             href={songPath(main_.slug)}
             lang={songTitles(main_).mainLang}
@@ -113,7 +118,7 @@ const listHeading = "mb-3 text-headline-md font-semibold";
       {versions.length > 0 && (
         <section aria-labelledby="versions" class="mt-10">
           <h2 id="versions" class={listHeading}>
-            වෙනත් සංස්කරණ
+            Other versions
           </h2>
           <SongList songs={versions} />
         </section>
@@ -125,8 +130,8 @@ const listHeading = "mb-3 text-headline-md font-semibold";
         {moreBy.length > 0 && firstSinger && (
           <section aria-labelledby="more-by">
             <h2 id="more-by" class={listHeading}>
+              More by{" "}
               <span lang={personName(firstSinger).lang}>{personName(firstSinger).name}</span>
-              ගේ තවත් ගීත
             </h2>
             <SongList songs={moreBy} excludeSingerId={firstSinger.id} />
           </section>
@@ -134,7 +139,7 @@ const listHeading = "mb-3 text-headline-md font-semibold";
         {related.length > 0 && (
           <section aria-labelledby="related">
             <h2 id="related" class={listHeading}>
-              සම්බන්ධ ගීත
+              Related songs
             </h2>
             <SongList songs={related} />
           </section>

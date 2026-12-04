@@ -1,4 +1,5 @@
 ---
+import { dataLang } from "../../lib/lang";
 import type { Collection } from "../../lib/schema";
 import { collectionEnglishName, collectionName } from "../../lib/collections";
 import { collectionPath } from "../../lib/urls";
@@ -21,11 +22,11 @@ const count = collection.song_count;
     {name}
   </span>
   {english && (
-    <span class="text-body-sm text-on-surface-variant" lang="en">
+    <span class="text-body-sm text-on-surface-variant" lang={dataLang(english)}>
       {english}
     </span>
   )}
-  <span class="text-body-sm text-on-surface-variant" lang="en">
+  <span class="text-body-sm text-on-surface-variant">
     {count} {count === 1 ? "song" : "songs"}
   </span>
 </a>

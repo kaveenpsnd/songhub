@@ -4,18 +4,18 @@ import { ROLE_INFO } from "../lib/roles";
 import SourceCredit from "./SourceCredit.astro";
 
 const links: { href: string; label: string; lang?: string }[] = [
-  { href: "/", label: "මුල් පිටුව" },
-  { href: "/akaradiya/", label: "අකාරාදිය" },
-  { href: "/a-z/", label: "A–Z", lang: "en" },
+  { href: "/", label: "Home" },
+  { href: "/sinhala-a-z/", label: "Sinhala A–Z" },
+  { href: "/a-z/", label: "English A–Z" },
   ...Object.values(ROLE_INFO).map((r) => ({ href: r.path, label: r.plural })),
-  { href: "/collections/", label: "Collections", lang: "en" },
+  { href: "/collections/", label: "Collections" },
 ];
 const siteLinks: { href: string; label: string; lang?: string }[] = [
-  { href: "/about/", label: "අප ගැන" },
-  { href: "/data/", label: "දත්ත" },
-  { href: "/contact/", label: "සම්බන්ධ වන්න" },
-  { href: "/takedown/", label: "ඉවත් කිරීමේ ඉල්ලීම්" },
-  { href: "/privacy/", label: "පෞද්ගලිකත්වය" },
+  { href: "/about/", label: "About" },
+  { href: "/data/", label: "Data" },
+  { href: "/contact/", label: "Contact" },
+  { href: "/takedown/", label: "Takedown requests" },
+  { href: "/privacy/", label: "Privacy" },
 ];
 const year = new Date().getFullYear();
 ---
@@ -41,10 +41,7 @@ const year = new Date().getFullYear();
     </nav>
     <SourceCredit />
     <p class="text-label-sm text-on-surface-variant">
-      <span lang="en">
-        © {year} <span translate="no">{SITE_NAME}</span>
-      </span>{" "}
-      · සිංහල ගී පද එකතුව
+      © {year} <span translate="no">{SITE_NAME}</span> · Sinhala song lyrics
     </p>
   </div>
 </footer>

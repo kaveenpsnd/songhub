@@ -1,4 +1,6 @@
 ---
+import { dataLang } from "../../lib/lang";
+
 interface Props {
   stanzas: string[][];
   excerpt: boolean;
@@ -7,9 +9,9 @@ interface Props {
 const { stanzas, excerpt } = Astro.props;
 ---
 
-<section aria-label="ගීත පද" class="lyrics mt-8" id="lyrics" data-lyrics>
+<section aria-label="Lyrics" class="lyrics mt-8" id="lyrics" data-lyrics>
   {stanzas.map((lines) => (
-    <p class="lyrics-stanza">
+    <p class="lyrics-stanza" lang={dataLang(lines.join(" "))}>
       {lines.map((line, i) => (
         <>
           {i > 0 && <br />}
@@ -18,7 +20,9 @@ const { stanzas, excerpt } = Astro.props;
       ))}
     </p>
   ))}
-  {excerpt && <p class="mt-4 text-body-sm text-on-surface-variant">මෙහි දැක්වෙන්නේ ගීතයේ කොටසක් පමණි.</p>}
+  {excerpt && (
+    <p class="mt-4 text-body-sm text-on-surface-variant">Only part of the lyrics is shown here.</p>
+  )}
 </section>
 
 <style>

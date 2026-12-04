@@ -3,10 +3,10 @@ import InfoPage from "../layouts/InfoPage.astro";
 import { CONTACT_EMAIL, FORMSPREE_FORM_ID } from "../config";
 
 const TOPICS = [
-  { value: "correction", label: "පදවල හෝ තොරතුරුවල දෝෂයක්", subject: "Correction" },
-  { value: "credit", label: "නිර්මාණකරුවන් යෝජනා කිරීම", subject: "Credit" },
-  { value: "takedown", label: "ඉවත් කිරීමේ ඉල්ලීමක්", subject: "Takedown request" },
-  { value: "other", label: "වෙනත්", subject: "Message" },
+  { value: "correction", label: "A mistake in the lyrics or details", subject: "Correction" },
+  { value: "credit", label: "Suggest credits", subject: "Credit" },
+  { value: "takedown", label: "A takedown request", subject: "Takedown request" },
+  { value: "other", label: "Something else", subject: "Message" },
 ];
 
 const action = FORMSPREE_FORM_ID ? `https://formspree.io/f/${FORMSPREE_FORM_ID}` : undefined;
@@ -16,13 +16,12 @@ const label = "block text-label-lg font-medium text-on-surface";
 ---
 
 <InfoPage
-  title="සම්බන්ධ වන්න"
-  english="Contact"
-  description="SinduHub වෙත දෝෂයක් වාර්තා කරන්න, නිර්මාණකරුවන් යෝජනා කරන්න හෝ ඉවත් කිරීමේ ඉල්ලීමක් යවන්න."
+  title="Contact"
+  description="Report a mistake, suggest credits or send a takedown request to SinduHub."
 >
   <p>
-    ගී පදවල හෝ නිර්මාණකරුවන්ගේ දෝෂයක්, නැති නමක්, හෝ වෙනත් ඕනෑම දෙයක් ගැන අපට ලියන්න. ගීතයක් ගැන නම්, එහි පිටුවේ ලිපිනය
-    ද ඇතුළත් කරන්න.
+    Write to us about a mistake in the lyrics or credits, a missing name, or anything else. If it is
+    about a song, include the address of its page.
   </p>
 
   <form
@@ -34,7 +33,7 @@ const label = "block text-label-lg font-medium text-on-surface";
   >
     <div>
       <label for="topic" class={label}>
-        විෂයය
+        Topic
       </label>
       <select id="topic" name="topic" class:list={[field, "h-12"]}>
         {TOPICS.map((t) => (
@@ -46,7 +45,7 @@ const label = "block text-label-lg font-medium text-on-surface";
     </div>
     <div>
       <label for="song" class={label}>
-        ගීත පිටුවේ ලිපිනය (තිබේ නම්)
+        Song page address (if any)
       </label>
       <input
         id="song"
@@ -55,12 +54,11 @@ const label = "block text-label-lg font-medium text-on-surface";
         inputmode="url"
         autocomplete="off"
         class:list={[field, "h-12"]}
-        lang="en"
       />
     </div>
     <div>
       <label for="message" class={label}>
-        පණිවිඩය
+        Message
       </label>
       <textarea
         id="message"
@@ -72,13 +70,13 @@ const label = "block text-label-lg font-medium text-on-surface";
     </div>
     <div>
       <label for="name" class={label}>
-        ඔබේ නම (අවශ්‍ය නම් පමණක්)
+        Your name (optional)
       </label>
       <input id="name" name="name" type="text" autocomplete="name" class:list={[field, "h-12"]} />
     </div>
     <div>
       <label for="email" class={label}>
-        ඔබේ ඊමේල් ලිපිනය (පිළිතුරක් අවශ්‍ය නම්)
+        Your email address (if you want a reply)
       </label>
       <input
         id="email"
@@ -86,7 +84,6 @@ const label = "block text-label-lg font-medium text-on-surface";
         type="email"
         autocomplete="email"
         class:list={[field, "h-12"]}
-        lang="en"
       />
     </div>
     {action && <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" />}
@@ -95,17 +92,15 @@ const label = "block text-label-lg font-medium text-on-surface";
         type="submit"
         class="tap transition-state rounded-full bg-primary px-6 text-label-lg font-medium text-on-primary hover:opacity-90 disabled:opacity-60"
       >
-        {action ? "යවන්න" : "ඊමේල් එකක් ලෙස යවන්න"}
+        {action ? "Send" : "Send as an email"}
       </button>
     </div>
     <p class="text-body-sm text-on-surface-variant" aria-live="polite" data-contact-status></p>
   </form>
 
   <p class="text-body-sm text-on-surface-variant">
-    {action ? "නැතහොත් කෙලින්ම ලියන්න: " : "පෝරමය ඔබේ ඊමේල් යෙදුම විවෘත කරයි. කෙලින්ම ලිවීමට: "}
-    <a href={`mailto:${CONTACT_EMAIL}`} lang="en">
-      {CONTACT_EMAIL}
-    </a>
+    {action ? "Or write directly to " : "The form opens your email app. To write directly: "}
+    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
   </p>
 </InfoPage>
 
@@ -150,10 +145,10 @@ const label = "block text-label-lg font-medium text-on-surface";
         });
         if (!res.ok) throw new Error(String(res.status));
         form.reset();
-        if (status) status.textContent = "ස්තූතියි. ඔබේ පණිවිඩය ලැබුණා.";
+        if (status) status.textContent = "Thank you. Your message was received.";
       } catch {
         if (status)
-          status.textContent = `පණිවිඩය යැවිය නොහැකි විය. කරුණාකර ${form.dataset.email} වෙත ඊමේල් කරන්න.`;
+          status.textContent = `Your message could not be sent. Please email ${form.dataset.email}.`;
       } finally {
         if (button) button.disabled = false;
       }

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("report a mistake opens contact with the song filled in", async ({ page }) => {
   await page.goto("/songs/sanda-eliya/");
-  await page.getByRole("link", { name: "දෝෂයක් වාර්තා කරන්න" }).click();
+  await page.getByRole("link", { name: "Report a mistake" }).click();
   await expect(page).toHaveURL(/\/contact\/\?topic=correction&song=sanda-eliya$/);
   await expect(page.locator("#topic")).toHaveValue("correction");
   await expect(page.locator("#song")).toHaveValue(/\/songs\/sanda-eliya\/$/);
@@ -10,7 +10,7 @@ test("report a mistake opens contact with the song filled in", async ({ page }) 
 
 test("suggest credits picks the credit topic", async ({ page }) => {
   await page.goto("/songs/1990-nostalgia/");
-  await page.getByRole("link", { name: "නිර්මාණකරුවන් යෝජනා කරන්න" }).click();
+  await page.getByRole("link", { name: "Suggest credits" }).click();
   await expect(page.locator("#topic")).toHaveValue("credit");
 });
 
@@ -24,7 +24,7 @@ test("without a form service, contact hands the message to the email app", async
   const form = page.locator("form[data-contact-form]");
   await expect(form).not.toHaveAttribute("action", /.+/);
   await page.locator("#message").fill("පරීක්ෂණය");
-  await page.getByRole("button", { name: "ඊමේල් එකක් ලෙස යවන්න" }).click();
+  await page.getByRole("button", { name: "Send as an email" }).click();
   const mailto = decodeURIComponent((await form.getAttribute("data-mailto")) ?? "");
   expect(mailto).toMatch(/^mailto:contact@sinduhub\.com\?subject=Takedown request: http/);
   expect(mailto).toContain("පරීක්ෂණය");
@@ -48,11 +48,11 @@ test("footer links reach every site page", async ({ page }) => {
   await page.goto("/");
   const footer = page.locator("footer");
   for (const [name, path] of [
-    ["අප ගැන", "/about/"],
-    ["දත්ත", "/data/"],
-    ["සම්බන්ධ වන්න", "/contact/"],
-    ["ඉවත් කිරීමේ ඉල්ලීම්", "/takedown/"],
-    ["පෞද්ගලිකත්වය", "/privacy/"],
+    ["About", "/about/"],
+    ["Data", "/data/"],
+    ["Contact", "/contact/"],
+    ["Takedown requests", "/takedown/"],
+    ["Privacy", "/privacy/"],
   ]) {
     await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", path);
   }

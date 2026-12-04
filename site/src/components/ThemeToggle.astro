@@ -5,7 +5,7 @@
   type="button"
   class="tap transition-state rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
   data-theme-toggle
-  aria-label="අඳුරු තේමාවට මාරු වන්න"
+  aria-label="Switch to dark theme"
 >
   <svg class="theme-icon-moon size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <path
@@ -54,7 +54,7 @@
   function sync() {
     const dark = current() === "dark";
     for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")) {
-      button.setAttribute("aria-label", dark ? "ළා තේමාවට මාරු වන්න" : "අඳුරු තේමාවට මාරු වන්න");
+      button.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
     }
     const color = getComputedStyle(root).getPropertyValue("--surface").trim();
     for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {

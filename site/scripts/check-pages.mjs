@@ -88,7 +88,9 @@ for (const file of htmlFiles) {
   const urlPath = urlPathOf(file);
   const is404 = rel === "404.html";
 
-  if (document.documentElement.getAttribute("lang") !== "si") report(rel, 'html lang is not "si"');
+  if (document.documentElement.getAttribute("lang") !== "en") report(rel, 'html lang is not "en"');
+  const unmarked = unmarkedSinhala(document);
+  if (unmarked) report(rel, `Sinhala text not marked lang="si": "${unmarked.slice(0, 40)}"`);
 
   const h1s = document.querySelectorAll("h1");
   if (h1s.length !== 1) report(rel, `has ${h1s.length} h1 elements, expected 1`);
@@ -149,7 +151,7 @@ for (const file of htmlFiles) {
     const label = credit.getAttribute("data-credit");
     const names = [...credit.querySelectorAll("dd > *")].filter((el) => el.textContent?.trim());
     if (!names.length) report(rel, `credit "${label}" has no linked name`);
-    if (label !== "ඇල්බමය" && names.some((el) => el.tagName !== "A")) {
+    if (label !== "Album" && names.some((el) => el.tagName !== "A")) {
       report(rel, `credit "${label}" has a name that is not linked`);
     }
   }
@@ -227,3 +229,20 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(`Built-page checks passed: ${htmlFiles.length} pages, ${files.length} files.`);
+
+/**
+ * The interface is English and the page is lang="en", so every piece of
+ * Sinhala text (song titles, names, lyrics) must sit inside lang="si".
+ * Returns the first visible text that breaks the rule.
+ */
+function unmarkedSinhala(document) {
+  const sinhala = /[\u0D80-\u0DFF]/;
+  for (const el of document.body?.querySelectorAll("*") ?? []) {
+    if (el.closest("script, style, noscript, template, [hidden]")) continue;
+    for (const node of el.childNodes) {
+      if (node.nodeType !== 3 || !sinhala.test(node.textContent)) continue;
+      if (el.closest("[lang]")?.getAttribute("lang") !== "si") return node.textContent.trim();
+    }
+  }
+  return undefined;
+}

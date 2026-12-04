@@ -1,4 +1,5 @@
 ---
+import { dataLang } from "../lib/lang";
 import type { Artist } from "../lib/schema";
 import { artistEnglishName, artistName, artistNameLang } from "../lib/artists";
 import { artistPath } from "../lib/urls";
@@ -21,11 +22,11 @@ const english = artistEnglishName(artist);
     {artistName(artist)}
   </span>
   {english && (
-    <span class="text-body-sm text-on-surface-variant" lang="en">
+    <span class="text-body-sm text-on-surface-variant" lang={dataLang(english)}>
       {english}
     </span>
   )}
   <span class="text-body-sm text-on-surface-variant">
-    ගීත <span lang="en">{count}</span>
+    {count} {count === 1 ? "song" : "songs"}
   </span>
 </a>

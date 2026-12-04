@@ -7,7 +7,7 @@ export interface Crumb {
   lang?: string;
 }
 
-export const HOME_CRUMB: Crumb = { name: "මුල් පිටුව", path: "/" };
+export const HOME_CRUMB: Crumb = { name: "Home", path: "/" };
 
 /** schema.org BreadcrumbList matching the visible breadcrumb. */
 export function breadcrumbJsonLd(crumbs: Crumb[], currentPath: string, site: URL | string) {

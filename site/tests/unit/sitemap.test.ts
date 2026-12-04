@@ -42,7 +42,7 @@ describe("sitemaps", () => {
   it("include every A–Z page, page 2 included, and no duplicates", () => {
     const paths = hubEntries(data).map((e) => e.path);
     expect(paths).toContain("/a-z/s/2/");
-    expect(paths).toContain("/akaradiya/sa/2/");
+    expect(paths).toContain("/sinhala-a-z/sa/2/");
     expect(new Set(paths).size).toBe(paths.length);
   });
 
@@ -64,13 +64,13 @@ describe("sitemaps", () => {
 describe("breadcrumb JSON-LD", () => {
   it("matches the visible crumbs, with the current page last", () => {
     const ld = breadcrumbJsonLd(
-      [HOME_CRUMB, { name: "ගායකයෝ", path: "/singers/" }, { name: "සුනිල්" }],
+      [HOME_CRUMB, { name: "Singers", path: "/singers/" }, { name: "සුනිල්" }],
       "/artists/sunil/",
       "https://sinduhub.com",
     );
     expect(ld.itemListElement.map((i) => [i.position, i.name, i.item])).toEqual([
-      [1, "මුල් පිටුව", "https://sinduhub.com/"],
-      [2, "ගායකයෝ", "https://sinduhub.com/singers/"],
+      [1, "Home", "https://sinduhub.com/"],
+      [2, "Singers", "https://sinduhub.com/singers/"],
       [3, "සුනිල්", "https://sinduhub.com/artists/sunil/"],
     ]);
   });

@@ -1,5 +1,4 @@
 export const SITE_NAME = "SinduHub";
-export const SITE_NAME_SI = "සින්දු හබ්";
 
 /** Absolute URL for a site path, always with a trailing slash for pages. */
 export function absoluteUrl(pathname: string, site: URL | string): string {

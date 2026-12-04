@@ -1,3 +1,4 @@
+import { dataLang } from "./lang";
 import type { Song } from "./schema";
 
 /** Indexable songs with the highest completeness score, best first. Never padded. */
@@ -15,8 +16,8 @@ export function featuredSongs(songs: Song[], limit: number): Song[] {
 
 export interface DisplayName {
   name: string;
-  /** "en" when only an English name exists. */
-  lang?: "en";
+  /** "si" for a Sinhala name. */
+  lang?: "si";
 }
 
 /** Singers' names for display, Sinhala first; optionally without one artist. */
@@ -24,7 +25,11 @@ export function singerList(song: Song, excludeId?: string): DisplayName[] {
   return (song.singers ?? [])
     .filter((p) => p.id !== excludeId)
     .flatMap((p) =>
-      p.name_si ? [{ name: p.name_si }] : p.name ? [{ name: p.name, lang: "en" as const }] : [],
+      p.name_si
+        ? [{ name: p.name_si, lang: dataLang(p.name_si) }]
+        : p.name
+          ? [{ name: p.name }]
+          : [],
     );
 }
 

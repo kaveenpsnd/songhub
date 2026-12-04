@@ -12,20 +12,26 @@ import { ROLE_INFO } from "./roles";
 import { SITE_NAME, absoluteUrl } from "./site";
 import { fit } from "./seo";
 import { collectionName } from "./collections";
+import { dataLang } from "./lang";
 import { albumPath, artistPath, collectionPath, COLLECTIONS_PATH, songPath } from "./urls";
 
 const graphemes = (s: string) =>
   [...new Intl.Segmenter("si", { granularity: "grapheme" }).segment(s)].length;
 
-/** Sinhala name first, English as fallback; "en" marks an English-only name. */
-export function personName(p: Person): { name: string; lang?: "en" } {
-  return p.name_si ? { name: p.name_si } : { name: p.name ?? p.id, lang: "en" };
+/** Sinhala name first, English as fallback; "si" marks a Sinhala name. */
+export function personName(p: Person): { name: string; lang?: "si" } {
+  const name = p.name_si ?? p.name ?? p.id;
+  return { name, lang: dataLang(name) };
 }
 
 /** The song's main title (Sinhala) and the English title when both exist. */
-export function songTitles(song: Song): { main: string; mainLang?: "en"; english?: string } {
-  if (song.title_si) return { main: song.title_si, english: song.title_en };
-  return { main: song.title_en ?? song.slug, mainLang: "en" };
+export function songTitles(song: Song): { main: string; mainLang?: "si"; english?: string } {
+  if (song.title_si) {
+    // Some rows repeat the Sinhala title in the English column; show it once.
+    const english = song.title_en !== song.title_si ? song.title_en : undefined;
+    return { main: song.title_si, mainLang: dataLang(song.title_si), english };
+  }
+  return { main: song.title_en ?? song.slug };
 }
 
 const firstSinger = (song: Song) => song.singers?.[0];
@@ -42,25 +48,27 @@ export function songTitle(song: Song, max = 60): string {
   return fit([`${withSinger} | ${SITE_NAME}`, withSinger, base, main], max);
 }
 
-/** Meta description: title, singers, lyricist, composer, then an English line, to about 155 characters. */
+/** Meta description: title, singers, lyricist, composer, then the English names, to about 155 characters. */
 export function songDescription(song: Song, max = 155): string {
   const { main, english } = songTitles(song);
   const names = (people: Person[] | undefined) =>
     (people ?? []).map((p) => personName(p).name).join(", ");
-  const parts = [`${main}${english ? ` (${english})` : ""} ගීතයේ පද.`];
-  if (song.singers) parts.push(`${ROLE_INFO.singer.credit}: ${names(song.singers)}.`);
-  if (song.lyricist) parts.push(`${ROLE_INFO.lyricist.credit}: ${names([song.lyricist])}.`);
-  if (song.composer) parts.push(`${ROLE_INFO.composer.credit}: ${names([song.composer])}.`);
+  const parts = [`${main}${english ? ` (${english})` : ""} Sinhala song lyrics.`];
+  if (song.singers) parts.push(`Sung by ${names(song.singers)}.`);
+  if (song.lyricist) parts.push(`Lyrics by ${names([song.lyricist])}.`);
+  if (song.composer) parts.push(`Music by ${names([song.composer])}.`);
   const singerEn = song.singers?.[0]?.name;
-  if (english) parts.push(`${english} Sinhala song lyrics${singerEn ? ` by ${singerEn}` : ""}.`);
+  if (english && singerEn && singerEn !== song.singers?.[0]?.name_si) {
+    parts.push(`${english} by ${singerEn}.`);
+  }
   // Keep whole sentences: drop from the end until it fits, always keeping the first.
   while (parts.length > 1 && graphemes(parts.join(" ")) > max) parts.pop();
   return parts.join(" ");
 }
 
 /**
- * Home › ගායකයෝ › {first singer} › {song}. With no singer: Home › Collections ›
- * {collection} › {song} when the song is in one, else Home › අකාරාදිය › {letter} › {song}.
+ * Home › Singers › {first singer} › {song}. With no singer: Home › Collections ›
+ * {collection} › {song} when the song is in one, else Home › Sinhala A–Z › {letter} › {song}.
  */
 export function songCrumbs(song: Song): Crumb[] {
   const { main, mainLang } = songTitles(song);
@@ -79,7 +87,7 @@ export function songCrumbs(song: Song): Crumb[] {
     const c = collectionName(collection);
     return [
       HOME_CRUMB,
-      { name: "Collections", path: COLLECTIONS_PATH, lang: "en" },
+      { name: "Collections", path: COLLECTIONS_PATH },
       { name: c.name, path: collectionPath(collection.slug), lang: c.lang },
       { name: main, lang: mainLang },
     ];
@@ -88,22 +96,20 @@ export function songCrumbs(song: Song): Crumb[] {
   return [
     HOME_CRUMB,
     { name: SCRIPT_NAME.si, path: SCRIPT_BASE.si },
-    { name: letter.label, path: letterPath("si", letter.key) },
+    { name: letter.label, path: letterPath("si", letter.key), lang: dataLang(letter.label) },
     { name: main, lang: mainLang },
   ];
 }
 
 export interface CreditLink {
   name: string;
-  lang?: "en";
+  lang?: "si";
   /** Missing when the target page does not exist (album without a page). */
   path?: string;
 }
 
 export interface CreditRow {
   role: "singer" | "lyricist" | "composer" | "collection" | "album";
-  /** Set for an English label (new labels are English; the rest switch over next). */
-  labelLang?: "en";
   label: string;
   people: CreditLink[];
 }
@@ -133,7 +139,6 @@ export function songCredits(song: Song, albums: Album[]): CreditRow[] {
     rows.push({
       role: "collection",
       label: "Collection",
-      labelLang: "en",
       people: song.collections.map((c) => ({ ...collectionName(c), path: collectionPath(c.slug) })),
     });
   }
@@ -141,11 +146,11 @@ export function songCredits(song: Song, albums: Album[]): CreditRow[] {
     const album = albums.find((a) => a.slug === song.album!.slug);
     rows.push({
       role: "album",
-      label: "ඇල්බමය",
+      label: "Album",
       people: [
         {
           name: song.album.name,
-          lang: "en",
+          lang: dataLang(song.album.name),
           path: album?.has_page ? albumPath(album.slug) : undefined,
         },
       ],
@@ -154,26 +159,42 @@ export function songCredits(song: Song, albums: Album[]): CreditRow[] {
   return rows;
 }
 
+export interface TextPart {
+  text: string;
+  lang?: "si";
+}
+
 /**
- * The answer-first fact line under the credits, e.g.
- * "සඳ එළිය ගීතය ගායනා කළේ සුනිල් පෙරේරා. SinduHub හි සුනිල් පෙරේරා ගේ ගීත 10ක් ඇත."
- * Returns nothing for a song with no singer.
+ * The answer-first fact line under the credits, as text parts so Sinhala names
+ * are marked up, e.g. "සඳ එළිය is sung by සුනිල් පෙරේරා and නිරෝෂා කුමාරි.
+ * SinduHub has 10 songs sung by සුනිල් පෙරේරා." Returns nothing with no singer.
  */
-export function factLine(song: Song, data: Pick<Dataset, "artistsById">): string | undefined {
+export function factLine(song: Song, data: Pick<Dataset, "artistsById">): TextPart[] | undefined {
   const singer = firstSinger(song);
   if (!singer) return undefined;
-  const { main } = songTitles(song);
-  const all = (song.singers ?? []).map((p) => personName(p).name);
-  const who = all.length > 1 ? `${all.slice(0, -1).join(", ")} සහ ${all[all.length - 1]}` : all[0];
-  const noun = main.endsWith("ගීතය") ? "" : " ගීතය";
-  const sentences = [`${main}${noun} ගායනා කළේ ${who}.`];
+  const { main, mainLang } = songTitles(song);
+  const names = (song.singers ?? []).map(personName);
+  const parts: TextPart[] = [{ text: main, lang: mainLang }, { text: " is sung by " }];
+  names.forEach((n, i) => {
+    if (i > 0) parts.push({ text: i === names.length - 1 ? " and " : ", " });
+    parts.push({ text: n.name, lang: n.lang });
+  });
+  parts.push({ text: "." });
   const artist = data.artistsById.get(singer.id);
   const count = artist?.song_ids.singer?.length ?? 0;
   if (artist && count > 1) {
-    sentences.push(`${SITE_NAME} හි ${artistName(artist)} ගායනා කළ ගීත ${count}ක් ඇත.`);
+    const name = artistName(artist);
+    parts.push(
+      { text: ` ${SITE_NAME} has ${count} songs sung by ` },
+      { text: name, lang: dataLang(name) },
+      { text: "." },
+    );
   }
-  return sentences.join(" ");
+  return parts;
 }
+
+/** The fact line as plain text (for tests and descriptions). */
+export const factText = (parts: TextPart[] | undefined) => parts?.map((p) => p.text).join("");
 
 /** The ids of a song and all its near-duplicate versions. */
 function cluster(song: Song): Set<string> {

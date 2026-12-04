@@ -21,13 +21,13 @@ const file = `${slug}${new URL(image.url).pathname.match(/\.[a-z0-9]+$/i)?.[0] ?
     src={src}
     width={width}
     height={height}
-    alt={`${title} ගීතයේ පද රූපය`}
+    alt={`Lyrics image for ${title}`}
     loading="lazy"
     decoding="async"
     class="block h-auto w-full bg-surface-container"
   />
   <figcaption class="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
-    <span class="text-body-sm text-on-surface-variant">ගීත පද රූපය</span>
+    <span class="text-body-sm text-on-surface-variant">Lyrics image</span>
     <a
       href={src}
       download={file}
@@ -42,7 +42,7 @@ const file = `${slug}${new URL(image.url).pathname.match(/\.[a-z0-9]+$/i)?.[0] ?
           stroke-linejoin="round"
         ></path>
       </svg>
-      රූපය බාගන්න
+      Download image
     </a>
   </figcaption>
 </figure>

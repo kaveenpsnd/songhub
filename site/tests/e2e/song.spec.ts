@@ -8,11 +8,14 @@ test.beforeEach(async ({ page }) => {
 test("full song shows every credit, the fact line and JSON-LD", async ({ page }) => {
   await page.goto("/songs/sanda-eliya/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("සඳ එළිය");
-  for (const label of ["ගායනය", "පද රචනය", "සංගීතය", "ඇල්බමය"]) {
+  for (const label of ["Singer", "Lyrics", "Music", "Album"]) {
     await expect(page.locator(`[data-credit="${label}"]`)).toHaveCount(1);
   }
-  await expect(page.locator('[data-credit="ගායනය"] a')).toHaveCount(2);
-  await expect(page.getByText(/ගීතය ගායනා කළේ/)).toBeVisible();
+  await expect(page.locator('[data-credit="Singer"] a')).toHaveCount(2);
+  await expect(page.getByText(/is sung by/)).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAttribute("lang", "si");
+  await expect(page.locator(".lyrics-stanza").first()).toHaveAttribute("lang", "si");
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
@@ -27,7 +30,7 @@ test("full song shows every credit, the fact line and JSON-LD", async ({ page })
 test("singers-only song leaves the other credit rows out", async ({ page }) => {
   await page.goto("/songs/1990-nostalgia/");
   await expect(page.locator("[data-credit]")).toHaveCount(1);
-  await expect(page.locator('[data-credit="ගායනය"]')).toHaveCount(1);
+  await expect(page.locator('[data-credit="Singer"]')).toHaveCount(1);
   await expect(page.locator("main")).not.toContainText(/Unknown|N\/A|undefined|null/);
 });
 
@@ -51,8 +54,8 @@ test("near-duplicate links to its main version", async ({ page }) => {
 test("song with no singer falls back to the letter breadcrumb", async ({ page }) => {
   await page.goto("/songs/nameless-melody/");
   const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
-  await expect(crumbs.getByRole("link", { name: "අකාරාදිය" })).toBeVisible();
-  await expect(page.getByText(/ගීතය ගායනා කළේ/)).toHaveCount(0);
+  await expect(crumbs.getByRole("link", { name: "Sinhala A–Z" })).toBeVisible();
+  await expect(page.getByText(/is sung by/)).toHaveCount(0);
 });
 
 test("text size buttons change the lyrics and the choice survives a reload", async ({ page }) => {
@@ -60,20 +63,20 @@ test("text size buttons change the lyrics and the choice survives a reload", asy
   const line = page.locator(".lyrics").first();
   const size = () => line.evaluate((el) => getComputedStyle(el).fontSize);
   expect(await size()).toBe("18px");
-  await page.getByRole("button", { name: "අකුරු විශාල කරන්න" }).click();
+  await page.getByRole("button", { name: "Larger text" }).click();
   expect(await size()).toBe("21px");
-  await expect(page.getByRole("button", { name: "අකුරු විශාල කරන්න" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Larger text" })).toBeDisabled();
   await page.reload();
   expect(await size()).toBe("21px");
-  await page.getByRole("button", { name: "අකුරු කුඩා කරන්න" }).click();
-  await page.getByRole("button", { name: "අකුරු කුඩා කරන්න" }).click();
+  await page.getByRole("button", { name: "Smaller text" }).click();
+  await page.getByRole("button", { name: "Smaller text" }).click();
   expect(await size()).toBe("16px");
 });
 
 test("YouTube loads only after a tap", async ({ page }) => {
   await page.goto("/songs/sanda-eliya/");
   await expect(page.locator("iframe")).toHaveCount(0);
-  await page.getByRole("button", { name: /YouTube හි වාදනය කරන්න/ }).click();
+  await page.getByRole("button", { name: /Play on YouTube/ }).click();
   const frame = page.locator("iframe");
   await expect(frame).toHaveCount(1);
   await expect(frame).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/Ab00cdEfGh1/);
@@ -83,7 +86,7 @@ test("copy puts the lyrics and the page link on the clipboard", async ({ page, c
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/songs/sanda-eliya/");
   await page.locator("[data-copy-lyrics]").click();
-  await expect(page.locator("[data-copy-status]")).toHaveText("පද පිටපත් විය");
+  await expect(page.locator("[data-copy-status]")).toHaveText("Lyrics copied");
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toMatch(/^නුඹ ගඟ අහස එනවා/);
   expect(text).toContain("\n\n");
@@ -114,7 +117,6 @@ test("a song in a collection links to it and has no singer", async ({ page }) =>
   await page.goto("/songs/maname-raja-gee/");
   await expect(page.locator("[data-credit]")).toHaveCount(1);
   const row = page.locator('[data-credit="Collection"]');
-  await expect(row.locator("dt")).toHaveAttribute("lang", "en");
   await row.getByRole("link", { name: "වේදිකා නාට්‍ය ගීත" }).click();
   await expect(page).toHaveURL(/\/collections\/stage-drama-songs\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("වේදිකා නාට්‍ය ගීත");

@@ -2,6 +2,7 @@
 import type { Song } from "../lib/schema";
 import { singerList } from "../lib/songs";
 import { songPath } from "../lib/urls";
+import { dataLang } from "../lib/lang";
 
 interface Props {
   song: Song;
@@ -20,14 +21,11 @@ const secondary = song.title_si && song.title_en ? song.title_en : undefined;
     href={songPath(song.slug)}
     class="transition-state -mx-4 flex min-h-11 flex-col justify-center rounded-md px-4 py-3 hover:bg-surface-container"
   >
-    <span
-      class="text-title-lg font-semibold text-on-surface"
-      lang={song.title_si ? undefined : "en"}
-    >
+    <span class="text-title-lg font-semibold text-on-surface" lang={dataLang(primary)}>
       {primary}
     </span>
     {secondary && (
-      <span class="text-body-sm text-on-surface-variant" lang="en">
+      <span class="text-body-sm text-on-surface-variant" lang={dataLang(secondary)}>
         {secondary}
       </span>
     )}

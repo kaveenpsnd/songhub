@@ -1,7 +1,7 @@
 /**
  * A–Z grouping in both scripts. English letters come from the song slug
  * (first_letter_en), Sinhala letters from the Sinhala title (first_letter_si).
- * Sinhala addresses use romanised keys (/akaradiya/ka/) because Sinhala letters
+ * Sinhala addresses use romanised keys (/sinhala-a-z/ka/) because Sinhala letters
  * in a URL turn into %E0%B6%9A when shared; the letter itself is the heading.
  */
 import type { Song } from "./schema";
@@ -83,7 +83,7 @@ const ENGLISH_LETTERS: LetterInfo[] = [
 /** Songs whose title has no letter of the script ("#" from the pipeline). */
 const OTHER: Record<Script, LetterInfo> = {
   en: { label: "0–9", key: "0-9" },
-  si: { label: "වෙනත්", key: "other" },
+  si: { label: "Other", key: "other" },
 };
 
 export const LETTERS: Record<Script, LetterInfo[]> = {
@@ -93,8 +93,8 @@ export const LETTERS: Record<Script, LetterInfo[]> = {
 
 export const PAGE_SIZE = 100;
 
-export const SCRIPT_BASE: Record<Script, string> = { en: "/a-z/", si: "/akaradiya/" };
-export const SCRIPT_NAME: Record<Script, string> = { en: "A–Z", si: "අකාරාදිය" };
+export const SCRIPT_BASE: Record<Script, string> = { en: "/a-z/", si: "/sinhala-a-z/" };
+export const SCRIPT_NAME: Record<Script, string> = { en: "English A–Z", si: "Sinhala A–Z" };
 
 /** The letter a song is filed under in a script. */
 export function letterOf(song: Song, script: Script): LetterInfo {
