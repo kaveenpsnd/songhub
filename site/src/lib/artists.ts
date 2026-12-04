@@ -2,6 +2,7 @@ import type { Artist, Album, Song } from "./schema";
 import { ROLES, type Role } from "./roles";
 import type { Dataset } from "./data";
 import { dataLang } from "./lang";
+import { artistIndexed, artistIndexedSongCount } from "./indexing";
 
 /** Sinhala name first, English as fallback. */
 export function artistName(artist: Pick<Artist, "name" | "name_si" | "slug">): string {
@@ -47,13 +48,17 @@ export function artistsWithRole(artists: Artist[], role: Role): Artist[] {
     .sort((a, b) => collator.compare(artistName(a), artistName(b)) || a.slug.localeCompare(b.slug));
 }
 
-/** Singers with an indexable hub, most indexable songs first. Never padded. */
-export function topSingers(artists: Artist[], limit: number): Artist[] {
-  return artists
-    .filter((a) => a.hub_indexable && a.roles.includes("singer"))
+/** Singers with an indexed hub, most indexed songs first. Never padded. */
+export function topSingers(
+  data: Pick<Dataset, "artists" | "releases" | "songsById">,
+  limit: number,
+): Artist[] {
+  const count = new Map(data.artists.map((a) => [a.slug, artistIndexedSongCount(a, data)]));
+  return data.artists
+    .filter((a) => a.roles.includes("singer") && artistIndexed(a, data))
     .sort(
       (a, b) =>
-        b.indexable_song_count - a.indexable_song_count ||
+        count.get(b.slug)! - count.get(a.slug)! ||
         new Intl.Collator("si").compare(artistName(a), artistName(b)),
     )
     .slice(0, limit);

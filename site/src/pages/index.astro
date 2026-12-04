@@ -10,9 +10,10 @@ import { groupByLetter, SCRIPT_BASE, SCRIPT_NAME } from "../lib/letters";
 import { ROLE_INFO, ROLES } from "../lib/roles";
 import { featuredSongs } from "../lib/songs";
 
-const { songs, artists } = loadDataset();
-const featured = featuredSongs(songs, 8);
-const singers = topSingers(artists, 9);
+const data = loadDataset();
+const { songs, artists } = data;
+const featured = featuredSongs(data, 8);
+const singers = topSingers(data, 9);
 const lettersSi = groupByLetter(songs, "si");
 const lettersEn = groupByLetter(songs, "en");
 const formatter = new Intl.NumberFormat("en-US");

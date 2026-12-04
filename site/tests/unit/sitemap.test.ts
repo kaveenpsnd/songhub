@@ -76,7 +76,7 @@ describe("breadcrumb JSON-LD", () => {
   });
 
   it("list only indexable songs, with their images", () => {
-    const entries = songEntries(data);
+    const entries = songEntries(data, data.releases.waves[0]);
     const paths = entries.map((e) => e.path);
     expect(paths).toContain("/songs/sanda-eliya/");
     for (const slug of ["sanda-eliya-live", "short-song", "nameless-melody"]) {

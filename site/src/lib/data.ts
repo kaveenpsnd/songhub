@@ -16,6 +16,7 @@ import {
   type Collection,
   type Song,
 } from "./schema";
+import { allReleased, buildDate, loadReleases, wavesFile, type Releases } from "./waves";
 
 export interface Dataset {
   songs: Song[];
@@ -24,6 +25,8 @@ export interface Dataset {
   collections: Collection[];
   songsById: Map<string, Song>;
   artistsById: Map<string, Artist>;
+  /** Which songs are released for indexing (data/waves.json). */
+  releases: Releases;
 }
 
 export class DataError extends Error {
@@ -83,7 +86,11 @@ const idOf = (r: unknown) => {
   return String(rec.slug ?? rec.id ?? "no id");
 };
 
-export function parseDataset(dir: string): Dataset {
+/**
+ * Reads and checks the pipeline output. Without `release`, every indexable song
+ * counts as released (unit tests); builds pass the waves file and date.
+ */
+export function parseDataset(dir: string, release?: { file: string; today: string }): Dataset {
   const songs = parseList(dir, "songs.json", songSchema, idOf);
   const artists = parseList(dir, "artists.json", artistSchema, idOf);
   const albums = parseList(dir, "albums.json", albumSchema, idOf);
@@ -138,13 +145,16 @@ export function parseDataset(dir: string): Dataset {
     }
   }
 
-  return { songs, artists, albums, collections, songsById, artistsById };
+  const releases = release
+    ? loadReleases(release.file, songs, artists, release.today)
+    : allReleased(songs);
+  return { songs, artists, albums, collections, songsById, artistsById, releases };
 }
 
 let cached: Dataset | undefined;
 
 /** The dataset for this build, loaded and checked on first use. */
 export function loadDataset(): Dataset {
-  cached ??= parseDataset(dataDir());
+  cached ??= parseDataset(dataDir(), { file: wavesFile(), today: buildDate() });
   return cached;
 }

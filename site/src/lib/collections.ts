@@ -16,9 +16,6 @@ export function collectionEnglishName(c: Pick<Collection, "name" | "name_si">): 
   return c.name_si && c.name && c.name !== c.name_si ? c.name : undefined;
 }
 
-/** A collection page is indexed when it has at least one indexable song. */
-export const collectionIndexable = (c: Collection) => c.indexable_song_count > 0;
-
 /** Collections sorted by size, largest first, then by English name. */
 export function sortedCollections(collections: Collection[]): Collection[] {
   return [...collections].sort(

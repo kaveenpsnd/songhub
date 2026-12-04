@@ -4,9 +4,11 @@ import PageHeading from "../../components/PageHeading.astro";
 import CollectionCard from "../../components/collections/CollectionCard.astro";
 import { loadDataset } from "../../lib/data";
 import { HOME_CRUMB } from "../../lib/breadcrumbs";
-import { collectionIndexable, sortedCollections } from "../../lib/collections";
+import { sortedCollections } from "../../lib/collections";
+import { collectionIndexed } from "../../lib/indexing";
 
-const { collections } = loadDataset();
+const data = loadDataset();
+const { collections } = data;
 const list = sortedCollections(collections);
 const names = list.flatMap((c) => (c.name ? [c.name] : [])).slice(0, 4);
 ---
@@ -14,7 +16,7 @@ const names = list.flatMap((c) => (c.name ? [c.name] : [])).slice(0, 4);
 <Page
   title="Collections"
   description={`Sinhala song lyrics grouped into collections${names.length ? `: ${names.join(", ")}` : ""}.`}
-  noindex={!collections.some(collectionIndexable)}
+  noindex={!collections.some((c) => collectionIndexed(c, data))}
   crumbs={[HOME_CRUMB, { name: "Collections" }]}
 >
   <PageHeading title="Collections" />

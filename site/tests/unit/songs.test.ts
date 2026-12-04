@@ -2,9 +2,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { parseDataset } from "../../src/lib/data";
 import type { Song } from "../../src/lib/schema";
 import { featuredSongs, singerList, singerNames } from "../../src/lib/songs";
+import { allReleased } from "../../src/lib/waves";
 import { buildFixtureData } from "./helpers";
 
 let songs: Song[];
+const withAll = (list: Song[]) => ({ songs: list, releases: allReleased(list) });
 
 beforeAll(() => {
   songs = parseDataset(buildFixtureData()).songs;
@@ -12,7 +14,7 @@ beforeAll(() => {
 
 describe("featuredSongs", () => {
   it("only picks indexable songs, best first", () => {
-    const featured = featuredSongs(songs, 6);
+    const featured = featuredSongs(withAll(songs), 6);
     expect(featured).toHaveLength(6);
     expect(featured.every((s) => s.index)).toBe(true);
     const scores = featured.map((s) => s.completeness_score);
@@ -20,8 +22,8 @@ describe("featuredSongs", () => {
   });
 
   it("is never padded", () => {
-    expect(featuredSongs(songs.slice(0, 2), 6).length).toBeLessThanOrEqual(2);
-    expect(featuredSongs([], 6)).toEqual([]);
+    expect(featuredSongs(withAll(songs.slice(0, 2)), 6).length).toBeLessThanOrEqual(2);
+    expect(featuredSongs(withAll([]), 6)).toEqual([]);
   });
 });
 

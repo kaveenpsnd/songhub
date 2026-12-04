@@ -1,0 +1,8 @@
+{
+  "waves": [
+    { "name": "wave-1", "songs": { "top": 1000 } },
+    { "name": "wave-2", "songs": { "top": 2000 } },
+    { "name": "wave-3", "songs": { "top": 3000 } },
+    { "name": "wave-4", "songs": { "top": 10000 } }
+  ]
+}

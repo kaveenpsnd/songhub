@@ -1,10 +1,12 @@
 import { dataLang } from "./lang";
 import type { Song } from "./schema";
+import type { Dataset } from "./data";
+import { songIndexed } from "./indexing";
 
-/** Indexable songs with the highest completeness score, best first. Never padded. */
-export function featuredSongs(songs: Song[], limit: number): Song[] {
-  return songs
-    .filter((s) => s.index)
+/** Indexed (released) songs with the highest completeness score, best first. Never padded. */
+export function featuredSongs(data: Pick<Dataset, "songs" | "releases">, limit: number): Song[] {
+  return data.songs
+    .filter((s) => songIndexed(s, data))
     .sort(
       (a, b) =>
         b.completeness_score - a.completeness_score ||

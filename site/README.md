@@ -7,23 +7,26 @@ from the pipeline's JSON in `data/dist/`. Requires Node 22 and Python 3.
 cd site
 npm install
 npm run data:fixture                          # test data: pipeline on tests/fixtures/songs.csv
-SITE_DATA_DIR=.fixture-data npm run dev       # local preview at http://localhost:4321
+export SITE_DATA_DIR=.fixture-data SITE_WAVES_FILE=tests/fixtures/waves.json
+npm run dev                                   # local preview at http://localhost:4321
 ```
 
-Without `SITE_DATA_DIR` the site reads `../data/dist`, the output of a real pipeline run.
+Without `SITE_DATA_DIR` the site reads `../data/dist`, the output of a real pipeline run,
+and without `SITE_WAVES_FILE` it reads the release plan in `../data/waves.json`.
 
 ## Commands
 
-| Command                                 | What it does                                                                                                                         |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run data:fixture`                  | Runs the real pipeline on the fixture CSV into `.fixture-data/`                                                                      |
-| `npm run build`                         | Builds the site into `dist/`                                                                                                         |
-| `npm run check`                         | Type checks (`astro check`)                                                                                                          |
-| `npm run lint` / `npm run format:check` | ESLint and Prettier                                                                                                                  |
-| `npm test`                              | Unit tests (Vitest)                                                                                                                  |
-| `npm run check:pages`                   | Checks every built page: one H1, canonical, `lang="si"`, noindex rules, no placeholder text, no broken internal links, valid JSON-LD |
-| `npm run test:e2e`                      | Playwright smoke tests and screenshots at 390, 768 and 1440px (needs a build)                                                        |
-| `npm run lhci`                          | Lighthouse on mobile (needs a build)                                                                                                 |
+| Command                                 | What it does                                                                                                                                                                                   |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run data:fixture`                  | Runs the real pipeline on the fixture CSV into `.fixture-data/`                                                                                                                                |
+| `npm run build`                         | Builds the site into `dist/`                                                                                                                                                                   |
+| `npm run check`                         | Type checks (`astro check`)                                                                                                                                                                    |
+| `npm run lint` / `npm run format:check` | ESLint and Prettier                                                                                                                                                                            |
+| `npm test`                              | Unit tests (Vitest)                                                                                                                                                                            |
+| `npm run check:pages`                   | Checks every built page: one H1, canonical, `lang="en"`, Sinhala marked `lang="si"`, noindex rules, sitemaps match indexed pages, no placeholder text, no broken internal links, valid JSON-LD |
+| `npm run waves`                         | Prints how many songs each release wave holds and which are released                                                                                                                           |
+| `npm run test:e2e`                      | Playwright smoke tests and screenshots at 390, 768 and 1440px (needs a build)                                                                                                                  |
+| `npm run lhci`                          | Lighthouse on mobile (needs a build)                                                                                                                                                           |
 
 ## Settings
 
@@ -31,6 +34,32 @@ Without `SITE_DATA_DIR` the site reads `../data/dist`, the output of a real pipe
 | ----------- | --------------------------------- | ---------------------- |
 | Live domain | `SITE_URL`, or `astro.config.mjs` | `https://sinduhub.com` |
 | Data folder | `SITE_DATA_DIR`                   | `../data/dist`         |
+| Waves file  | `SITE_WAVES_FILE`                 | `../data/waves.json`   |
+| Build date  | `SITE_RELEASE_DATE`               | today (UTC)            |
+
+## Release waves
+
+Songs reach search engines in waves. `data/waves.json` lists them in order:
+
+```json
+{
+  "waves": [
+    { "name": "wave-1", "release": "2026-12-15", "songs": { "top": 1000 } },
+    {
+      "name": "wave-2",
+      "release": "2027-01-05",
+      "songs": { "singers": ["sunil-perera"], "slugs": ["sanda-eliya"], "top": 2000 }
+    }
+  ]
+}
+```
+
+- `slugs` and `singers` pin those songs to the wave. `top` then fills each wave, in order, with the most complete songs no wave has taken.
+- Only songs the pipeline marks indexable go into waves. A wave with no `release` date is planned but not released.
+- Every page is always built. A song is indexed only once its wave's date has passed on the day the site is built, so a scheduled wave goes live with the first build on or after its date.
+- Singer, album, collection and A–Z pages are indexed only when enough of their songs are released (2 for a singer, 1 for the others).
+- Each released wave gets its own sitemap, `/sitemap-songs-<name>.xml`, dated by the wave's release date. Pages never carry an invented date.
+- A name that matches no song or singer, a song named in two waves, or a missing waves file stops the build.
 
 ## Layout
 

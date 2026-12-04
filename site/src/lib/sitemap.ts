@@ -1,9 +1,17 @@
 import type { Dataset } from "./data";
 import type { Artist } from "./schema";
-import { groupByLetter, letterPath, SCRIPT_BASE, type Script } from "./letters";
+import { groupByLetter, letterPath, pageOf, SCRIPT_BASE, type Script } from "./letters";
 import { ROLE_INFO, ROLES } from "./roles";
 import { absoluteUrl } from "./site";
-import { collectionIndexable } from "./collections";
+import {
+  albumIndexed,
+  artistIndexed,
+  collectionIndexed,
+  listIndexed,
+  releaseDate,
+  songIndexed,
+} from "./indexing";
+import type { Wave } from "./waves";
 import { albumPath, artistPath, collectionPath, COLLECTIONS_PATH, songPath } from "./urls";
 
 export interface SitemapEntry {
@@ -13,18 +21,19 @@ export interface SitemapEntry {
   images?: string[];
 }
 
-/** The newest updated_at among songs, as a date (YYYY-MM-DD). */
-function latest(dates: (string | undefined)[]): string | undefined {
-  const sorted = dates.filter((d): d is string => !!d).sort();
-  return sorted.length ? sorted[sorted.length - 1].slice(0, 10) : undefined;
-}
-
-/** Home, role hubs, A–Z pages in both scripts and album pages. */
 /** The About, Data, Contact, Takedown and Privacy pages (search is noindex). */
 export const SITE_PAGES = ["/about/", "/data/", "/contact/", "/takedown/", "/privacy/"];
 
+/**
+ * Sitemap dates are real release dates: the date of the newest released wave
+ * that added a song to the page. No date is invented when a wave has none.
+ */
+const songsOf = (ids: (string | undefined)[], data: Dataset) =>
+  ids.map((id) => (id ? data.songsById.get(id) : undefined));
+
+/** Home, role hubs, A–Z pages, collections, site pages and album pages that are indexed. */
 export function hubEntries(data: Dataset): SitemapEntry[] {
-  const newest = latest(data.songs.map((s) => s.updated_at));
+  const newest = releaseDate(data.songs, data);
   const entries: SitemapEntry[] = [{ path: "/", lastmod: newest }];
   for (const role of ROLES) {
     if (data.artists.some((a) => a.roles.includes(role))) {
@@ -37,55 +46,64 @@ export function hubEntries(data: Dataset): SitemapEntry[] {
     entries.push({ path: SCRIPT_BASE[script], lastmod: newest });
     for (const group of groups) {
       for (let page = 1; page <= group.pages; page++) {
+        const songs = pageOf(group.songs, page);
+        if (!listIndexed(songs, data)) continue;
         entries.push({
           path: letterPath(script, group.key, page),
-          lastmod: latest(group.songs.map((s) => s.updated_at)),
+          lastmod: releaseDate(songs, data),
         });
       }
     }
   }
-  const collections = data.collections.filter(collectionIndexable);
+  const collections = data.collections.filter((c) => collectionIndexed(c, data));
   if (collections.length) entries.push({ path: COLLECTIONS_PATH, lastmod: newest });
   for (const c of collections) {
     entries.push({
       path: collectionPath(c.slug),
-      lastmod: latest(c.song_ids.map((id) => data.songsById.get(id)?.updated_at)),
+      lastmod: releaseDate(songsOf(c.song_ids, data), data),
     });
   }
   for (const path of SITE_PAGES) entries.push({ path });
-  for (const album of data.albums.filter((a) => a.has_page)) {
+  for (const album of data.albums.filter((a) => albumIndexed(a, data))) {
     entries.push({
       path: albumPath(album.slug),
-      lastmod: latest(album.song_ids.map((id) => data.songsById.get(id)?.updated_at)),
+      lastmod: releaseDate(songsOf(album.song_ids, data), data),
     });
   }
   return entries;
 }
 
-/** Artist pages that are indexable (hub_indexable). */
+/** Artist pages with enough released songs to be indexed. */
 export function artistEntries(data: Dataset): SitemapEntry[] {
   return data.artists
-    .filter((a: Artist) => a.hub_indexable)
+    .filter((a: Artist) => artistIndexed(a, data))
     .map((a) => ({
       path: artistPath(a.slug),
-      lastmod: latest(
-        Object.values(a.song_ids)
-          .flat()
-          .map((id) => data.songsById.get(id ?? "")?.updated_at),
-      ),
+      lastmod: releaseDate(songsOf(Object.values(a.song_ids).flat(), data), data),
     }));
 }
 
-/** Indexable songs, with their image when they have one. */
-export function songEntries(data: Dataset): SitemapEntry[] {
-  return data.songs
-    .filter((s) => s.index)
+/** Released waves that put at least one song in the index, in file order. */
+export function releasedWaves(data: Dataset): Wave[] {
+  return data.releases.waves.filter(
+    (w) => w.released && w.songIds.some((id) => songIndexed(data.songsById.get(id)!, data)),
+  );
+}
+
+/** One released wave's songs, dated by the wave, with their image when they have one. */
+export function songEntries(data: Dataset, wave: Wave): SitemapEntry[] {
+  if (!wave.released) return [];
+  return wave.songIds
+    .flatMap((id) => data.songsById.get(id) ?? [])
+    .filter((s) => songIndexed(s, data))
     .map((s) => ({
       path: songPath(s.slug),
-      lastmod: s.updated_at?.slice(0, 10),
+      lastmod: wave.release,
       ...(s.image ? { images: [s.image.url] } : {}),
     }));
 }
+
+export const songSitemapPath = (wave: Pick<Wave, "name">) => `/sitemap-songs-${wave.name}.xml`;
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -109,5 +127,7 @@ export function sitemapIndexXml(files: string[], site: URL | string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items}\n</sitemapindex>\n`;
 }
 
-/** Child sitemaps. One song sitemap holds up to 50,000 URLs, far above the catalogue. */
-export const SITEMAP_FILES = ["/sitemap-hubs.xml", "/sitemap-artists.xml", "/sitemap-songs.xml"];
+/** Child sitemaps: hubs, artists, then one per released wave (each well under 50,000 URLs). */
+export function sitemapFiles(data: Dataset): string[] {
+  return ["/sitemap-hubs.xml", "/sitemap-artists.xml", ...releasedWaves(data).map(songSitemapPath)];
+}

@@ -16,7 +16,7 @@ Run from `site/` (details in `site/README.md`):
 
 ```
 npm ci && npm run data:fixture
-export SITE_DATA_DIR=.fixture-data
+export SITE_DATA_DIR=.fixture-data SITE_WAVES_FILE=tests/fixtures/waves.json
 npm run check && npm run lint && npm run format:check && npm test
 npm run build && npm run check:pages && npm run test:e2e
 ```

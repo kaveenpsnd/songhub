@@ -10,6 +10,7 @@ import { albumTitle } from "../../lib/seo";
 import type { Album } from "../../lib/schema";
 import { artistPath } from "../../lib/urls";
 import { dataLang } from "../../lib/lang";
+import { albumIndexed } from "../../lib/indexing";
 
 export function getStaticPaths() {
   return loadDataset()
@@ -32,6 +33,7 @@ const songWord = songs.length === 1 ? "song" : "songs";
 
 <Page
   title={albumTitle(album)}
+  noindex={!albumIndexed(album, data)}
   description={`Lyrics of ${songs.length} Sinhala ${songWord} from the album ${album.name}${names ? `, by ${names}` : ""}.`}
   crumbs={[HOME_CRUMB, { name: album.name, lang: albumLang }]}
 >
