@@ -45,7 +45,7 @@ describe("artist helpers", () => {
   });
 
   it("top singers only include indexable hubs, most songs first, never padded", () => {
-    const top = topSingers(data.artists, 50);
+    const top = topSingers(data, 50);
     expect(top.every((a) => a.hub_indexable)).toBe(true);
     expect(top.map((a) => a.slug)).not.toContain("saman-one-song-test");
     expect(top[0].slug).toBe("sihina-prolific-test");

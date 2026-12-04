@@ -30,7 +30,7 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # only used to commit the slug registry back to main
+      contents: write # only used to commit the slug registry back to main
     steps:
       - uses: actions/checkout@v5
         with:

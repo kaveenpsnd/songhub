@@ -1,5 +1,6 @@
 ---
 import { dataLang } from "../../lib/lang";
+import { songIndexed } from "../../lib/indexing";
 import Page from "../../layouts/Page.astro";
 import SongList from "../../components/SongList.astro";
 import Credits from "../../components/song/Credits.astro";
@@ -58,7 +59,7 @@ const listHeading = "mb-3 text-headline-md font-semibold";
 <Page
   fullTitle={songTitle(song)}
   description={songDescription(song)}
-  noindex={!song.index}
+  noindex={!songIndexed(song, data)}
   crumbs={songCrumbs(song)}
   ogImage={song.image?.url}
   ogType="music.song"

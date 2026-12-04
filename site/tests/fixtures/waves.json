@@ -1,0 +1,30 @@
+{
+  "waves": [
+    {
+      "name": "wave-1",
+      "release": "2026-01-01",
+      "songs": {
+        "singers": [
+          "sunil-perera-test"
+        ],
+        "top": 60
+      }
+    },
+    {
+      "name": "wave-2",
+      "release": "2026-06-01",
+      "songs": {
+        "top": 1000
+      }
+    },
+    {
+      "name": "wave-3",
+      "release": "2099-01-01",
+      "songs": {
+        "slugs": [
+          "ra-wessa"
+        ]
+      }
+    }
+  ]
+}

@@ -17,6 +17,7 @@
     "test": "vitest run",
     "check:pages": "node scripts/check-pages.mjs dist",
     "sample:images": "node scripts/sample-images.mjs",
+    "waves": "node --experimental-strip-types --no-warnings scripts/waves-report.ts",
     "test:e2e": "playwright test",
     "lhci": "node scripts/sample-images.mjs && lhci autorun"
   },

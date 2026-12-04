@@ -19,6 +19,7 @@ import { artistDescription, artistTitle } from "../../lib/seo";
 import type { Artist } from "../../lib/schema";
 import { albumPath, artistPath } from "../../lib/urls";
 import { dataLang } from "../../lib/lang";
+import { artistIndexed } from "../../lib/indexing";
 
 export function getStaticPaths() {
   return loadDataset().artists.map((artist) => ({
@@ -49,7 +50,7 @@ const hasAside = people.length > 0 || albums.length > 0;
 <Page
   title={artistTitle(artist)}
   description={artistDescription(artist)}
-  noindex={!artist.hub_indexable}
+  noindex={!artistIndexed(artist, data)}
   crumbs={[
     HOME_CRUMB,
     { name: ROLE_INFO[role].plural, path: ROLE_INFO[role].path },

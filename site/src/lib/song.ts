@@ -4,6 +4,7 @@
  * Each optional part is left out when its data is missing, never filled in.
  */
 import type { Dataset } from "./data";
+import { songIndexed } from "./indexing";
 import type { Album, Person, Song } from "./schema";
 import { artistName } from "./artists";
 import { HOME_CRUMB, type Crumb } from "./breadcrumbs";
@@ -203,10 +204,10 @@ function cluster(song: Song): Set<string> {
   );
 }
 
-/** Up to 6 other indexable songs by the first singer, best first. */
+/** Up to 6 other indexed (released) songs by the first singer, best first. */
 export function moreBySinger(
   song: Song,
-  data: Pick<Dataset, "artistsById" | "songsById">,
+  data: Pick<Dataset, "artistsById" | "songsById" | "releases">,
   limit = 6,
 ): Song[] {
   const singer = firstSinger(song);
@@ -214,21 +215,21 @@ export function moreBySinger(
   const skip = cluster(song);
   return (data.artistsById.get(singer.id)?.song_ids.singer ?? [])
     .flatMap((id) => data.songsById.get(id) ?? [])
-    .filter((s) => s.index && !skip.has(s.id))
+    .filter((s) => songIndexed(s, data) && !skip.has(s.id))
     .slice(0, limit);
 }
 
-/** Related songs: indexable, existing, not this song or its versions, not already in `exclude`. At most 8. */
+/** Related songs: indexed (released), existing, not this song or its versions, not already in `exclude`. At most 8. */
 export function relatedSongs(
   song: Song,
-  data: Pick<Dataset, "songsById">,
+  data: Pick<Dataset, "songsById" | "releases">,
   exclude: Song[] = [],
   limit = 8,
 ): Song[] {
   const skip = new Set([...cluster(song), ...exclude.map((s) => s.id)]);
   return (song.related_song_ids ?? [])
     .flatMap((id) => data.songsById.get(id) ?? [])
-    .filter((s) => s.index && !skip.has(s.id))
+    .filter((s) => songIndexed(s, data) && !skip.has(s.id))
     .slice(0, limit);
 }
 
@@ -314,7 +315,6 @@ export function songJsonLd(song: Song, { site, fullLyrics, albums }: JsonLdOptio
           },
         }
       : {}),
-    ...(song.updated_at ? { dateModified: song.updated_at } : {}),
   };
 }
 

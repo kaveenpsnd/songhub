@@ -20,6 +20,8 @@ defaults:
 env:
   # CI builds from the synthetic fixture CSV, run through the real pipeline.
   SITE_DATA_DIR: .fixture-data
+  # The fixture's own release waves; the real build uses data/waves.json.
+  SITE_WAVES_FILE: tests/fixtures/waves.json
 
 jobs:
   lint:
@@ -77,6 +79,8 @@ jobs:
       - run: npm ci
       - name: Run the pipeline on the fixture CSV
         run: npm run data:fixture
+      - name: Release waves
+        run: npm run waves
       - name: Build
         run: npm run build
       - name: Check built pages
@@ -185,7 +189,8 @@ jobs:
             --slugs "$RUNNER_TEMP/data/slugs.json" --report "$RUNNER_TEMP/data/report.md" \
             --stats "$RUNNER_TEMP/data/stats.json"
       - if: steps.csv.outputs.present == 'true'
-        name: Build and check pages
+        name: Release waves, build and check pages
         env:
           SITE_DATA_DIR: ${{ runner.temp }}/data
-        run: npm run build && npm run check:pages
+          SITE_WAVES_FILE: ../data/waves.json
+        run: npm run waves && npm run build && npm run check:pages
