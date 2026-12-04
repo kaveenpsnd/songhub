@@ -36,6 +36,7 @@ and without `SITE_WAVES_FILE` it reads the release plan in `../data/waves.json`.
 | Data folder | `SITE_DATA_DIR`                   | `../data/dist`         |
 | Waves file  | `SITE_WAVES_FILE`                 | `../data/waves.json`   |
 | Build date  | `SITE_RELEASE_DATE`               | today (UTC)            |
+| Review site | `SITE_STAGING=1`                  | off                    |
 
 ## Release waves
 
@@ -79,3 +80,9 @@ types, unit tests, the fixture build with page checks, Playwright with screensho
 and Lighthouse. Screenshots, the built site and Lighthouse reports can be downloaded
 from each run. If `data/raw/songs.csv` is committed, one more job builds and checks
 the site with the real data.
+
+## Deploy
+
+`.github/workflows/deploy-review.yml` builds the site from the real data and copies it
+to the review site, `https://dev.sinduhub.com`, on every push to `main`. Setting
+`SITE_STAGING=1` makes `robots.txt` disallow every crawler. See `deploy/README.md`.

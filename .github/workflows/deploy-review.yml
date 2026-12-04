@@ -1,0 +1,142 @@
+name: Deploy review site
+
+# Builds the site from the real song data and copies it to the review site,
+# https://dev.sinduhub.com (password-protected, noindex). The real CSV lives on
+# the server, outside the web folder, and is never committed.
+#
+# Needs four repository secrets: VPS_HOST, VPS_USER, VPS_SSH_KEY and
+# VPS_KNOWN_HOSTS. Until they exist, the deploy is skipped, not failed.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-review
+  cancel-in-progress: false
+
+env:
+  REVIEW_URL: https://dev.sinduhub.com
+  # On the server, relative to the deploy user's home folder.
+  REMOTE_CSV: data/songs.csv
+  REMOTE_WEB_ROOT: htdocs/dev.sinduhub.com/
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - id: secrets
+        name: Are the server secrets set?
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          if [ -n "$VPS_HOST" ] && [ -n "$VPS_USER" ] && [ -n "$VPS_SSH_KEY" ] && [ -n "$VPS_KNOWN_HOSTS" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Deploy skipped: add VPS_HOST, VPS_USER, VPS_SSH_KEY and VPS_KNOWN_HOSTS as repository secrets." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - if: steps.secrets.outputs.ready == 'true'
+        uses: actions/checkout@v5
+      - if: steps.secrets.outputs.ready == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - if: steps.secrets.outputs.ready == 'true'
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - if: steps.secrets.outputs.ready == 'true'
+        name: Set up the SSH key
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - if: steps.secrets.outputs.ready == 'true'
+        name: Download the song CSV from the server
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/raw"
+          scp -i ~/.ssh/deploy_key -o BatchMode=yes \
+            "$VPS_USER@$VPS_HOST:$REMOTE_CSV" "$RUNNER_TEMP/raw/songs.csv"
+          echo "CSV: $(wc -l < "$RUNNER_TEMP/raw/songs.csv") lines" >> "$GITHUB_STEP_SUMMARY"
+
+      - if: steps.secrets.outputs.ready == 'true'
+        name: Run the pipeline on the real CSV
+        # A copy of the slug registry, so the committed one is never changed here.
+        run: |
+          mkdir -p "$RUNNER_TEMP/data"
+          cp data/slugs.json "$RUNNER_TEMP/data/slugs.json"
+          python pipeline/build_dataset.py --csv "$RUNNER_TEMP/raw/songs.csv" --out "$RUNNER_TEMP/data" \
+            --slugs "$RUNNER_TEMP/data/slugs.json" --report "$RUNNER_TEMP/data/report.md" \
+            --stats "$RUNNER_TEMP/data/stats.json" --image-base-url "$REVIEW_URL/img/songs/"
+          rm -f "$RUNNER_TEMP/raw/songs.csv"
+
+      - if: steps.secrets.outputs.ready == 'true'
+        name: Build and check pages
+        working-directory: site
+        env:
+          SITE_URL: ${{ env.REVIEW_URL }}
+          SITE_STAGING: "1"
+          SITE_DATA_DIR: ${{ runner.temp }}/data
+          SITE_WAVES_FILE: ../data/waves.json
+        run: |
+          npm ci
+          npm run waves
+          npm run build
+          npm run check:pages
+          echo "Built $(find dist -type f | wc -l) files." >> "$GITHUB_STEP_SUMMARY"
+
+      - if: steps.secrets.outputs.ready == 'true'
+        name: Copy the site to the server
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        # Song images are uploaded to img/songs/ on the server by hand, so they
+        # are never deleted by a deploy.
+        run: |
+          rsync -az --delete --exclude '/img/songs/' \
+            -e "ssh -i $HOME/.ssh/deploy_key -o BatchMode=yes" \
+            site/dist/ "$VPS_USER@$VPS_HOST:$REMOTE_WEB_ROOT"
+
+      - if: steps.secrets.outputs.ready == 'true'
+        name: Check the review site is private and noindex
+        run: |
+          headers="$(curl -sSI --max-time 30 "$REVIEW_URL/")"
+          echo "$headers"
+          status="$(printf '%s' "$headers" | head -n1 | awk '{print $2}')"
+          fail=0
+          if [ "$status" != "401" ]; then
+            echo "::error::$REVIEW_URL/ answered $status without a password. Turn on Basic Auth in CloudPanel."
+            fail=1
+          fi
+          if ! printf '%s' "$headers" | grep -qi '^x-robots-tag: *noindex'; then
+            echo "::error::$REVIEW_URL/ has no X-Robots-Tag noindex header. Add the lines from deploy/nginx-review.conf to the vhost."
+            fail=1
+          fi
+          exit $fail
+
+      - if: always()
+        name: Remove the SSH key
+        run: rm -f ~/.ssh/deploy_key

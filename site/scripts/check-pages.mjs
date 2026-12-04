@@ -20,6 +20,7 @@ const allowMissing = (args.find((a) => a.startsWith("--allow-missing=")) ?? "")
   .filter(Boolean);
 
 const SITE = new URL(process.env.SITE_URL ?? "https://sinduhub.com");
+const STAGING = ["1", "true", "yes"].includes((process.env.SITE_STAGING ?? "").toLowerCase());
 // Song images live in a media folder on the server, outside the build. The
 // deploy pipeline checks that each one exists.
 const SERVED_OUTSIDE_BUILD = ["/img/songs/"];
@@ -194,11 +195,15 @@ for (const file of htmlFiles) {
 
 // Sitemaps arrive with the hub pages. When they exist, check them too.
 const sitemapIndex = path.join(distDir, "sitemap-index.xml");
+const robotsTxt = existsSync(path.join(distDir, "robots.txt"))
+  ? readFileSync(path.join(distDir, "robots.txt"), "utf-8")
+  : "";
+// A staging build (the review site) must keep every crawler out.
+if (STAGING && !/^Disallow: \/$/m.test(robotsTxt)) {
+  report("robots.txt", 'staging build does not say "Disallow: /"');
+}
 if (existsSync(sitemapIndex)) {
-  const robots = existsSync(path.join(distDir, "robots.txt"))
-    ? readFileSync(path.join(distDir, "robots.txt"), "utf-8")
-    : "";
-  if (!robots.includes(new URL("/sitemap-index.xml", SITE).href)) {
+  if (!STAGING && !robotsTxt.includes(new URL("/sitemap-index.xml", SITE).href)) {
     report("robots.txt", "does not point to sitemap-index.xml");
   }
   const locs = (xml) =>
