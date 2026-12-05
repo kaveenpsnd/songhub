@@ -12,7 +12,8 @@ test("full song shows every credit, the fact line and JSON-LD", async ({ page })
     await expect(page.locator(`[data-credit="${label}"]`)).toHaveCount(1);
   }
   await expect(page.locator('[data-credit="Singer"] a')).toHaveCount(2);
-  await expect(page.getByText(/is sung by/)).toBeVisible();
+  await expect(page.getByText(/SinduHub has \d+ songs sung by/)).toBeVisible();
+  await expect(page.getByText(/is sung by/)).toHaveCount(0);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1 })).toHaveAttribute("lang", "si");
   await expect(page.locator(".lyrics-stanza").first()).toHaveAttribute("lang", "si");
@@ -55,7 +56,24 @@ test("song with no singer falls back to the letter breadcrumb", async ({ page })
   await page.goto("/songs/nameless-melody/");
   const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
   await expect(crumbs.getByRole("link", { name: "Sinhala A–Z" })).toBeVisible();
-  await expect(page.getByText(/is sung by/)).toHaveCount(0);
+  await expect(page.getByText(/songs sung by/)).toHaveCount(0);
+});
+
+test("lyrics come straight after the title and the credits after the lyrics", async ({ page }) => {
+  await page.goto("/songs/sanda-eliya/");
+  await expect(page.locator("[data-english-title]")).toHaveText("Sanda Eliya Lyrics");
+  const top = (sel: string) =>
+    page
+      .locator(sel)
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const title = await top("h1");
+  const lyrics = await top("[data-lyrics]");
+  const copy = await top("[data-copy-lyrics]");
+  const credits = await top("[data-credit]");
+  expect(lyrics).toBeGreaterThan(title);
+  expect(copy).toBeGreaterThan(lyrics);
+  expect(credits).toBeGreaterThan(copy);
 });
 
 test("text size buttons change the lyrics and the choice survives a reload", async ({ page }) => {
@@ -87,6 +105,7 @@ test("copy puts the lyrics and the page link on the clipboard", async ({ page, c
   await page.goto("/songs/sanda-eliya/");
   await page.locator("[data-copy-lyrics]").click();
   await expect(page.locator("[data-copy-status]")).toHaveText("Lyrics copied");
+  await expect(page.locator("[data-copy-lyrics]")).toContainText("📋 Copied");
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toMatch(/^නුඹ ගඟ අහස එනවා/);
   expect(text).toContain("\n\n");

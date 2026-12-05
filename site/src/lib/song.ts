@@ -166,32 +166,22 @@ export interface TextPart {
 }
 
 /**
- * The answer-first fact line under the credits, as text parts so Sinhala names
- * are marked up, e.g. "සඳ එළිය is sung by සුනිල් පෙරේරා and නිරෝෂා කුමාරි.
- * SinduHub has 10 songs sung by සුනිල් පෙරේරා." Returns nothing with no singer.
+ * The fact line under the credits, as text parts so Sinhala names are marked
+ * up, e.g. "SinduHub has 10 songs sung by සුනිල් පෙරේරා." Returns nothing with
+ * no singer, or when the first singer has only this one song.
  */
 export function factLine(song: Song, data: Pick<Dataset, "artistsById">): TextPart[] | undefined {
   const singer = firstSinger(song);
   if (!singer) return undefined;
-  const { main, mainLang } = songTitles(song);
-  const names = (song.singers ?? []).map(personName);
-  const parts: TextPart[] = [{ text: main, lang: mainLang }, { text: " is sung by " }];
-  names.forEach((n, i) => {
-    if (i > 0) parts.push({ text: i === names.length - 1 ? " and " : ", " });
-    parts.push({ text: n.name, lang: n.lang });
-  });
-  parts.push({ text: "." });
   const artist = data.artistsById.get(singer.id);
   const count = artist?.song_ids.singer?.length ?? 0;
-  if (artist && count > 1) {
-    const name = artistName(artist);
-    parts.push(
-      { text: ` ${SITE_NAME} has ${count} songs sung by ` },
-      { text: name, lang: dataLang(name) },
-      { text: "." },
-    );
-  }
-  return parts;
+  if (!artist || count < 2) return undefined;
+  const name = artistName(artist);
+  return [
+    { text: `${SITE_NAME} has ${count} songs sung by ` },
+    { text: name, lang: dataLang(name) },
+    { text: "." },
+  ];
 }
 
 /** The fact line as plain text (for tests and descriptions). */

@@ -123,13 +123,13 @@ describe("songCredits", () => {
 });
 
 describe("factLine", () => {
-  it("names every singer and the first singer's song count", () => {
+  it("gives only the first singer's song count", () => {
     const parts = factLine(bySlug("sanda-eliya"), data)!;
     const line = factText(parts);
-    expect(line).toMatch(/^සඳ එළිය is sung by සුනිල් පෙරේරා ටෙස්ට් and නිරෝෂා කුමාරි ටෙස්ට්\./);
-    expect(line).toMatch(/SinduHub has \d+ songs? sung by සුනිල් පෙරේරා ටෙස්ට්\.$/);
-    expect(parts.find((p) => p.text === "සඳ එළිය")?.lang).toBe("si");
-    expect(parts.find((p) => p.text.includes("is sung by"))?.lang).toBeUndefined();
+    expect(line).toMatch(/^SinduHub has \d+ songs sung by සුනිල් පෙරේරා ටෙස්ට්\.$/);
+    expect(line).not.toContain("is sung by");
+    expect(parts.find((p) => p.text === "සුනිල් පෙරේරා ටෙස්ට්")?.lang).toBe("si");
+    expect(parts[0].lang).toBeUndefined();
   });
 
   it("is missing for a song with no singer", () => {
