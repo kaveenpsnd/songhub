@@ -9,6 +9,7 @@ import ReadingPill from "../../components/song/ReadingPill.astro";
 import SongImage from "../../components/song/SongImage.astro";
 import YouTube from "../../components/song/YouTube.astro";
 import Actions from "../../components/song/Actions.astro";
+import CopyLyrics from "../../components/song/CopyLyrics.astro";
 import { LYRICS_MODE } from "../../config";
 import { loadDataset } from "../../lib/data";
 import type { Song } from "../../lib/schema";
@@ -54,6 +55,7 @@ const searchBody = main_ ? {} : { "data-pagefind-body": "" };
 const singerLine = (song.singers ?? []).map((p) => personName(p).name).join(", ");
 const jsonLd = JSON.stringify(songJsonLd(song, { site, fullLyrics, albums: data.albums }));
 const listHeading = "mb-3 text-headline-md font-semibold";
+const credits = songCredits(song, data.albums);
 ---
 
 <Page
@@ -75,33 +77,46 @@ const listHeading = "mb-3 text-headline-md font-semibold";
           {main}
         </h1>
         {english && (
-          <p class="mt-1 text-title-lg text-on-surface-variant" lang={dataLang(english)}>
-            {english}
+          <p class="mt-1 text-title-lg text-on-surface-variant" data-english-title>
+            <span lang={dataLang(english)}>{english}</span>
+            <span data-pagefind-ignore> Lyrics</span>
           </p>
         )}
-
-        <Credits rows={songCredits(song, data.albums)} />
       </div>
       <div hidden>
         <span data-pagefind-meta="type">song</span>
         {english && <span data-pagefind-meta="title_en">{english}</span>}
         {singerLine && <span data-pagefind-meta="singers">{singerLine}</span>}
       </div>
-      {fact && (
-        <p class="mt-4 text-body-md text-on-surface-variant">
-          {fact.map((part) => (part.lang ? <span lang={part.lang}>{part.text}</span> : part.text))}
-        </p>
-      )}
 
       {shown.length > 0 && (
         <div data-lyrics-block>
           <Lyrics stanzas={shown} excerpt={!fullLyrics} />
+          <CopyLyrics />
           <ReadingPill />
         </div>
       )}
 
       {song.image && <SongImage image={song.image} title={main} slug={song.slug} />}
       {song.youtube && <YouTube id={song.youtube.id} title={main} />}
+
+      {(credits.length > 0 || fact) && (
+        <section aria-labelledby="credits" class="mt-10">
+          <h2 id="credits" class={listHeading}>
+            Credits
+          </h2>
+          <div data-song-credits {...searchBody}>
+            <Credits rows={credits} />
+          </div>
+          {fact && (
+            <p class="mt-4 text-body-md text-on-surface-variant">
+              {fact.map((part) =>
+                part.lang ? <span lang={part.lang}>{part.text}</span> : part.text,
+              )}
+            </p>
+          )}
+        </section>
+      )}
 
       {main_ && (
         <div class="mt-10 rounded-md border border-outline-variant bg-surface-container-low px-4 py-2 text-body-md">
@@ -149,11 +164,7 @@ const listHeading = "mb-3 text-headline-md font-semibold";
     )}
 
     <div class="[grid-area:actions] mt-12 min-w-0 max-w-reading">
-      <Actions
-        slug={song.slug}
-        suggestCredit={!song.lyricist || !song.composer}
-        hasLyrics={shown.length > 0}
-      />
+      <Actions slug={song.slug} suggestCredit={!song.lyricist || !song.composer} />
     </div>
   </div>
 </Page>
