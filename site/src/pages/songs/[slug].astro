@@ -9,7 +9,6 @@ import ReadingPill from "../../components/song/ReadingPill.astro";
 import SongImage from "../../components/song/SongImage.astro";
 import YouTube from "../../components/song/YouTube.astro";
 import Actions from "../../components/song/Actions.astro";
-import CopyLyrics from "../../components/song/CopyLyrics.astro";
 import { LYRICS_MODE } from "../../config";
 import { loadDataset } from "../../lib/data";
 import type { Song } from "../../lib/schema";
@@ -56,6 +55,7 @@ const singerLine = (song.singers ?? []).map((p) => personName(p).name).join(", "
 const jsonLd = JSON.stringify(songJsonLd(song, { site, fullLyrics, albums: data.albums }));
 const listHeading = "mb-3 text-headline-md font-semibold";
 const credits = songCredits(song, data.albums);
+const singerPage = credits.find((r) => r.role === "singer")?.people[0]?.path;
 ---
 
 <Page
@@ -92,13 +92,9 @@ const credits = songCredits(song, data.albums);
       {shown.length > 0 && (
         <div data-lyrics-block>
           <Lyrics stanzas={shown} excerpt={!fullLyrics} />
-          <CopyLyrics />
           <ReadingPill />
         </div>
       )}
-
-      {song.image && <SongImage image={song.image} title={main} slug={song.slug} />}
-      {song.youtube && <YouTube id={song.youtube.id} title={main} />}
 
       {(credits.length > 0 || fact) && (
         <section aria-labelledby="credits" class="mt-10">
@@ -117,6 +113,9 @@ const credits = songCredits(song, data.albums);
           )}
         </section>
       )}
+
+      {song.image && <SongImage image={song.image} title={main} slug={song.slug} />}
+      {song.youtube && <YouTube id={song.youtube.id} title={main} />}
 
       {main_ && (
         <div class="mt-10 rounded-md border border-outline-variant bg-surface-container-low px-4 py-2 text-body-md">
@@ -141,17 +140,8 @@ const credits = songCredits(song, data.albums);
       )}
     </article>
 
-    {(moreBy.length > 0 || related.length > 0) && (
+    {related.length > 0 && (
       <aside class="[grid-area:aside] mt-12 flex min-w-0 max-w-reading flex-col gap-10 lg:sticky lg:top-6 lg:mt-0 lg:max-w-none lg:self-start">
-        {moreBy.length > 0 && firstSinger && (
-          <section aria-labelledby="more-by">
-            <h2 id="more-by" class={listHeading}>
-              More by{" "}
-              <span lang={personName(firstSinger).lang}>{personName(firstSinger).name}</span>
-            </h2>
-            <SongList songs={moreBy} excludeSingerId={firstSinger.id} />
-          </section>
-        )}
         {related.length > 0 && (
           <section aria-labelledby="related">
             <h2 id="related" class={listHeading}>
@@ -163,7 +153,24 @@ const credits = songCredits(song, data.albums);
       </aside>
     )}
 
-    <div class="[grid-area:actions] mt-12 min-w-0 max-w-reading">
+    <div class="[grid-area:actions] mt-12 flex min-w-0 max-w-reading flex-col gap-12">
+      {moreBy.length > 0 && firstSinger && (
+        <section aria-labelledby="more-by">
+          <h2 id="more-by" class={listHeading}>
+            More by <span lang={personName(firstSinger).lang}>{personName(firstSinger).name}</span>
+          </h2>
+          <SongList songs={moreBy} excludeSingerId={firstSinger.id} />
+          {singerPage && (
+            <a
+              href={singerPage}
+              class="transition-state -mx-2 mt-2 inline-flex min-h-11 items-center rounded-md px-2 text-label-lg text-primary underline-offset-4 hover:underline"
+            >
+              See all songs by&nbsp;
+              <span lang={personName(firstSinger).lang}>{personName(firstSinger).name}</span>
+            </a>
+          )}
+        </section>
+      )}
       <Actions slug={song.slug} suggestCredit={!song.lyricist || !song.composer} />
     </div>
   </div>
