@@ -55,6 +55,7 @@ const searchBody = main_ ? {} : { "data-pagefind-body": "" };
 const singerLine = (song.singers ?? []).map((p) => personName(p).name).join(", ");
 const jsonLd = JSON.stringify(songJsonLd(song, { site, fullLyrics, albums: data.albums }));
 const listHeading = "mb-3 text-headline-md font-semibold";
+const credits = songCredits(song, data.albums);
 ---
 
 <Page
@@ -99,13 +100,22 @@ const listHeading = "mb-3 text-headline-md font-semibold";
       {song.image && <SongImage image={song.image} title={main} slug={song.slug} />}
       {song.youtube && <YouTube id={song.youtube.id} title={main} />}
 
-      <div class="mt-5" data-song-credits {...searchBody}>
-        <Credits rows={songCredits(song, data.albums)} />
-      </div>
-      {fact && (
-        <p class="mt-4 text-body-md text-on-surface-variant">
-          {fact.map((part) => (part.lang ? <span lang={part.lang}>{part.text}</span> : part.text))}
-        </p>
+      {(credits.length > 0 || fact) && (
+        <section aria-labelledby="credits" class="mt-10">
+          <h2 id="credits" class={listHeading}>
+            Credits
+          </h2>
+          <div data-song-credits {...searchBody}>
+            <Credits rows={credits} />
+          </div>
+          {fact && (
+            <p class="mt-4 text-body-md text-on-surface-variant">
+              {fact.map((part) =>
+                part.lang ? <span lang={part.lang}>{part.text}</span> : part.text,
+              )}
+            </p>
+          )}
+        </section>
       )}
 
       {main_ && (

@@ -9,7 +9,7 @@ const { rows } = Astro.props;
 ---
 
 {rows.length > 0 && (
-  <dl class="mt-5 flex flex-col gap-2">
+  <dl class="flex flex-col gap-2">
     {rows.map((row) => (
       <div class="flex flex-wrap items-start gap-x-2 gap-y-1" data-credit={row.label}>
         <dt
