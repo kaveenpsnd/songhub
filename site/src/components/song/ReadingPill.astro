@@ -22,6 +22,46 @@
     <span class="mx-1 h-6 w-px bg-outline-variant" aria-hidden="true"></span>
     <button
       type="button"
+      data-copy-lyrics
+      aria-label="Copy lyrics"
+      title="Copy lyrics"
+      class="tap transition-state rounded-full text-on-surface hover:bg-surface-container"
+    >
+      <svg class="size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-copy-icon>
+        <rect
+          x="8"
+          y="8"
+          width="12"
+          height="13"
+          rx="2"
+          stroke="currentColor"
+          stroke-width="1.8"
+        ></rect>
+        <path
+          d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        ></path>
+      </svg>
+      <svg
+        class="hidden size-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        data-copied-icon
+      >
+        <path
+          d="M5 12.5l4.5 4.5L19 7.5"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ></path>
+      </svg>
+    </button>
+    <button
+      type="button"
       data-share
       aria-label="Share"
       class="tap transition-state rounded-full text-on-surface hover:bg-surface-container"
@@ -69,6 +109,31 @@
     });
   }
   syncButtons();
+
+  const copyButton = document.querySelector<HTMLButtonElement>("[data-copy-lyrics]");
+  let copyReset: number | undefined;
+  copyButton?.addEventListener("click", async () => {
+    const lyrics = document.querySelector<HTMLElement>("[data-lyrics]");
+    if (!lyrics) return;
+    const text = [...lyrics.querySelectorAll<HTMLElement>(".lyrics-stanza")]
+      .map((p) => p.innerText.trim())
+      .join("\n\n");
+    const copyIcon = copyButton.querySelector("[data-copy-icon]");
+    const copiedIcon = copyButton.querySelector("[data-copied-icon]");
+    try {
+      await navigator.clipboard.writeText(`${text}\n\n${location.href}`);
+      if (status) status.textContent = "Lyrics copied";
+      copyIcon?.classList.add("hidden");
+      copiedIcon?.classList.remove("hidden");
+      window.clearTimeout(copyReset);
+      copyReset = window.setTimeout(() => {
+        copyIcon?.classList.remove("hidden");
+        copiedIcon?.classList.add("hidden");
+      }, 2000);
+    } catch {
+      if (status) status.textContent = "Could not copy";
+    }
+  });
 
   document.querySelector("[data-share]")?.addEventListener("click", async () => {
     const data = { title: document.title, url: location.href };

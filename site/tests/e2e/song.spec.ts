@@ -59,7 +59,7 @@ test("song with no singer falls back to the letter breadcrumb", async ({ page })
   await expect(page.getByText(/songs sung by/)).toHaveCount(0);
 });
 
-test("lyrics come straight after the title and the credits after the lyrics", async ({ page }) => {
+test("song page order: title, lyrics, credits, media, more by, actions", async ({ page }) => {
   await page.goto("/songs/sanda-eliya/");
   await expect(page.locator("[data-english-title]")).toHaveText("Sanda Eliya Lyrics");
   const top = (sel: string) =>
@@ -67,13 +67,20 @@ test("lyrics come straight after the title and the credits after the lyrics", as
       .locator(sel)
       .first()
       .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-  const title = await top("h1");
-  const lyrics = await top("[data-lyrics]");
-  const copy = await top("[data-copy-lyrics]");
-  const credits = await top("[data-credit]");
-  expect(lyrics).toBeGreaterThan(title);
-  expect(copy).toBeGreaterThan(lyrics);
-  expect(credits).toBeGreaterThan(copy);
+  const order = [
+    "h1",
+    "[data-lyrics]",
+    "[data-credit]",
+    "main figure",
+    "#more-by",
+    "[data-copyright-note]",
+  ];
+  const tops = [];
+  for (const sel of order) tops.push(await top(sel));
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  await expect(page.getByRole("link", { name: /See all songs by/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Takedown requests" }).first()).toBeVisible();
+  await expect(page.locator("[data-copyright-note]")).toContainText("claims no ownership");
 });
 
 test("text size buttons change the lyrics and the choice survives a reload", async ({ page }) => {
@@ -104,8 +111,8 @@ test("copy puts the lyrics and the page link on the clipboard", async ({ page, c
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/songs/sanda-eliya/");
   await page.locator("[data-copy-lyrics]").click();
-  await expect(page.locator("[data-copy-status]")).toHaveText("Lyrics copied");
-  await expect(page.locator("[data-copy-lyrics]")).toContainText("📋 Copied");
+  await expect(page.locator("[data-pill-status]")).toHaveText("Lyrics copied");
+  await expect(page.locator("[data-copy-lyrics] [data-copied-icon]")).toBeVisible();
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toMatch(/^නුඹ ගඟ අහස එනවා/);
   expect(text).toContain("\n\n");
