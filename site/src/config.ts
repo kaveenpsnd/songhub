@@ -27,3 +27,13 @@ export const DEFAULT_IMAGE_SIZE = { width: 1080, height: 1350 };
  * page shows only the email link.
  */
 export const FORMSPREE_FORM_ID = "";
+
+/**
+ * Social media profiles shown in the footer. Fill in a full https:// URL to
+ * show that icon; an empty value leaves the icon out.
+ */
+export const SOCIAL_LINKS: { facebook: string; instagram: string; linkedin: string } = {
+  facebook: "",
+  instagram: "",
+  linkedin: "",
+};

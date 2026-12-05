@@ -51,6 +51,14 @@ describe("design tokens match DESIGN.md", () => {
     expect(cssVars(':root:not([data-theme="light"])')).toEqual(dark);
   });
 
+  it("footer bar colours, the same in both themes", () => {
+    for (const name of ["footer-bar", "on-footer-bar", "on-footer-bar-variant"]) {
+      const value = design.match(new RegExp(`\\n  ${name}: "(#[0-9A-Fa-f]{6})"`))?.[1];
+      expect(value, name).toBeDefined();
+      expect(css).toContain(`--${name}: ${value?.toLowerCase()};`);
+    }
+  });
+
   it("body text is 17px and credits 15px", () => {
     expect(css).toContain("--text-body-md: 17px");
     expect(css).toContain("--text-body-sm: 15px");

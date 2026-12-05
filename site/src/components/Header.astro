@@ -1,42 +1,144 @@
 ---
+import Logo from "./Logo.astro";
 import ThemeToggle from "./ThemeToggle.astro";
-import SearchForm from "./search/SearchForm.astro";
-import { SITE_NAME } from "../lib/site";
+import SearchPanel from "./search/SearchPanel.astro";
+import { BROWSE_NAV, MAIN_NAV, isCurrent } from "../lib/nav";
 
 interface Props {
+  /** Leave the search buttons out (the search page has its own box). */
   hideSearch?: boolean;
 }
 const { hideSearch = false } = Astro.props;
+const pathname = Astro.url.pathname;
+const iconButton = "tap transition-state rounded-full text-on-surface hover:bg-surface-container";
 ---
 
 <header class="border-b border-outline-variant bg-surface">
-  <div class="mx-auto flex max-w-page items-center justify-between gap-2 px-5 py-1">
-    <a
-      href="/"
-      class="tap transition-state -ml-2 rounded-md px-2 text-[24px] leading-none font-bold tracking-tight text-primary"
-      lang="en"
-      translate="no"
-    >
-      {SITE_NAME}
-    </a>
-    <nav aria-label="Site tools" class="flex min-w-0 items-center gap-1">
-      {!hideSearch && <SearchForm size="compact" id="header-search" class="hidden w-64 md:flex" />}
-      <a
-        href="/search/"
-        aria-label="Search"
-        class="tap transition-state rounded-full text-on-surface hover:bg-surface-container md:hidden"
-      >
-        <svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"></circle>
-          <path
-            d="m16 16 4 4"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-          ></path>
-        </svg>
-      </a>
-      <ThemeToggle />
+  <div class="mx-auto flex max-w-page items-center gap-1 px-5 py-2">
+    <Logo height={40} priority class="mr-auto lg:mr-6" />
+    <nav aria-label="Main" class="mr-auto hidden lg:block">
+      <ul class="flex items-center">
+        {MAIN_NAV.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              aria-current={isCurrent(link, pathname) ? "page" : undefined}
+              class="tap transition-state rounded-md px-3 text-label-lg font-medium text-on-surface hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
     </nav>
+    {!hideSearch && (
+      <>
+        <a
+          href="/search/"
+          data-search-open
+          aria-haspopup="dialog"
+          class="transition-state mr-1 hidden h-11 w-72 items-center gap-2 rounded-full border border-outline-variant bg-surface-container-low px-4 text-body-md text-on-surface-variant hover:border-primary md:flex"
+        >
+          <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8" />
+            <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <span class="truncate">Search songs and artists</span>
+        </a>
+        <a
+          href="/search/"
+          data-search-open
+          aria-haspopup="dialog"
+          aria-label="Search"
+          class:list={[iconButton, "md:hidden"]}
+        >
+          <svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8" />
+            <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </a>
+      </>
+    )}
+    <ThemeToggle />
+    <a
+      href="#footer-nav"
+      data-menu-open
+      aria-haspopup="dialog"
+      aria-label="Menu"
+      class:list={[iconButton, "lg:hidden"]}
+    >
+      <svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M4 7h16M4 12h16M4 17h16"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </svg>
+    </a>
   </div>
 </header>
+
+<dialog class="full-panel" aria-label="Menu" data-menu>
+  <div class="mx-auto flex max-w-page items-center gap-1 px-5 py-2">
+    <Logo height={40} class="mr-auto" />
+    <button type="button" aria-label="Close menu" class={iconButton} data-menu-close autofocus>
+      <svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="m6 6 12 12M18 6 6 18"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+  </div>
+  <nav aria-label="Menu" class="mx-auto max-w-page px-5 pt-4 pb-10">
+    <ul>
+      {MAIN_NAV.map((link) => (
+        <li class="border-b border-outline-variant">
+          <a
+            href={link.href}
+            aria-current={isCurrent(link, pathname) ? "page" : undefined}
+            class="transition-state flex min-h-14 items-center text-headline-md font-semibold text-on-surface hover:text-primary aria-[current=page]:text-primary"
+          >
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <ul class="mt-6 flex flex-wrap gap-2">
+      {BROWSE_NAV.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            class="tap transition-state rounded-full border border-outline-variant px-5 text-label-lg text-on-surface hover:border-primary hover:text-primary"
+          >
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</dialog>
+
+{!hideSearch && <SearchPanel />}
+
+<script>
+  import { openPanel } from "../lib/panel";
+
+  // The menu link falls back to the footer links without JavaScript.
+  const menu = document.querySelector<HTMLDialogElement>("[data-menu]");
+  for (const open of document.querySelectorAll<HTMLElement>("[data-menu-open]")) {
+    open.addEventListener("click", (event) => {
+      if (!menu) return;
+      event.preventDefault();
+      openPanel(menu);
+    });
+  }
+  menu?.querySelector("[data-menu-close]")?.addEventListener("click", () => menu.close());
+  // Close the menu if the window grows to the width that shows the full menu.
+  window.matchMedia("(min-width: 64rem)").addEventListener("change", (event) => {
+    if (event.matches) menu?.close();
+  });
+</script>

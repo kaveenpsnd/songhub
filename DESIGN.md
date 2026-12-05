@@ -15,6 +15,10 @@ The palette pairs warm parchment (`#FAF7F2`) and deep ink (`#1F1B16`) in light m
 colors:
   kandyan-maroon: "#8C2232"
   saffron-gold: "#E8B055"
+  # The footer's bottom bar, the same in both themes.
+  footer-bar: "#36101A"
+  on-footer-bar: "#F6EEE4"
+  on-footer-bar-variant: "#DCCBC2"
   light:
     primary: "#8C2232"
     on-primary: "#FFFFFF"
@@ -197,7 +201,8 @@ Each row appears only when its field exists. Singers-only songs show a single-li
 
 The site is built from a small set of components, all styled from the tokens above:
 
-- **Header**: wordmark, search, theme toggle. The home page leaves out the header search at tablet and desktop widths because its own search box sits at the top.
+- **Header**: the SinduHub logo (linked home, 40px tall), the main menu (Singers, Composers, Lyricists, Collections), a search bar and the theme toggle. Below 1024px the menu moves behind a hamburger button that opens a full-screen menu panel; below 768px the search bar becomes a search icon. The current section's menu link is marked with `aria-current="page"`.
+- **Search panel**: the header search opens a full-screen search panel at every width, with the box focused and results shown as you type. Esc, the Close button or the phone's back gesture closes it. Without JavaScript the header search links to the `/search/` page, and the menu button jumps to the footer links. The search page itself leaves the header search out.
 - **Breadcrumb**: Home › Singers › {singer} › {song}. Links meet the 44px tap target.
 - **Title block**: Sinhala H1 in `display-lg` / `display-lg-mobile`, English title on its own line below in `on-surface-variant`.
 - **Credit chips**: pill-shaped, `surface-container` background, linked to the artist or album page.
@@ -207,7 +212,7 @@ The site is built from a small set of components, all styled from the tokens abo
 - **Song row**: Sinhala title over English title, singer in `body-sm`, hairline separator.
 - **Card**: `surface-container-low`, `1px outline-variant` border, `12px` corners. Used for related songs, artist cards and the image download card.
 - **YouTube box**: reserved 16:9 area that loads the player only when tapped.
-- **Footer**: site links, Data, Contact, Takedown and Privacy, plus the source and ODbL credit.
+- **Footer**: the logo with a one-line description and the social media icons (Facebook, Instagram, LinkedIn; each shows only when its URL is set in `site/src/config.ts`), then two link columns: Browse (the main menu and the A–Z lists) and SinduHub (About, Contact, Takedown requests, Privacy policy, Disclaimer). Below them a `footer-bar` strip carries the source and ODbL credit and "© {year} SinduHub". The Data page is not in the footer; it stays reachable from the About page and is `noindex`.
 
 ## Implementation Rules
 

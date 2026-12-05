@@ -1,0 +1,28 @@
+---
+import { SITE_NAME } from "../lib/site";
+
+// The SinduHub logo, linked to the home page. The file is 289 × 120.
+interface Props {
+  /** Shown height in pixels; the width follows the logo's shape. */
+  height: number;
+  /** The header logo loads first; the footer one waits until it is near. */
+  priority?: boolean;
+  class?: string;
+}
+
+const { height, priority = false, class: className } = Astro.props;
+const width = Math.round((height * 289) / 120);
+---
+
+<a href="/" class:list={["tap transition-state shrink-0 rounded-md hover:opacity-90", className]}>
+  <img
+    src="/images/sinduhub-logo.webp"
+    alt={SITE_NAME}
+    width={width}
+    height={height}
+    loading={priority ? "eager" : "lazy"}
+    fetchpriority={priority ? "high" : undefined}
+    decoding="async"
+    class="block"
+  />
+</a>

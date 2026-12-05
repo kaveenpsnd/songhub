@@ -1,0 +1,111 @@
+---
+// Full-screen search, opened from the header on every screen size. Without
+// JavaScript the header search links go to the /search/ page instead.
+---
+
+<dialog class="full-panel" aria-label="Search" data-search-panel>
+  <div class="border-b border-outline-variant">
+    <form
+      action="/search/"
+      method="get"
+      role="search"
+      class="mx-auto flex max-w-reading items-center gap-2 px-5 py-3"
+      data-search-panel-form
+    >
+      <label for="panel-search" class="sr-only">
+        Search songs and artists
+      </label>
+      <div class="relative flex min-w-0 flex-1 items-center">
+        <svg
+          class="pointer-events-none absolute left-4 size-5 text-on-surface-variant"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"></circle>
+          <path
+            d="m16 16 4 4"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          ></path>
+        </svg>
+        <input
+          id="panel-search"
+          name="q"
+          type="search"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          placeholder="Song or artist"
+          autofocus
+          class="transition-state h-13 w-full min-w-0 rounded-full border border-outline-variant bg-surface-container-low pr-4 pl-11 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary"
+        />
+      </div>
+      <button
+        type="button"
+        class="tap transition-state -mr-2 shrink-0 rounded-md px-2 text-label-lg font-medium text-primary hover:underline"
+        data-search-panel-close
+      >
+        Close
+      </button>
+    </form>
+  </div>
+  <div class="mx-auto max-w-reading px-5 pt-4 pb-12">
+    <p class="text-body-sm text-on-surface-variant" aria-live="polite" data-panel-status>
+      Type a song title, singer or lyricist, in Sinhala or English letters.
+    </p>
+    <ul class="mt-2" data-panel-results></ul>
+    <button
+      type="button"
+      hidden
+      class="tap transition-state mt-4 -ml-2 rounded-md px-2 text-label-lg text-primary underline-offset-4 hover:underline"
+      data-panel-more
+    >
+      More results
+    </button>
+  </div>
+</dialog>
+
+<script>
+  import { openPanel } from "../../lib/panel";
+  import { createSearch, preloadSearch } from "../../lib/search-client";
+
+  const HINT = "Type a song title, singer or lyricist, in Sinhala or English letters.";
+  const panel = document.querySelector<HTMLDialogElement>("[data-search-panel]");
+  const input = panel?.querySelector<HTMLInputElement>("#panel-search");
+  const list = panel?.querySelector<HTMLUListElement>("[data-panel-results]");
+  const status = panel?.querySelector<HTMLElement>("[data-panel-status]");
+  const more = panel?.querySelector<HTMLButtonElement>("[data-panel-more]");
+
+  if (panel && input && list && status && more) {
+    const search = createSearch({ list, status, more });
+    const run = (q: string) => {
+      if (q.trim()) search(q);
+      else {
+        search("");
+        status.textContent = HINT;
+      }
+    };
+
+    for (const open of document.querySelectorAll<HTMLElement>("[data-search-open]")) {
+      open.addEventListener("click", (event) => {
+        event.preventDefault();
+        preloadSearch();
+        openPanel(panel);
+        input.select();
+      });
+    }
+    panel.querySelector("[data-search-panel-close]")?.addEventListener("click", () => {
+      panel.close();
+    });
+    input.addEventListener("input", () => run(input.value));
+    input.form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      // Enter closes the phone keyboard so the results can be seen.
+      input.blur();
+      run(input.value);
+    });
+  }
+</script>

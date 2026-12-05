@@ -4,13 +4,16 @@ import { ODBL_URL, SOURCE_CREDIT } from "../config";
 // The ODbL credit for the song data, shown in the footer.
 interface Props {
   class?: string;
+  /** "bar" for the footer's dark bar. */
+  tone?: "default" | "bar";
 }
-const { class: className } = Astro.props;
-const link = "inline-flex min-h-11 items-center underline underline-offset-2";
+const { class: className, tone = "default" } = Astro.props;
+// Inline so the sentence wraps as text; the padding gives a 44px-tall hit area.
+const link = "py-[13px] underline underline-offset-2";
 ---
 
 <!-- prettier-ignore -->
-<p class:list={["text-label-sm text-on-surface-variant", className]}>
+<p class:list={["text-label-sm", tone === "bar" ? "text-on-footer-bar-variant" : "text-on-surface-variant", className]}>
   {SOURCE_CREDIT.name ? (
     <>Song data from {SOURCE_CREDIT.url ? <a href={SOURCE_CREDIT.url} class={link}>{SOURCE_CREDIT.name}</a> : SOURCE_CREDIT.name}, used under the </>
   ) : (
