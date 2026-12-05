@@ -31,12 +31,13 @@ describe("sitemaps", () => {
     expect(paths).toContain("/collections/stage-drama-songs/");
   });
 
-  it("include the site pages but not search", () => {
+  it("include the site pages but not search or data", () => {
     const paths = hubEntries(data).map((e) => e.path);
-    for (const p of ["/about/", "/data/", "/contact/", "/takedown/", "/privacy/"]) {
+    for (const p of ["/about/", "/contact/", "/takedown/", "/privacy/", "/disclaimer/"]) {
       expect(paths).toContain(p);
     }
     expect(paths).not.toContain("/search/");
+    expect(paths).not.toContain("/data/");
   });
 
   it("include every A–Z page, page 2 included, and no duplicates", () => {

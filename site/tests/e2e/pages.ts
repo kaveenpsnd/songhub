@@ -31,6 +31,7 @@ export const PAGES = [
   { name: "data", path: "/data/" },
   { name: "contact", path: "/contact/?topic=correction&song=sanda-eliya" },
   { name: "privacy", path: "/privacy/" },
+  { name: "disclaimer", path: "/disclaimer/" },
   { name: "takedown", path: "/takedown/" },
   { name: "404", path: "/no-such-page/" },
 ] as const;

@@ -49,11 +49,21 @@ test("footer links reach every site page", async ({ page }) => {
   const footer = page.locator("footer");
   for (const [name, path] of [
     ["About", "/about/"],
-    ["Data", "/data/"],
     ["Contact", "/contact/"],
     ["Takedown requests", "/takedown/"],
-    ["Privacy", "/privacy/"],
+    ["Privacy policy", "/privacy/"],
+    ["Disclaimer", "/disclaimer/"],
   ]) {
     await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", path);
   }
+  await expect(footer.getByRole("link", { name: "Data", exact: true })).toHaveCount(0);
+  await expect(footer).toContainText(`© ${new Date().getFullYear()} SinduHub`);
+});
+
+test("data page is noindex and out of the sitemap", async ({ page, request }) => {
+  await page.goto("/data/");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, follow");
+  const hubs = await (await request.get("/sitemap-hubs.xml")).text();
+  expect(hubs).not.toContain("/data/");
+  expect(hubs).toContain("/disclaimer/");
 });

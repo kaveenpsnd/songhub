@@ -21,8 +21,8 @@ export interface SitemapEntry {
   images?: string[];
 }
 
-/** The About, Data, Contact, Takedown and Privacy pages (search is noindex). */
-export const SITE_PAGES = ["/about/", "/data/", "/contact/", "/takedown/", "/privacy/"];
+/** The About, Contact, Takedown, Privacy and Disclaimer pages (search and data are noindex). */
+export const SITE_PAGES = ["/about/", "/contact/", "/takedown/", "/privacy/", "/disclaimer/"];
 
 /**
  * Sitemap dates are real release dates: the date of the newest released wave
