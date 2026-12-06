@@ -85,4 +85,8 @@ the site with the real data.
 
 `.github/workflows/deploy-review.yml` builds the site from the real data and copies it
 to the review site, `https://dev.sinduhub.com`, on every push to `main`. Setting
-`SITE_STAGING=1` makes `robots.txt` disallow every crawler. See `deploy/README.md`.
+`SITE_STAGING=1` makes `robots.txt` disallow every crawler.
+
+`.github/workflows/deploy-prod.yml` builds the live site, `https://sinduhub.com`, without
+`SITE_STAGING`. It runs by hand and once a day, so each release wave in `data/waves.json`
+goes out on its date. See `deploy/README.md`.
