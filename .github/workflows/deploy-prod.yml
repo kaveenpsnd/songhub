@@ -1,0 +1,157 @@
+name: Deploy live site
+
+# Builds the site from the real song data and copies it to the live site,
+# https://sinduhub.com (public, indexable). The real CSV lives on the server,
+# outside the web folder, and is never committed.
+#
+# Runs by hand (Actions > Deploy live site > Run workflow) and once a day at
+# 00:30 UTC (06:00 in Sri Lanka). The daily run releases each wave in
+# data/waves.json on its date: a wave only counts as released when the site is
+# built on or after that date.
+#
+# Needs repository secrets VPS_HOST (the server IP), VPS_KNOWN_HOSTS,
+# PROD_VPS_USER (the CloudPanel site user for sinduhub.com) and
+# PROD_VPS_SSH_KEY. Until they exist, the deploy is skipped, not failed.
+
+on:
+  schedule:
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+env:
+  LIVE_URL: https://sinduhub.com
+  # On the server, relative to the deploy user's home folder.
+  REMOTE_CSV: data/songs.csv
+  REMOTE_WEB_ROOT: htdocs/sinduhub.com/
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - id: secrets
+        name: Are the server secrets set?
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          PROD_VPS_USER: ${{ secrets.PROD_VPS_USER }}
+          PROD_VPS_SSH_KEY: ${{ secrets.PROD_VPS_SSH_KEY }}
+        run: |
+          if [ -n "$VPS_HOST" ] && [ -n "$VPS_KNOWN_HOSTS" ] && [ -n "$PROD_VPS_USER" ] && [ -n "$PROD_VPS_SSH_KEY" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Deploy skipped: add VPS_HOST, VPS_KNOWN_HOSTS, PROD_VPS_USER and PROD_VPS_SSH_KEY as repository secrets." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - if: steps.secrets.outputs.ready == 'true'
+        uses: actions/checkout@v5
+      - if: steps.secrets.outputs.ready == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - if: steps.secrets.outputs.ready == 'true'
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - if: steps.secrets.outputs.ready == 'true'
+        name: Set up the SSH key
+        env:
+          PROD_VPS_SSH_KEY: ${{ secrets.PROD_VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$PROD_VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - if: steps.secrets.outputs.ready == 'true'
+        name: Download the song CSV from the server
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          PROD_VPS_USER: ${{ secrets.PROD_VPS_USER }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/raw"
+          scp -i ~/.ssh/deploy_key -o BatchMode=yes \
+            "$PROD_VPS_USER@$VPS_HOST:$REMOTE_CSV" "$RUNNER_TEMP/raw/songs.csv"
+          echo "CSV: $(wc -l < "$RUNNER_TEMP/raw/songs.csv") lines" >> "$GITHUB_STEP_SUMMARY"
+
+      - if: steps.secrets.outputs.ready == 'true'
+        name: Run the pipeline on the real CSV
+        # A copy of the slug registry, so the committed one is never changed here.
+        run: |
+          mkdir -p "$RUNNER_TEMP/data"
+          cp data/slugs.json "$RUNNER_TEMP/data/slugs.json"
+          python pipeline/build_dataset.py --csv "$RUNNER_TEMP/raw/songs.csv" --out "$RUNNER_TEMP/data" \
+            --slugs "$RUNNER_TEMP/data/slugs.json" --report "$RUNNER_TEMP/data/report.md" \
+            --stats "$RUNNER_TEMP/data/stats.json" --image-base-url "$LIVE_URL/img/songs/"
+          rm -f "$RUNNER_TEMP/raw/songs.csv"
+
+      - if: steps.secrets.outputs.ready == 'true'
+        name: Build and check pages
+        working-directory: site
+        # No SITE_STAGING: robots.txt allows crawlers and lists the sitemap.
+        env:
+          SITE_URL: ${{ env.LIVE_URL }}
+          SITE_DATA_DIR: ${{ runner.temp }}/data
+          SITE_WAVES_FILE: ../data/waves.json
+        run: |
+          npm ci
+          npm run waves
+          npm run build
+          npm run check:pages
+          echo "Built $(find dist -type f | wc -l) files." >> "$GITHUB_STEP_SUMMARY"
+
+      - if: steps.secrets.outputs.ready == 'true'
+        name: Copy the site to the server
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          PROD_VPS_USER: ${{ secrets.PROD_VPS_USER }}
+        # Song images are uploaded to img/songs/ on the server by hand, so they
+        # are never deleted by a deploy.
+        run: |
+          rsync -az --delete --exclude '/img/songs/' \
+            -e "ssh -i $HOME/.ssh/deploy_key -o BatchMode=yes" \
+            site/dist/ "$PROD_VPS_USER@$VPS_HOST:$REMOTE_WEB_ROOT"
+
+      - if: steps.secrets.outputs.ready == 'true'
+        name: Check the live site is public and indexable
+        run: |
+          fail=0
+          headers="$(curl -sSI --max-time 30 "$LIVE_URL/")"
+          echo "$headers"
+          status="$(printf '%s' "$headers" | head -n1 | awk '{print $2}')"
+          if [ "$status" != "200" ]; then
+            echo "::error::$LIVE_URL/ answered $status, expected 200. Check Basic Auth is off and the site is up."
+            fail=1
+          fi
+          if printf '%s' "$headers" | grep -qi '^x-robots-tag:.*noindex'; then
+            echo "::error::$LIVE_URL/ sends X-Robots-Tag noindex. Remove it from the sinduhub.com vhost."
+            fail=1
+          fi
+          robots="$(curl -sS --max-time 30 "$LIVE_URL/robots.txt")"
+          if ! printf '%s' "$robots" | grep -q "^Sitemap: $LIVE_URL/sitemap-index.xml"; then
+            echo "::error::$LIVE_URL/robots.txt does not list $LIVE_URL/sitemap-index.xml."
+            fail=1
+          fi
+          if ! curl -sS --max-time 30 "$LIVE_URL/" | grep -q "<link rel=\"canonical\" href=\"$LIVE_URL/\""; then
+            echo "::error::The home page canonical is not $LIVE_URL/."
+            fail=1
+          fi
+          exit $fail
+
+      - if: always()
+        name: Remove the SSH key
+        run: rm -f ~/.ssh/deploy_key

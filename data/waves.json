@@ -1,8 +1,8 @@
 {
   "waves": [
-    { "name": "wave-1", "songs": { "top": 1000 } },
-    { "name": "wave-2", "songs": { "top": 2000 } },
-    { "name": "wave-3", "songs": { "top": 3000 } },
-    { "name": "wave-4", "songs": { "top": 10000 } }
+    { "name": "wave-1", "release": "2026-12-06", "songs": { "top": 1000 } },
+    { "name": "wave-2", "release": "2026-12-11", "songs": { "top": 2000 } },
+    { "name": "wave-3", "release": "2026-12-16", "songs": { "top": 3000 } },
+    { "name": "wave-4", "release": "2026-12-21", "songs": { "top": 10000 } }
   ]
 }
