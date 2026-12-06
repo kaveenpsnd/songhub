@@ -1,31 +1,39 @@
 ---
 import InfoPage from "../layouts/InfoPage.astro";
 import { CONTACT_EMAIL } from "../config";
+import { SITE_NAME } from "../lib/site";
 ---
 
 <InfoPage
   title="Takedown requests"
-  description="How the rights holders of a song's lyrics can ask SinduHub to remove it."
+  description="How songwriters, composers and rights holders can ask SinduHub to correct a credit or remove a song's lyrics."
 >
   <p>
-    If you are the lyricist or rights holder of a song, or act for them, and you do not want its
-    lyrics here, let us know. Once we receive a valid request, we remove the page as soon as we can.
+    <span translate="no">{SITE_NAME}</span> respects the work of the singers, lyricists, composers
+    and publishers behind every song. The lyrics belong to them, and we don't claim ownership of any
+    of it.
+  </p>
+  <p>
+    If you own the rights to a song, or act for someone who does, you can ask us to correct its
+    credits or remove its lyrics.
   </p>
 
   <h2>What to include</h2>
-  <ul>
-    <li>The address of the song page (or pages).</li>
-    <li>Your name and how you are connected to the song (lyricist, rights holder, agent).</li>
+  <ol>
+    <li>
+      Your name, and how you are connected to the song (for example lyricist, composer, publisher or
+      label).
+    </li>
+    <li>The address of each song page.</li>
+    <li>Whether you want a credit corrected or the lyrics removed.</li>
     <li>An email address we can reply to.</li>
     <li>A statement that the request is accurate and that you have the right to make it.</li>
-  </ul>
+  </ol>
 
   <h2>Send a request</h2>
   <!-- prettier-ignore -->
   <p>
-    Use the <a href="/contact/?topic=takedown">contact page</a>, or write to <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Takedown request")}`}>{CONTACT_EMAIL}</a>.
+    Use the <a href="/contact/?topic=takedown">contact form</a>, or email <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Takedown request")}`}>{CONTACT_EMAIL}</a> with “Takedown request” in the subject.
   </p>
-  <p>
-    If a credit is wrong or missing, you can also ask us to correct it instead of removing the page.
-  </p>
+  <p>We review every valid request and reply within 3 working days.</p>
 </InfoPage>

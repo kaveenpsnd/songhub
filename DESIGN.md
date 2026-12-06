@@ -212,7 +212,7 @@ The site is built from a small set of components, all styled from the tokens abo
 - **Song row**: Sinhala title over English title, singer in `body-sm`, hairline separator.
 - **Card**: `surface-container-low`, `1px outline-variant` border, `12px` corners. Used for related songs, artist cards and the image download card.
 - **YouTube box**: reserved 16:9 area that loads the player only when tapped.
-- **Footer**: the logo with a one-line description and the social media icons (Facebook, Instagram, LinkedIn; each shows only when its URL is set in `site/src/config.ts`), then two link columns: Browse (the main menu and the A–Z lists) and SinduHub (About, Contact, Takedown requests, Privacy policy, Disclaimer). Below them a `footer-bar` strip carries the source and ODbL credit and "© {year} SinduHub". The Data page is not in the footer; it stays reachable from the About page and is `noindex`.
+- **Footer**: the logo, the tagline "Sing along to every word." (`body-md`, medium, `on-surface`) with a short `body-sm` description under it, and the social media icons (Facebook, Instagram, LinkedIn; each shows only when its URL is set in `site/src/config.ts`), then two link columns: Browse (the main menu and the A–Z lists) and SinduHub (About, Contact, Takedown requests, Privacy policy, Disclaimer). Below them a `footer-bar` strip carries the source and ODbL credit and "© {year} SinduHub". There is no Data page; the song list downloads (CSV and JSON, under the ODbL) are linked from a small line at the end of the About page.
 
 ## Implementation Rules
 

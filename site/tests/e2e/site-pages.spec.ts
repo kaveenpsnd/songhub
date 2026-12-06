@@ -31,9 +31,9 @@ test("without a form service, contact hands the message to the email app", async
   expect(mailto).toContain("/songs/sanda-eliya/");
 });
 
-test("data page offers CSV and JSON without lyrics", async ({ page, request }) => {
-  await page.goto("/data/");
-  await expect(page.getByRole("link", { name: /CSV/ })).toHaveAttribute(
+test("about page links the song list downloads, without lyrics", async ({ page, request }) => {
+  await page.goto("/about/");
+  await expect(page.getByRole("link", { name: "CSV file", exact: true })).toHaveAttribute(
     "href",
     "/data/sinduhub-songs.csv",
   );
@@ -60,9 +60,8 @@ test("footer links reach every site page", async ({ page }) => {
   await expect(footer).toContainText(`© ${new Date().getFullYear()} SinduHub`);
 });
 
-test("data page is noindex and out of the sitemap", async ({ page, request }) => {
-  await page.goto("/data/");
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, follow");
+test("the data page is gone and out of the sitemap", async ({ request }) => {
+  expect((await request.get("/data/")).status()).toBe(404);
   const hubs = await (await request.get("/sitemap-hubs.xml")).text();
   expect(hubs).not.toContain("/data/");
   expect(hubs).toContain("/disclaimer/");
