@@ -4,7 +4,13 @@ import { CONTACT_EMAIL, FORMSPREE_FORM_ID } from "../config";
 import { SITE_NAME } from "../lib/site";
 ---
 
-<InfoPage title="Privacy" description="What SinduHub collects about you, and what it does not.">
+<InfoPage
+  title="Privacy policy"
+  description="SinduHub's privacy policy: no accounts, no ads and no tracking cookies. What stays on your device, and what happens when you write to us."
+>
+  <p class="text-body-sm text-on-surface-variant">
+    Last updated <time datetime="2026-12-06">6 December 2026</time>
+  </p>
   <p>
     <span translate="no">{SITE_NAME}</span> has no accounts, no ads and no tracking cookies. You do
     not have to give anything to read the lyrics.
@@ -40,5 +46,16 @@ import { SITE_NAME } from "../lib/site";
   <p>
     The server that hosts the site keeps routine details, such as the IP address and the page asked
     for, for a short time, for security and to fix problems.
+  </p>
+
+  <h2>Changes to this policy</h2>
+  <p>
+    If we change how the site handles your data, we will update this page and the date at the top.
+  </p>
+
+  <h2>Questions</h2>
+  <p>
+    Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> with any question about your
+    privacy.
   </p>
 </InfoPage>

@@ -3,14 +3,16 @@ import Page from "./Page.astro";
 import PageHeading from "../components/PageHeading.astro";
 import { HOME_CRUMB } from "../lib/breadcrumbs";
 
-// About, Data, Contact, Privacy, Disclaimer and Takedown: a heading and plain reading text.
+// About, Contact, Privacy, Disclaimer and Takedown: a heading and plain reading text.
 interface Props {
   title: string;
+  /** The page's H1, when it should say more than the title and breadcrumb. */
+  heading?: string;
   description: string;
   noindex?: boolean;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, heading = title, description, noindex = false } = Astro.props;
 ---
 
 <Page
@@ -20,7 +22,7 @@ const { title, description, noindex = false } = Astro.props;
   narrow
   crumbs={[HOME_CRUMB, { name: title }]}
 >
-  <PageHeading title={title} />
+  <PageHeading title={heading} />
   <div class="info-text mt-6">
     <slot />
   </div>

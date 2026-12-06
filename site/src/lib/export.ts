@@ -1,5 +1,5 @@
 /**
- * The derived song data offered on the Data page under the ODbL: titles and
+ * The derived song data offered under the ODbL (linked from the About page): titles and
  * credits only, never the lyrics.
  */
 import type { Dataset } from "./data";

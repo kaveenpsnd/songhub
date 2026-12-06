@@ -6,7 +6,7 @@ const TOPICS = [
   { value: "correction", label: "A mistake in the lyrics or details", subject: "Correction" },
   { value: "credit", label: "Suggest credits", subject: "Credit" },
   { value: "takedown", label: "A takedown request", subject: "Takedown request" },
-  { value: "other", label: "Something else", subject: "Message" },
+  { value: "other", label: "Feedback or ideas", subject: "Message" },
 ];
 
 const action = FORMSPREE_FORM_ID ? `https://formspree.io/f/${FORMSPREE_FORM_ID}` : undefined;
@@ -17,12 +17,30 @@ const label = "block text-label-lg font-medium text-on-surface";
 
 <InfoPage
   title="Contact"
-  description="Report a mistake, suggest credits or send a takedown request to SinduHub."
+  heading="Contact us"
+  description="Report a wrong word or a missing credit, share an idea, or send a takedown request to SinduHub."
 >
+  <!-- prettier-ignore -->
   <p>
-    Write to us about a mistake in the lyrics or credits, a missing name, or anything else. If it is
-    about a song, include the address of its page.
+    Found a wrong word or a missing credit, or have an idea for <span translate="no">SinduHub</span>? Tell us. We read every message.
   </p>
+
+  <h2>What you can write to us about</h2>
+  <ul>
+    <li>
+      <strong>Corrections and credits.</strong> Spotted a wrong word, or a missing singer, lyricist
+      or composer? Send the song's page address and the correction. A link to where you checked it
+      helps us fix it faster.
+    </li>
+    <li>
+      <strong>Ideas and partnerships.</strong> A feature you'd like, a collection idea, or a project
+      to work on together.
+    </li>
+    <li>
+      <strong>Takedown requests.</strong> If you hold the rights to a song, see the
+      <a href="/takedown/">Takedown requests</a> page.
+    </li>
+  </ul>
 
   <form
     class="mt-6 flex flex-col gap-5"
@@ -102,6 +120,7 @@ const label = "block text-label-lg font-medium text-on-surface";
     {action ? "Or write directly to " : "The form opens your email app. To write directly: "}
     <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
   </p>
+  <p class="text-body-sm text-on-surface-variant">We usually reply within 3 working days.</p>
 </InfoPage>
 
 <script>

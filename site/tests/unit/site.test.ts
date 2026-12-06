@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { absoluteUrl, pageTitle } from "../../src/lib/site";
+import { absoluteUrl, pageTitle, roundedCount } from "../../src/lib/site";
 
 describe("absoluteUrl", () => {
   const site = "https://sinduhub.com";
@@ -25,5 +25,20 @@ describe("pageTitle", () => {
 
   it("appends the site name", () => {
     expect(pageTitle("පිටුව හමු නොවීය")).toBe("පිටුව හමු නොවීය | SinduHub");
+  });
+});
+
+describe("roundedCount", () => {
+  it("rounds down to a round figure and marks it with a plus", () => {
+    expect(roundedCount(10501)).toBe("10,000+");
+    expect(roundedCount(3579)).toBe("3,500+");
+    expect(roundedCount(842)).toBe("800+");
+    expect(roundedCount(37)).toBe("30+");
+  });
+
+  it("shows the number as it is when it is already round or tiny", () => {
+    expect(roundedCount(10000)).toBe("10,000");
+    expect(roundedCount(7)).toBe("7");
+    expect(roundedCount(0)).toBe("0");
   });
 });

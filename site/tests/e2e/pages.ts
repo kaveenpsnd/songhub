@@ -28,7 +28,6 @@ export const PAGES = [
   { name: "search-empty", path: "/search/" },
   { name: "search-no-results", path: "/search/?q=zzzqqq" },
   { name: "about", path: "/about/" },
-  { name: "data", path: "/data/" },
   { name: "contact", path: "/contact/?topic=correction&song=sanda-eliya" },
   { name: "privacy", path: "/privacy/" },
   { name: "disclaimer", path: "/disclaimer/" },
