@@ -2,9 +2,13 @@
 interface Props {
   id: string;
   title: string;
+  /** Language of the title, so a Sinhala title is marked lang="si". */
+  lang?: string;
 }
 
-const { id, title } = Astro.props;
+const { id, title, lang } = Astro.props;
+// hqdefault exists for every video (480 × 360, letterboxed to 16:9 by object-cover).
+const thumbnail = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 ---
 
 <section aria-labelledby="youtube-heading" class="mt-10">
@@ -12,25 +16,44 @@ const { id, title } = Astro.props;
     Listen to the song
   </h2>
   <div
-    class="relative aspect-video overflow-hidden rounded-md border border-outline-variant bg-surface-container"
+    class="relative aspect-video overflow-hidden rounded-md border border-outline-variant bg-surface-container has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary has-focus-visible:outline-solid"
     data-youtube={id}
   >
+    <img
+      src={thumbnail}
+      alt=""
+      width="480"
+      height="360"
+      loading="lazy"
+      decoding="async"
+      class="absolute inset-0 size-full object-cover"
+      data-youtube-thumb
+    />
     <button
       type="button"
-      class="transition-state group absolute inset-0 flex w-full flex-col items-center justify-center gap-3 text-on-surface hover:bg-surface-container-high"
+      class="transition-state group absolute inset-0 flex w-full flex-col items-center justify-center gap-3 bg-black/20 hover:bg-black/40 focus-visible:outline-none"
       data-youtube-play
     >
-      <span class="flex size-16 items-center justify-center rounded-full bg-primary text-on-primary">
-        <svg class="ml-1 size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <span
+        class="flex size-16 items-center justify-center rounded-full bg-primary text-on-primary ring-2 ring-on-primary"
+        aria-hidden="true"
+      >
+        <svg class="ml-1 size-7" viewBox="0 0 24 24" fill="currentColor">
           <path d="M8 5.5v13l11-6.5z"></path>
         </svg>
       </span>
-      <span class="text-label-lg">Play on YouTube</span>
+      <span
+        class="rounded-full bg-surface/90 px-3 py-1 ring-1 ring-outline text-label-lg text-on-surface"
+        aria-hidden="true"
+      >
+        Play video
+      </span>
+      <span class="sr-only">
+        Play video: <span lang={lang}>{title}</span>
+      </span>
     </button>
   </div>
-  <p class="mt-2 text-label-sm text-on-surface-variant">
-    The YouTube video loads only when you tap it.
-  </p>
+  <p class="mt-2 text-body-sm text-on-surface-variant">Plays here from YouTube when you tap it.</p>
   <template data-youtube-template>
     <iframe
       class="absolute inset-0 size-full"
@@ -43,8 +66,35 @@ const { id, title } = Astro.props;
 </section>
 
 <script>
+  // Open the connections the player needs once a tap looks likely.
+  let warmed = false;
+  function warm() {
+    if (warmed) return;
+    warmed = true;
+    for (const href of ["https://www.youtube-nocookie.com", "https://www.google.com"]) {
+      const link = document.createElement("link");
+      link.rel = "preconnect";
+      link.href = href;
+      document.head.append(link);
+    }
+  }
+
   for (const box of document.querySelectorAll<HTMLElement>("[data-youtube]")) {
-    box.querySelector("[data-youtube-play]")?.addEventListener("click", () => {
+    // A removed video's thumbnail is YouTube's 120 × 90 grey placeholder: drop it
+    // and keep the plain box rather than show a broken-looking picture.
+    const thumb = box.querySelector<HTMLImageElement>("[data-youtube-thumb]");
+    const dropIfMissing = () => {
+      if (thumb && thumb.naturalWidth <= 120) thumb.remove();
+    };
+    thumb?.addEventListener("load", dropIfMissing);
+    thumb?.addEventListener("error", () => thumb.remove());
+    if (thumb?.complete) dropIfMissing();
+
+    const play = box.querySelector("[data-youtube-play]");
+    for (const type of ["pointerenter", "focusin", "touchstart"]) {
+      play?.addEventListener(type, warm, { once: true, passive: true });
+    }
+    play?.addEventListener("click", () => {
       const template =
         box.parentElement?.querySelector<HTMLTemplateElement>("[data-youtube-template]");
       const frame = template?.content.querySelector("iframe")?.cloneNode(true) as

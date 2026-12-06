@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { stubYouTube } from "./youtube";
 
 test.beforeEach(async ({ page }) => {
-  // Never reach YouTube from a test; the iframe only needs to appear.
-  await page.route(/youtube/, (route) => route.fulfill({ body: "" }));
+  await stubYouTube(page);
 });
 
 test("full song shows every credit, the fact line and JSON-LD", async ({ page }) => {
@@ -98,13 +98,39 @@ test("text size buttons change the lyrics and the choice survives a reload", asy
   expect(await size()).toBe("16px");
 });
 
-test("YouTube loads only after a tap", async ({ page }) => {
+test("YouTube shows the thumbnail and plays in the page only after a tap", async ({ page }) => {
   await page.goto("/songs/sanda-eliya/");
   await expect(page.locator("iframe")).toHaveCount(0);
-  await page.getByRole("button", { name: /Play on YouTube/ }).click();
+  const thumb = page.locator("[data-youtube-thumb]");
+  await expect(thumb).toHaveAttribute("src", "https://i.ytimg.com/vi/Ab00cdEfGh1/hqdefault.jpg");
+  await expect(thumb).toHaveAttribute("alt", "");
+  const play = page.getByRole("button", { name: "Play video: සඳ එළිය" });
+  await play.scrollIntoViewIfNeeded();
+  await expect.poll(() => thumb.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(480);
+  const box = await play.boundingBox();
+  expect(box!.width).toBeGreaterThanOrEqual(44);
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+  await play.hover();
+  await expect(
+    page.locator('link[rel="preconnect"][href="https://www.youtube-nocookie.com"]'),
+  ).toHaveCount(1);
+  await play.click();
   const frame = page.locator("iframe");
   await expect(frame).toHaveCount(1);
-  await expect(frame).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/Ab00cdEfGh1/);
+  await expect(frame).toHaveAttribute(
+    "src",
+    /youtube-nocookie\.com\/embed\/Ab00cdEfGh1\?autoplay=1/,
+  );
+  await expect(thumb).toHaveCount(0);
+});
+
+test("a removed video's placeholder thumbnail is dropped", async ({ page }) => {
+  await page.unrouteAll();
+  await stubYouTube(page, { missing: ["Ab00cdEfGh1"] });
+  await page.goto("/songs/sanda-eliya/");
+  await page.locator("[data-youtube-play]").scrollIntoViewIfNeeded();
+  await expect(page.locator("[data-youtube-thumb]")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Play video:/ })).toBeVisible();
 });
 
 test("copy puts the lyrics and the page link on the clipboard", async ({ page, context }) => {
