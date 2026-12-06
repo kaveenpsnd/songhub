@@ -24,7 +24,9 @@ test.describe("home", () => {
     const response = await page.goto("/");
     expect(response?.status()).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sinhala song lyrics");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Your Home for Sinhala Song Lyrics",
+    );
     await expect(page.locator("#featured + ul > li")).toHaveCount(8);
     await noHorizontalScroll(page);
     await page.waitForLoadState("networkidle");
