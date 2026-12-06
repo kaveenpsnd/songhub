@@ -115,7 +115,7 @@ const singerPage = credits.find((r) => r.role === "singer")?.people[0]?.path;
       )}
 
       {song.image && <SongImage image={song.image} title={main} slug={song.slug} />}
-      {song.youtube && <YouTube id={song.youtube.id} title={main} />}
+      {song.youtube && <YouTube id={song.youtube.id} title={main} lang={mainLang} />}
 
       {main_ && (
         <div class="mt-10 rounded-md border border-outline-variant bg-surface-container-low px-4 py-2 text-body-md">

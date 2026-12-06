@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { PAGES } from "./pages";
+import { stubYouTube } from "./youtube";
 
 for (const { name, path } of PAGES) {
   test(`${name}: one heading, no sideways scroll, no small tap targets, no errors`, async ({
@@ -10,6 +11,7 @@ for (const { name, path } of PAGES) {
     page.on("console", (msg) => {
       if (msg.type() === "error" && !msg.text().includes("404")) errors.push(msg.text());
     });
+    await stubYouTube(page);
     await page.goto(path);
     await expect(page.locator("h1")).toHaveCount(1);
     const overflow = await page.evaluate(
