@@ -169,7 +169,7 @@ motion:
 
 ## Voice & Content Strategy
 
-Copy is calm, direct, and respectful of the music and its creators. Use sentence case for UI labels ("Report a mistake", "Related songs", "More by…"). All UI labels are English; only the song data itself is Sinhala. Never display placeholder text like "Unknown" or empty dashes when composer or writer metadata is missing—omit those fields cleanly so the credits row always feels intentional and complete.
+Copy is calm, direct, and respectful of the music and its creators. Use sentence case for UI labels ("Report a mistake", "Related songs", "More by…"). The one exception is the Home page headline, "Your Home for Sinhala Song Lyrics", which is in title case. All UI labels are English; only the song data itself is Sinhala. Never display placeholder text like "Unknown" or empty dashes when composer or writer metadata is missing—omit those fields cleanly so the credits row always feels intentional and complete.
 
 ## Accessibility & Touch
 

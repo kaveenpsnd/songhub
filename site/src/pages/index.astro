@@ -9,7 +9,7 @@ import { topSingers } from "../lib/artists";
 import { groupByLetter, SCRIPT_BASE, SCRIPT_NAME } from "../lib/letters";
 import { ROLE_INFO, ROLES } from "../lib/roles";
 import { featuredSongs } from "../lib/songs";
-import { roundedCount } from "../lib/site";
+import { roundedCount, SITE_NAME } from "../lib/site";
 
 const data = loadDataset();
 const { songs, artists } = data;
@@ -23,11 +23,12 @@ const sectionHeading = "mb-3 text-headline-md font-semibold text-on-surface";
 ---
 
 <Page
+  fullTitle={`${SITE_NAME}: Sinhala song lyrics, singers, lyricists and composers`}
   description={`Read the lyrics of ${songCount} Sinhala songs, with their singers, lyricists and composers. Search in Sinhala or English letters, or browse A–Z.`}
 >
   <div class="pt-6">
-    <h1 class="text-display-lg-mobile font-bold text-on-surface md:text-display-lg">
-      Sinhala song lyrics
+    <h1 class="text-display-lg-mobile font-bold text-balance text-on-surface md:text-display-lg">
+      Your Home for Sinhala Song Lyrics
     </h1>
     <p class="mt-2 max-w-reading text-body-md text-on-surface-variant">
       Sing along to every word. Find a song by its title or artist, in Sinhala or English letters,
